@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.1.0",
+  "purpose": "單線圖自動生成工具 — 電線電纜、CNS 1302 硬質 PVC 導管與台灣《用戶用電設備裝置規則》(115.11.04 版) 結構化規格與安培容量計算知識庫",
+  "record_counts": {
+    "pvc_conduits_cns1302": 17,
+    "lv_600v_IV_solid": 6,
+    "lv_600v_IV_stranded": 21,
+    "lv_600v_VVF": 12,
+    "lv_600v_VV": 42,
+    "lv_600v_CV": 66,
+    "lv_600v_FR": 158,
+    "mv_15kv_25kv_XLPE": 100,
+    "telecom_cables": 73,
+    "manufacturer_catalog_records": 495,
+    "taiwan_code_ampacity_and_rule_tables": 20
+  },
+  "files": {
+    "pvc_conduits_cns1302.json": "南亞塑膠 CNS 1302 硬質聚氯乙烯電線導管（標準管 13~150mm、E200、ES-1 薄管 80~150mm），含內外徑、壁厚、內截面積與 53%/31%/40% 容許容線面積。",
+    "wires_cables_lv_600v.json": "太平洋電線電纜 600V 低壓系列：IV (CNS 679)、VVF 平型與 VV 圓型 (CNS 3301)、CV 交連聚乙烯 (CNS 2655，1C~4C)、FR 耐燃電纜 (1C~4C，含一般絞線與圓型壓縮導體)。",
+    "wires_cables_mv_xlpe.json": "太平洋電線電纜 15kV 及 25kV 高壓 XLPE-PVC 電力電纜（中性點接地 / 非接地系統，1C 及 3C）。",
+    "wires_cables_telecom.json": "太平洋電線電纜 弱電電信與數位系列：屋內電纜、數位電纜、引進線、無遮蔽電纜。",
+    "taiwan_electrical_code_ampacity.json": "全國法規資料庫《用戶用電設備裝置規則》(民國115年11月4日修正) 官方安培容量與設計規範：表二五～一至七(低壓金屬管/PVC管安培容量、多導線與周溫修正)、表九三～二(設備接地線)、表三二八～八與表三四三～四(導線管占積率)、表三六二～一至四(電纜架安培容量)、表九○六與表九○八～一至九(高壓15kV/25kV安培容量與土壤/周溫修正)及第7、19、22、23、38、50、79條規則。",
+    "sld_spec_lookup.py": "Python 整合查表與單線圖迴路自動設計引擎（支援高低壓法規安培容量查表與折減、連續負載/電動機1.25倍、斷路器AT協調、接地線E選配、第7條壓降檢核、並聯導線與CNS 1302 PVC管徑推薦）。"
+  },
+  "data_quality_notes": [
+    "『太平洋_PVC電線.pdf』(600V IV) 型錄內所列『安全電流 (A)』為 CNS 679 單條自由空氣散熱值（如 14mm²=88A），不可直接用於配管配線；配管或電纜架設計必須呼叫 taiwan_electrical_code_ampacity.json 依《用戶用電設備裝置規則》第 25 條或第 362 條計算（如 14mm² 穿 PVC 管為 50A、75°C 端子金屬管為 63A、90°C 全額金屬管/電纜為 74A）。",
+    "『太平洋_耐燃電纜_3C.pdf』中 80mm² 一般絞線 (19/2.3) 完成外徑印載為 33.5mm，小於同級圓型壓縮之 37.0mm 與 60mm² 之 35.0mm，已於 JSON 標記 catalog_anomaly_note（自動選管時保守修正為 38.5mm）。",
+    "太平洋 25kV XLPE 型錄雖列有 30mm² 規格，但依《用戶用電設備裝置規則》第 906 條（表九○六），25kV 級高壓電力電纜法定最小線徑不得小於 38mm²（引擎已內建檢核）。"
+  ]
+}

@@ -23,7 +23,7 @@ def export_all(project, out_dir: Path, prefix: str):
 
 
 def main():
-    out_root = Path("/home/antigravity/sld_cad_tool/output")
+    out_root = Path(__file__).resolve().parent / "output"
     for proj, prefix in [
         (sample_lcp_project(), "LCP301_外站單線圖_A3"),
         (sample_building_project(), "南臺中淨水場_1P_建築單線圖_A3"),

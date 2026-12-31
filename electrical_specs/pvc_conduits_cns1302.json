@@ -1,0 +1,307 @@
+{
+  "metadata": {
+    "title": "硬質聚氯乙烯電線導管 (UPVC Electrical Conduit)",
+    "standard": "CNS 1302",
+    "manufacturer": "南亞塑膠工業股份有限公司 (Nan Ya Plastics Corporation)",
+    "source_file": "PVC管/cns-upvc-wire.pdf",
+    "source_drive_id": "1UT-G7vSVbczXYgI0QiU_HdCtf_v5Va6j",
+    "source_folder_drive_id": "1hOAazrMCybW6aw1cZbkInuT_qwkNQkiD",
+    "engineering_usage": "單線圖配電迴路選管：以迴路內所有電線/電纜之完成外徑計算總外截面積，對照導管近似內截面積與法規占積率上限（如 1 條 53%、2 條 31%、3 條以上 40%）選用最小合規管徑。"
+  },
+  "series_descriptions": {
+    "CNS1302_standard": "CNS 1302 標準硬質 UPVC 電線導管（俗稱厚管/標準電氣管，13mm ~ 150mm）",
+    "CNS1302_E": "大口徑 E200 電線導管（8\"）",
+    "CNS1302_ES1_thin": "ES-1 薄壁電線導管（外徑與標準管相同，管壁較薄、內徑較大，80mm ~ 150mm）"
+  },
+  "conduits": [
+    {
+      "series": "CNS1302_standard",
+      "code": "13",
+      "nominal_size_mm": 13,
+      "nominal_size_inch": "3/8\"",
+      "avg_outer_dia_mm": 18,
+      "approx_inner_dia_mm": 14,
+      "approx_thickness_mm": 2.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 7.23,
+      "approx_inner_area_mm2": 153.94,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 81.59,
+        "2_conductors_31pct": 47.72,
+        "3_plus_conductors_40pct": 61.58
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "16",
+      "nominal_size_mm": 16,
+      "nominal_size_inch": "1/2\"",
+      "avg_outer_dia_mm": 22,
+      "approx_inner_dia_mm": 18,
+      "approx_thickness_mm": 2.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 9.05,
+      "approx_inner_area_mm2": 254.47,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 134.87,
+        "2_conductors_31pct": 78.89,
+        "3_plus_conductors_40pct": 101.79
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "20",
+      "nominal_size_mm": 20,
+      "nominal_size_inch": "3/4\"",
+      "avg_outer_dia_mm": 26,
+      "approx_inner_dia_mm": 22,
+      "approx_thickness_mm": 2.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 10.85,
+      "approx_inner_area_mm2": 380.13,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 201.47,
+        "2_conductors_31pct": 117.84,
+        "3_plus_conductors_40pct": 152.05
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "28",
+      "nominal_size_mm": 28,
+      "nominal_size_inch": "1\"",
+      "avg_outer_dia_mm": 34,
+      "approx_inner_dia_mm": 28,
+      "approx_thickness_mm": 3.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 21.03,
+      "approx_inner_area_mm2": 615.75,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 326.35,
+        "2_conductors_31pct": 190.88,
+        "3_plus_conductors_40pct": 246.3
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "35",
+      "nominal_size_mm": 35,
+      "nominal_size_inch": "1 1/4\"",
+      "avg_outer_dia_mm": 42,
+      "approx_inner_dia_mm": 35,
+      "approx_thickness_mm": 3.5,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 30.48,
+      "approx_inner_area_mm2": 962.11,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 509.92,
+        "2_conductors_31pct": 298.25,
+        "3_plus_conductors_40pct": 384.84
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "41",
+      "nominal_size_mm": 41,
+      "nominal_size_inch": "1 1/2\"",
+      "avg_outer_dia_mm": 48,
+      "approx_inner_dia_mm": 41,
+      "approx_thickness_mm": 3.5,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 35.2,
+      "approx_inner_area_mm2": 1320.25,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 699.73,
+        "2_conductors_31pct": 409.28,
+        "3_plus_conductors_40pct": 528.1
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "52",
+      "nominal_size_mm": 52,
+      "nominal_size_inch": "2\"",
+      "avg_outer_dia_mm": 60,
+      "approx_inner_dia_mm": 52,
+      "approx_thickness_mm": 4.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 50.63,
+      "approx_inner_area_mm2": 2123.72,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 1125.57,
+        "2_conductors_31pct": 658.35,
+        "3_plus_conductors_40pct": 849.49
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "65",
+      "nominal_size_mm": 65,
+      "nominal_size_inch": "2 1/2\"",
+      "avg_outer_dia_mm": 76,
+      "approx_inner_dia_mm": 67,
+      "approx_thickness_mm": 4.5,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 72.9,
+      "approx_inner_area_mm2": 3525.65,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 1868.59,
+        "2_conductors_31pct": 1092.95,
+        "3_plus_conductors_40pct": 1410.26
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "80",
+      "nominal_size_mm": 80,
+      "nominal_size_inch": "3\"",
+      "avg_outer_dia_mm": 89,
+      "approx_inner_dia_mm": 78,
+      "approx_thickness_mm": 5.5,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 104.05,
+      "approx_inner_area_mm2": 4778.36,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 2532.53,
+        "2_conductors_31pct": 1481.29,
+        "3_plus_conductors_40pct": 1911.34
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "100",
+      "nominal_size_mm": 100,
+      "nominal_size_inch": "4\"",
+      "avg_outer_dia_mm": 114,
+      "approx_inner_dia_mm": 100,
+      "approx_thickness_mm": 7.0,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 171.0,
+      "approx_inner_area_mm2": 7853.98,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 4162.61,
+        "2_conductors_31pct": 2434.73,
+        "3_plus_conductors_40pct": 3141.59
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "125",
+      "nominal_size_mm": 125,
+      "nominal_size_inch": "5\"",
+      "avg_outer_dia_mm": 140,
+      "approx_inner_dia_mm": 125,
+      "approx_thickness_mm": 7.0,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 223.2,
+      "approx_inner_area_mm2": 12271.85,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 6504.08,
+        "2_conductors_31pct": 3804.27,
+        "3_plus_conductors_40pct": 4908.74
+      }
+    },
+    {
+      "series": "CNS1302_standard",
+      "code": "150",
+      "nominal_size_mm": 150,
+      "nominal_size_inch": "6\"",
+      "avg_outer_dia_mm": 165,
+      "approx_inner_dia_mm": 148,
+      "approx_thickness_mm": 8.5,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 323.0,
+      "approx_inner_area_mm2": 17203.36,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 9117.78,
+        "2_conductors_31pct": 5333.04,
+        "3_plus_conductors_40pct": 6881.34
+      }
+    },
+    {
+      "series": "CNS1302_E",
+      "code": "E200",
+      "nominal_size_mm": 200,
+      "nominal_size_inch": "8\"",
+      "avg_outer_dia_mm": 216,
+      "approx_inner_dia_mm": 194,
+      "approx_thickness_mm": 10.5,
+      "standard_length_m": 6,
+      "list_price_twd_per_m": 517.0,
+      "approx_inner_area_mm2": 29559.25,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 15666.4,
+        "2_conductors_31pct": 9163.37,
+        "3_plus_conductors_40pct": 11823.7
+      }
+    },
+    {
+      "series": "CNS1302_ES1_thin",
+      "code": "ES-1 80",
+      "nominal_size_mm": 80,
+      "nominal_size_inch": "3\"",
+      "avg_outer_dia_mm": 89,
+      "approx_inner_dia_mm": 83,
+      "approx_thickness_mm": 3.0,
+      "standard_length_m": 4,
+      "list_price_twd_per_m": 58.5,
+      "approx_inner_area_mm2": 5410.61,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 2867.62,
+        "2_conductors_31pct": 1677.29,
+        "3_plus_conductors_40pct": 2164.24
+      }
+    },
+    {
+      "series": "CNS1302_ES1_thin",
+      "code": "ES-1 100",
+      "nominal_size_mm": 100,
+      "nominal_size_inch": "4\"",
+      "avg_outer_dia_mm": 114,
+      "approx_inner_dia_mm": 106,
+      "approx_thickness_mm": 4.0,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 103.0,
+      "approx_inner_area_mm2": 8824.73,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 4677.11,
+        "2_conductors_31pct": 2735.67,
+        "3_plus_conductors_40pct": 3529.89
+      }
+    },
+    {
+      "series": "CNS1302_ES1_thin",
+      "code": "ES-1 125",
+      "nominal_size_mm": 125,
+      "nominal_size_inch": "5\"",
+      "avg_outer_dia_mm": 140,
+      "approx_inner_dia_mm": 131,
+      "approx_thickness_mm": 4.5,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 138.1,
+      "approx_inner_area_mm2": 13478.22,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 7143.46,
+        "2_conductors_31pct": 4178.25,
+        "3_plus_conductors_40pct": 5391.29
+      }
+    },
+    {
+      "series": "CNS1302_ES1_thin",
+      "code": "ES-1 150",
+      "nominal_size_mm": 150,
+      "nominal_size_inch": "6\"",
+      "avg_outer_dia_mm": 165,
+      "approx_inner_dia_mm": 154,
+      "approx_thickness_mm": 5.5,
+      "standard_length_m": 5,
+      "list_price_twd_per_m": 198.68,
+      "approx_inner_area_mm2": 18626.5,
+      "allowable_cable_area_mm2": {
+        "1_conductor_53pct": 9872.05,
+        "2_conductors_31pct": 5774.22,
+        "3_plus_conductors_40pct": 7450.6
+      }
+    }
+  ]
+}
