@@ -346,46 +346,66 @@ def _draw_h_nfb(msp, x_left: float, cy: float, poles: int, at: int, af: int, icu
 
 
 def _draw_dual_source_ats(msp, cx: float, y_top: float, sm: Dict, proj: Dict) -> float:
-    """Draw authentic enlarged 2-Primary-Circuit ATS (Normal Utility N.C + Emergency Generator N.O + M/E Interlock) and return bottom y."""
-    dx = 15.0
+    """Draw compact 2-Primary-Circuit ATS (Normal Utility N.C + Emergency Generator N.O + M/E Interlock) with stacked fraction specs."""
+    dx = 7.0
     nx = cx - dx
     ex = cx + dx
-
-    # Circuit 1 (Left): Utility Normal feeder + NFB-N
-    _line(msp, nx, y_top + 11.5, nx, y_top + 6.0, "FEEDER")
-    _text(msp, f"台電市電 {sm['main_cable_label']}", nx - 2.4, y_top + 8.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-    yb_n = _draw_v_breaker(msp, nx, y_top + 6.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 6.2)
-
-    # Circuit 2 (Right): Emergency Diesel Generator (G) + FR cable + NFB-E
-    _circle(msp, ex, y_top + 11.0, 3.8, "SYMBOL")
-    _text(msp, "G", ex, y_top + 11.0, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
-    _text(msp, f"緊急發電機 {sm['dg_kw']}kW", ex + 4.8, y_top + 12.0, 2.0, "CONTROL")
-    _text(msp, f"FR耐燃 {sm['emg_cable_label']}", ex + 4.8, y_top + 8.8, 2.0, "TEXT")
-    _line(msp, ex, y_top + 7.2, ex, y_top + 6.0, "FEEDER")
-    yb_e = _draw_v_breaker(msp, ex, y_top + 6.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 6.2)
-
-    # Enlarged ATS Enclosure Box
-    ats_top = min(yb_n, yb_e) - 1.4
-    ats_h = 13.0
+    ats_w = 24.0
+    ats_h = 9.2
+    ats_top = y_top - 2.0
     ats_bot = ats_top - ats_h
-    _line(msp, nx, yb_n, nx, ats_top - 2.8, "FEEDER")
-    _line(msp, ex, yb_e, ex, ats_top - 2.8, "FEEDER")
-    _rect(msp, cx - 24.0, ats_bot, 48.0, ats_h, "CONTROL")
-    _circle(msp, nx, ats_top - 3.6, 0.85, "SYMBOL")
-    _circle(msp, ex, ats_top - 3.6, 0.85, "SYMBOL")
-    _circle(msp, cx, ats_bot + 2.8, 0.85, "SYMBOL")
-    _text(msp, "N.C(常用)", nx - 1.8, ats_top - 3.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-    _text(msp, "N.O(備用)", ex + 1.8, ats_top - 3.6, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
-    _line(msp, cx, ats_bot + 3.6, nx + 0.6, ats_top - 4.3, "SYMBOL")
-    _line(msp, nx + 2.2, ats_top - 6.0, ex - 2.2, ats_top - 6.0, "CONTROL", "DASHED2")
-    _text(msp, "M/E 電氣及機械連鎖", cx, ats_top - 3.7, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    _text(msp, f"ATS {sm['ats_poles']}P {sm['main_nfb_af']}AF/{sm['main_nfb_at']}AT", cx - 25.0, ats_bot + ats_h / 2, 2.0, "TITLE", TextEntityAlignment.MIDDLE_RIGHT)
-    _line(msp, cx + 24.0, ats_top - 2.8, cx + 26.8, ats_top - 2.8, "CONTROL", "DASHED2")
-    _line(msp, cx + 26.8, ats_top - 2.8, cx + 26.8, y_top + 11.0, "CONTROL", "DASHED2")
-    _line(msp, cx + 26.8, y_top + 11.0, ex + 3.8, y_top + 11.0, "CONTROL", "DASHED2")
-    _text(msp, "停電啟動訊號", cx + 27.8, y_top + 4.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
-    _line(msp, cx, ats_bot + 1.9, cx, ats_bot - 1.8, "FEEDER")
-    return ats_bot - 1.8
+
+    # Compact primary breaker scale inside the 2-circuit incomer header
+    b_sc = 4.6
+    b_ytop = ats_top + 6.4
+
+    # Circuit 1 (Left): Utility Normal feeder + NFB-N (fraction placed to the LEFT so center stays clean)
+    _line(msp, nx, ats_top + 12.6, nx, b_ytop, "FEEDER")
+    _text(msp, f"台電市電 {sm['main_cable_label']}", nx - 2.2, ats_top + 11.4, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    msp.add_blockref("E8015", (nx, b_ytop), dxfattribs={"layer": "SYMBOL", "xscale": b_sc, "yscale": b_sc})
+    _draw_breaker_fraction(msp, nx - 11.2, b_ytop - 1.55, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"])
+    _text(msp, sm["main_nfb_icu"], nx - 10.6, b_ytop - 4.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
+    yb_n = b_ytop - b_sc * 0.75
+    _line(msp, nx, yb_n, nx, ats_top - 2.2, "FEEDER")
+
+    # Circuit 2 (Right): Emergency Diesel Generator (G) + FR cable + NFB-E (fraction placed to the RIGHT)
+    g_r = 2.8
+    g_cy = ats_top + 10.8
+    _circle(msp, ex, g_cy, g_r, "SYMBOL")
+    _text(msp, "G", ex, g_cy, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, f"緊急發電機 {sm['dg_kw']}kW", ex + g_r + 1.4, g_cy + 1.3, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+    _text(msp, f"FR耐燃 {sm['emg_cable_label']}", ex + g_r + 1.4, g_cy - 1.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
+    _line(msp, ex, g_cy - g_r, ex, b_ytop, "FEEDER")
+    msp.add_blockref("E8015", (ex, b_ytop), dxfattribs={"layer": "SYMBOL", "xscale": b_sc, "yscale": b_sc})
+    _draw_breaker_fraction(msp, ex + b_sc * 0.43, b_ytop - 1.55, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], inline_icu=sm["main_nfb_icu"])
+    yb_e = b_ytop - b_sc * 0.75
+    _line(msp, ex, yb_e, ex, ats_top - 2.2, "FEEDER")
+
+    # Compact ATS Enclosure Box (24.0 x 9.2 mm, fits cleanly above HRC & PT branches!)
+    _rect(msp, cx - ats_w / 2.0, ats_bot, ats_w, ats_h, "CONTROL")
+    _circle(msp, nx, ats_top - 2.6, 0.62, "SYMBOL")
+    _circle(msp, ex, ats_top - 2.6, 0.62, "SYMBOL")
+    _circle(msp, cx, ats_bot + 2.0, 0.62, "SYMBOL")
+    _text(msp, "N.C", nx - 1.1, ats_top - 2.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    _text(msp, "N.O", ex + 1.1, ats_top - 2.6, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+    _line(msp, cx, ats_bot + 2.6, nx + 0.5, ats_top - 3.2, "SYMBOL")
+    _line(msp, nx + 1.2, ats_top - 4.7, ex - 1.2, ats_top - 4.7, "CONTROL", "DASHED2")
+    _text(msp, "M/E連鎖", cx, ats_top - 6.8, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+
+    # ATS Specification in stacked fraction format to the LEFT of the box:  ATS  P (AT/AF)
+    ats_fy = ats_bot + ats_h / 2.0 + 2.2
+    _text(msp, "ATS", cx - ats_w / 2.0 - 14.5, ats_fy, 2.0, "TITLE", TextEntityAlignment.MIDDLE_RIGHT)
+    _draw_breaker_fraction(msp, cx - ats_w / 2.0 - 13.5, ats_fy, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"])
+    _text(msp, sm["main_nfb_icu"], cx - ats_w / 2.0 - 13.1, ats_fy - 3.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
+
+    # Compact start signal dashed wire routing cleanly right of NFB-E fraction up to (G)
+    sig_x = ex + 16.5
+    _line(msp, cx + ats_w / 2.0, ats_top - 2.6, sig_x, ats_top - 2.6, "CONTROL", "DASHED2")
+    _line(msp, sig_x, ats_top - 2.6, sig_x, g_cy - 1.4, "CONTROL", "DASHED2")
+    _text(msp, "停電啟動", cx + ats_w / 2.0 + 1.0, ats_top - 4.8, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+
+    _line(msp, cx, ats_bot + 1.4, cx, ats_bot - 1.5, "FEEDER")
+    return ats_bot - 1.5
 
 
 def _draw_primary_and_metering(

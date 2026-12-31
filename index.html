@@ -1594,32 +1594,58 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
   };
 
   const drawDualSourceATS = (cx, yTop) => {
-    const dx = 15.0, nx = cx - dx, ex = cx + dx;
-    let s = line(nx, yTop + 11.5, nx, yTop + 6.0, "#0f172a", 0.28);
-    s += txt(`台電市電 ${sm.mainCableLbl}`, nx - 2.4, yTop + 8.8, 1.85, "#0f172a", "end");
-    const nbN = vBreaker(nx, yTop + 6.0, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 6.2);
-    s += nbN.svg;
-    s += circ(ex, yTop + 11.0, 3.8, "#16a34a", 0.32, "#f0fdf4") + txt("G", ex, yTop + 11.0, 2.0, "#166534", "middle", "bold");
-    s += txt(`緊急發電機 ${sm.dgKw}kW`, ex + 4.8, yTop + 12.0, 1.88, "#1d4ed8", "start", "bold");
-    s += txt(`FR耐燃 ${sm.emgCableLbl}`, ex + 4.8, yTop + 8.8, 1.82, "#334155", "start");
-    s += line(ex, yTop + 7.2, ex, yTop + 6.0, "#0f172a", 0.28);
-    const nbE = vBreaker(ex, yTop + 6.0, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 6.2);
-    s += nbE.svg;
-    const atsTop = Math.min(nbN.yBot, nbE.yBot) - 1.4, atsH = 13.0, atsBot = atsTop - atsH;
-    s += line(nx, nbN.yBot, nx, atsTop - 2.8, "#0f172a", 0.28) + line(ex, nbE.yBot, ex, atsTop - 2.8, "#0f172a", 0.28);
-    s += rect(cx - 24, atsBot, 48, atsH, "#2563eb", 0.32, "#eff6ff");
-    s += circ(nx, atsTop - 3.6, 0.85, "#16a34a", 0.28, "#fff") + circ(ex, atsTop - 3.6, 0.85, "#16a34a", 0.28, "#fff");
-    s += circ(cx, atsBot + 2.8, 0.85, "#16a34a", 0.28, "#fff");
-    s += txt("N.C(常用)", nx - 1.8, atsTop - 3.6, 1.85, "#0f172a", "end");
-    s += txt("N.O(備用)", ex + 1.8, atsTop - 3.6, 1.85, "#1d4ed8", "start");
-    s += line(cx, atsBot + 3.6, nx + 0.6, atsTop - 4.3, "#16a34a", 0.36);
-    s += line(nx + 2.2, atsTop - 6.0, ex - 2.2, atsTop - 6.0, "#2563eb", 0.24, "1.8,1.1");
-    s += txt("M/E 電氣及機械連鎖", cx, atsTop - 3.7, 1.84, "#1d4ed8", "middle", "bold");
-    s += txt(`ATS ${sm.atsPoles}P ${sm.mainAf}AF/${sm.mainAt}AT`, cx - 25, atsBot + atsH/2, 1.95, "#0f4c81", "end", "bold");
-    s += poly([[cx+24, atsTop-2.8],[cx+26.8, atsTop-2.8],[cx+26.8, yTop+11.0],[ex+3.8, yTop+11.0]], "#2563eb", 0.24, "none", "1.8,1.1");
-    s += txt("停電啟動訊號", cx + 27.8, yTop + 4.2, 1.84, "#1d4ed8", "start");
-    s += line(cx, atsBot + 1.9, cx, atsBot - 1.8, "#0f172a", 0.30);
-    return { svg: s, yOut: atsBot - 1.8 };
+    const dx = 7.0, nx = cx - dx, ex = cx + dx;
+    const atsW = 24.0, atsH = 9.2, atsTop = yTop - 2.0, atsBot = atsTop - atsH;
+    const bSc = 4.6, bYtop = atsTop + 6.4;
+    const drawMiniNfb = (bx) => {
+      const c1y = bYtop - 0.075*bSc, c2y = bYtop - 0.675*bSc, midY = bYtop - 0.375*bSc;
+      return circ(bx, c1y, 0.075*bSc, "#16a34a", 0.25, "#fff") +
+        circ(bx, c2y, 0.075*bSc, "#16a34a", 0.25, "#fff") +
+        arc(bx - 0.075*bSc, midY, 0.325*bSc, 297.3, 62.7, `M ${bx} ${297-c1y} Q ${bx+0.48*bSc} ${297-midY} ${bx} ${297-c2y}`, "#16a34a", 0.30);
+    };
+
+    // Circuit 1 (Left): Utility Normal feeder + NFB-N (fraction to LEFT)
+    let s = line(nx, atsTop + 12.6, nx, bYtop, "#0f172a", 0.26);
+    s += txt(`台電市電 ${sm.mainCableLbl}`, nx - 2.2, atsTop + 11.4, 1.80, "#0f172a", "end");
+    s += drawMiniNfb(nx);
+    s += brkFrac(nx - 11.0, bYtop - 1.55, sm.atsPoles, sm.mainAt, sm.mainAf).svg;
+    s += txt(sm.mainIcu, nx - 10.4, bYtop - 4.7, 1.72, "#475569", "start");
+    const ybN = bYtop - bSc * 0.75;
+    s += line(nx, ybN, nx, atsTop - 2.2, "#0f172a", 0.26);
+
+    // Circuit 2 (Right): Emergency Generator (G) + FR cable + NFB-E (fraction to RIGHT)
+    const gR = 2.8, gCy = atsTop + 10.8;
+    s += circ(ex, gCy, gR, "#16a34a", 0.30, "#f0fdf4") + txt("G", ex, gCy, 1.92, "#166534", "middle", "bold");
+    s += txt(`緊急發電機 ${sm.dgKw}kW`, ex + gR + 1.4, gCy + 1.3, 1.82, "#1d4ed8", "start", "bold");
+    s += txt(`FR耐燃 ${sm.emgCableLbl}`, ex + gR + 1.4, gCy - 1.6, 1.78, "#334155", "start");
+    s += line(ex, gCy - gR, ex, bYtop, "#0f172a", 0.26);
+    s += drawMiniNfb(ex);
+    s += brkFrac(ex + bSc * 0.43, bYtop - 1.55, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu).svg;
+    const ybE = bYtop - bSc * 0.75;
+    s += line(ex, ybE, ex, atsTop - 2.2, "#0f172a", 0.26);
+
+    // Compact ATS Enclosure Box (24.0 x 9.2 mm)
+    s += rect(cx - atsW/2, atsBot, atsW, atsH, "#2563eb", 0.30, "#eff6ff");
+    s += circ(nx, atsTop - 2.6, 0.62, "#16a34a", 0.26, "#fff") + circ(ex, atsTop - 2.6, 0.62, "#16a34a", 0.26, "#fff");
+    s += circ(cx, atsBot + 2.0, 0.62, "#16a34a", 0.26, "#fff");
+    s += txt("N.C", nx - 1.1, atsTop - 2.6, 1.75, "#0f172a", "end");
+    s += txt("N.O", ex + 1.1, atsTop - 2.6, 1.75, "#1d4ed8", "start");
+    s += line(cx, atsBot + 2.6, nx + 0.5, atsTop - 3.2, "#16a34a", 0.32);
+    s += line(nx + 1.2, atsTop - 4.7, ex - 1.2, atsTop - 4.7, "#2563eb", 0.22, "1.6,1.0");
+    s += txt("M/E連鎖", cx, atsTop - 6.8, 1.72, "#1d4ed8", "middle", "bold");
+
+    // ATS Spec in stacked fraction format to the LEFT of the box:  ATS  P (AT/AF)
+    const atsFy = atsBot + atsH/2 + 2.2;
+    s += txt("ATS", cx - atsW/2 - 14.5, atsFy, 1.90, "#0f4c81", "end", "bold");
+    s += brkFrac(cx - atsW/2 - 13.5, atsFy, sm.atsPoles, sm.mainAt, sm.mainAf).svg;
+    s += txt(sm.mainIcu, cx - atsW/2 - 13.1, atsFy - 3.6, 1.74, "#475569", "start");
+
+    // Compact start signal dashed wire routing cleanly right of NFB-E fraction up to (G)
+    const sigX = ex + 16.5;
+    s += poly([[cx+atsW/2, atsTop-2.6],[sigX, atsTop-2.6],[sigX, gCy-1.4]], "#2563eb", 0.22, "none", "1.6,1.0");
+    s += txt("停電啟動", cx + atsW/2 + 1.0, atsTop - 4.8, 1.74, "#1d4ed8", "start");
+    s += line(cx, atsBot + 1.4, cx, atsBot - 1.5, "#0f172a", 0.28);
+    return { svg: s, yOut: atsBot - 1.5 };
   };
 
   // Authentic J-003-008 Primary Branches + Compact E8022 (> <) Inline PT + Enlarged Metering/Aux Components!

@@ -190,23 +190,28 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
     ]
 
     if proj.get("has_ats"):
-        nx, ex = inc_x - 15.0, inc_x + 15.0
+        nx, ex = inc_x - 7.0, inc_x + 7.0
+        ats_top, ats_h = 270.0, 9.2
+        ats_bot = ats_top - ats_h
         lines += [
-            "  ;; 雙迴路一次側 ATS (左: 台電市電 N.C / 右: 緊急發電機 G N.O + M/E連鎖)",
-            f"  (sld:line {nx:.1f} 279.0 {nx:.1f} 272.0 \"FEEDER\")",
-            f"  (sld:vbreaker {nx:.1f} 272.0 \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
-            f"  (sld:line {nx:.1f} 266.8 {nx:.1f} 263.5 \"FEEDER\")",
-            f"  (sld:circle {ex:.1f} 278.5 3.6 \"SYMBOL\")(sld:text \"G\" {ex:.1f} 278.5 2.0 \"TITLE\" 4)",
-            f"  (sld:text \"發電機 {sm['dg_kw']}kW (FR耐燃)\" {ex + 4.5:.1f} 278.5 2.0 \"CONTROL\" 0)",
-            f"  (sld:line {ex:.1f} 274.9 {ex:.1f} 272.0 \"FEEDER\")",
-            f"  (sld:vbreaker {ex:.1f} 272.0 \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
-            f"  (sld:line {ex:.1f} 266.8 {ex:.1f} 263.5 \"FEEDER\")",
-            f"  (sld:rect {inc_x - 24.0:.1f} 253.5 48.0 13.0 \"CONTROL\")",
-            f"  (sld:circle {nx:.1f} 262.9 0.85 \"SYMBOL\")(sld:text \"N.C\" {nx - 3.8:.1f} 262.9 2.0 \"TEXT\" 4)",
-            f"  (sld:circle {ex:.1f} 262.9 0.85 \"SYMBOL\")(sld:text \"N.O\" {ex + 3.8:.1f} 262.9 2.0 \"CONTROL\" 4)",
-            f"  (sld:circle {inc_x:.1f} 256.3 0.85 \"SYMBOL\")(sld:line {inc_x:.1f} 257.1 {nx + 0.6:.1f} 262.2 \"SYMBOL\")",
-            f"  (sld:text \"ATS {sm['ats_poles']}P M/E連鎖\" {inc_x:.1f} 261.5 2.0 \"CONTROL\" 4)",
-            f"  (sld:line {inc_x:.1f} 255.4 {inc_x:.1f} {bus_y:.1f} \"FEEDER\")",
+            "  ;; 雙迴路一次側 ATS (縮小版 24x9.2mm + 分數型式規格)",
+            f"  (sld:line {nx:.1f} {ats_top + 11.5:.1f} {nx:.1f} {ats_top + 6.4:.1f} \"FEEDER\")",
+            f"  (sld:vbreaker {nx:.1f} {ats_top + 6.4:.1f} \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
+            f"  (sld:line {nx:.1f} {ats_top + 1.2:.1f} {nx:.1f} {ats_top - 2.2:.1f} \"FEEDER\")",
+            f"  (sld:circle {ex:.1f} {ats_top + 10.8:.1f} 2.8 \"SYMBOL\")(sld:text \"G\" {ex:.1f} {ats_top + 10.8:.1f} 2.0 \"TITLE\" 4)",
+            f"  (sld:text \"發電機 {sm['dg_kw']}kW (FR耐燃)\" {ex + 4.2:.1f} {ats_top + 10.8:.1f} 2.0 \"CONTROL\" 0)",
+            f"  (sld:line {ex:.1f} {ats_top + 8.0:.1f} {ex:.1f} {ats_top + 6.4:.1f} \"FEEDER\")",
+            f"  (sld:vbreaker {ex:.1f} {ats_top + 6.4:.1f} \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
+            f"  (sld:line {ex:.1f} {ats_top + 1.2:.1f} {ex:.1f} {ats_top - 2.2:.1f} \"FEEDER\")",
+            f"  (sld:rect {inc_x - 12.0:.1f} {ats_bot:.1f} 24.0 {ats_h:.1f} \"CONTROL\")",
+            f"  (sld:circle {nx:.1f} {ats_top - 2.6:.1f} 0.62 \"SYMBOL\")(sld:text \"N.C\" {nx - 1.4:.1f} {ats_top - 2.6:.1f} 2.0 \"TEXT\" 2)",
+            f"  (sld:circle {ex:.1f} {ats_top - 2.6:.1f} 0.62 \"SYMBOL\")(sld:text \"N.O\" {ex + 1.4:.1f} {ats_top - 2.6:.1f} 2.0 \"CONTROL\" 0)",
+            f"  (sld:circle {inc_x:.1f} {ats_bot + 2.0:.1f} 0.62 \"SYMBOL\")(sld:line {inc_x:.1f} {ats_bot + 2.6:.1f} {nx + 0.5:.1f} {ats_top - 3.2:.1f} \"SYMBOL\")",
+            f"  (sld:text \"M/E連鎖\" {inc_x:.1f} {ats_top - 6.8:.1f} 2.0 \"CONTROL\" 4)",
+            f"  (sld:text \"ATS\" {inc_x - 27.2:.1f} {ats_bot + ats_h / 2.0:.1f} 2.0 \"TITLE\" 2)",
+            f"  (sld:frac {inc_x - 26.2:.1f} {ats_bot + ats_h / 2.0:.1f} \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"\")",
+            f"  (sld:text \"{sm['main_nfb_icu']}\" {inc_x - 25.8:.1f} {ats_bot + ats_h / 2.0 - 3.6:.1f} 2.0 \"TEXT\" 0)",
+            f"  (sld:line {inc_x:.1f} {ats_bot + 1.4:.1f} {inc_x:.1f} {bus_y:.1f} \"FEEDER\")",
         ]
     else:
         lines += [
