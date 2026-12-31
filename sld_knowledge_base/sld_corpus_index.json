@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "雲端資料夾單線圖與 AutoCAD 圖檔（1 份 DWG + 10 份 PDF，共 173 頁工程圖面）結構化 AI 可讀知識庫與程式解析模型",
+  "cloud_folder_id": "1nPBG5sfv8xfK01VVFFEnrNX9ZOiX9ucJ",
+  "parsed_sources_summary": {
+    "total_source_files": 11,
+    "dwg_files": 1,
+    "pdf_files": 10,
+    "total_drawing_pages_and_layouts": 180,
+    "cad_layers": 28,
+    "cad_named_blocks_with_vector_geometry": 39,
+    "standard_electrical_symbols_and_ansi_codes": 318,
+    "parsed_panels_and_stations": {
+      "dwg_J003_008_sld_cells": 16,
+      "dwg_active_CB8_to_CB14_layouts": 7,
+      "v1_approved_LCP301_to_LCP304_sheets": 6,
+      "nantai_water_plant_panels": 15,
+      "niaozuitan_sld_panels": 44,
+      "niaozuitan_load_voltage_drop_schedules": 41,
+      "hydro_power_stations_hv_and_generators": 7,
+      "hydro_lv_dc_ups_unique_panel_templates": 20
+    },
+    "parsed_circuit_records": {
+      "dwg_16_cells_circuits": 290,
+      "nantai_15_panels_circuits": 156,
+      "niaozuitan_sld_circuits": 355,
+      "niaozuitan_load_schedule_circuits": 337,
+      "hydro_lv_dc_ups_circuits": 242,
+      "total_structured_circuit_entries": 1380
+    }
+  },
+  "four_engineering_archetypes": {
+    "1_wra_pipeline_remote_lcp": {
+      "consultant": "巨廷工程顧問股份有限公司",
+      "sources": [
+        "J-003-008_電力系統單線圖.dwg",
+        "第一版核定版.pdf"
+      ],
+      "file": "cad_dwg_J003_008.json",
+      "characteristics": "台電 3φ3W 220V 外站獨立配電盤 (WH電表箱 + KS 3P 100A 備用發電機切換 + 1φPT×3/CT×3/數位電表 + 220/110V 3kVA TR + UPS + 280V SC電容 + 欄位直齊式負載表 + 現場電源引接盤體里程對照表)"
+    },
+    "2_taiwater_building_distribution": {
+      "consultant": "黎明工程顧問股份有限公司",
+      "sources": [
+        "南台中淨水廠建築單線圖.pdf"
+      ],
+      "file": "sld_nantai_water_plant.json",
+      "characteristics": "台水廠區建築多階層配電系統 (3φ4W 220-380V 主盤 1P + APFR 六段電容 + 消防 FMP/FATS + 緊急 E1P/EATS + 50kVA 380/110-190V 降壓主盤 1R + SF 63A 突波受控弱電子排 a~f + 各樓層動力盤 2P~4P 與照明插座盤 2R~4R)"
+    },
+    "3_wra_artificial_lake_mp_lp_lcp": {
+      "consultant": "中興工程顧問股份有限公司",
+      "sources": [
+        "鳥嘴潭單線圖.pdf"
+      ],
+      "file": "sld_niaozuitan_lake.json",
+      "characteristics": "大型水利湖區群組配電系統 (3φ4W 380/220V 操作機房主動力盤 MP11/21/31 + 75~150kW 柴油發電機與 ATS + 環湖路燈照明盤 LP11~32 遠距壓降控制 + 34座閘門/蝶閥/流量閥現場控制箱 LCP101~402 + 完整 DEE-061~072 分相 VA 與壓降計算表)"
+    },
+    "4_taipower_small_hydro_hv_lv_dc": {
+      "consultant": "南寧工程股份有限公司",
+      "sources": [
+        "01.石圳聯通管電力系統單線圖(Rev-A)_1090709 ALL.pdf",
+        "02.集集南岸沉沙池跌水電力系統單線圖(Rev-A)_1090709 ALL.pdf",
+        "03.集集南岸新建段九號跌水電力系統單線圖(Rev-A)_1090709 ALL.pdf",
+        "04.集集南岸新建段十號跌水電力系統單線圖(Rev-A)_1090709 ALL.pdf",
+        "05.集集南岸新建段十一號跌水電力系統單線圖(Rev-A)_1090709 ALL.pdf",
+        "06.集集南岸三電力系統單線圖(Rev-A)_1090709 ALL (2).pdf",
+        "07.集集南岸四電力系統單線圖(Rev-A)_1090709 ALL.pdf"
+      ],
+      "file": "sld_hydro_plants_01_07.json",
+      "characteristics": "台電 11.4kV 併網小水力發電廠全套高低壓與直流系統 (MOF/GCB/MTR 3000~5500kVA + 6.6kV 水輪同步發電機 890kVA×2 ~ 5042kVA×1 + 全套 ANSI 保護電驛 25/27/32/40/46/49/50/51V/59/64G/67/78/81/86/87G/87GT + SSTR 所內變壓器 + LAC1/ATS/EMP/AC1/L1/PP1/UPS1/CW-PMA/125V DC1/INV1 + 電力幹線昇位圖)"
+    }
+  },
+  "files": {
+    "sld_corpus_index.json": "總索引、統計數據與四大工程單線圖範式對照表",
+    "cad_dwg_J003_008.json": "J-003-008.dwg (AutoCAD R2018) 與《第一版核定版.pdf》完整圖層、39種真實CAD圖塊向量幾何、7組視埠與16組單線圖分區完整結構",
+    "sld_nantai_water_plant.json": "《南台中淨水廠建築單線圖.pdf》15面配電盤、156條主/子分路與電源階層樹",
+    "sld_niaozuitan_lake.json": "《鳥嘴潭單線圖.pdf》36頁完整圖例規範、44面單線圖配電盤與41面負載分析/壓降表",
+    "sld_hydro_plants_01_07.json": "《01石圳聯通管與02~07集集南岸系列》7座水力電廠共125頁、226項標準符號/ANSI電驛、高低壓發電併網與所內交直流/UPS/昇位圖",
+    "sld_engine.py": "Python 統一單線圖物件模型、台灣四大顧問公司管線標示語法解析器、真實 DWG 圖塊注入器與 sld-cad-tool 計算/出圖轉換引擎 (SLDKnowledgeDB)",
+    "cad_sld_parser.py": "可重複執行之 AutoCAD DWG/DXF 與向量單線圖 PDF 自動解析器 (AutoCADSLDParser)"
+  }
+}
