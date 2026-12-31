@@ -721,15 +721,30 @@ function renderSVG({ proj, rows, sm }) {
   const txt = (s,x,y,h=2.0,col="#0f172a",anchor="start",wt="normal") =>
     `<text x="${x}" y="${297-y}" font-size="${h*1.1}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${wt}" ${F}>${esc(s)}</text>`;
   const gnd = (cx,cy,sz=2.4) => line(cx,cy,cx,cy-sz,"#16a34a",0.28)+line(cx-sz,cy-sz,cx+sz,cy-sz,"#16a34a",0.28)+line(cx-sz*0.65,cy-sz*1.45,cx+sz*0.65,cy-sz*1.45,"#16a34a",0.25)+line(cx-sz*0.3,cy-sz*1.9,cx+sz*0.3,cy-sz*1.9,"#16a34a",0.22);
-  // Proper NFB / ELCB circuit breaker symbol (contacts + arc blade + leakage coil)
+  // Proper NFB / ELCB circuit breaker symbol per cloud reference SZ-EE-PE-0002 item 23
   const breaker = (cx,cy,topLbl,botLbl,isElcb=false) => {
-    const sy1 = 297-(cy+2.4), sy2 = 297-(cy-2.4), smy = 297-cy;
-    let s = line(cx,cy+5,cx,cy+2.4,"#16a34a",0.28) + line(cx,cy-2.4,cx,cy-5,"#16a34a",0.28);
-    s += circ(cx,cy+2.4,0.55,"#16a34a",0.28,"#fff") + circ(cx,cy-2.4,0.55,"#16a34a",0.28,"#fff");
-    s += `<path d="M ${cx} ${sy1} Q ${cx-3.2} ${smy} ${cx} ${sy2}" fill="none" stroke="#16a34a" stroke-width="0.34"/>`;
-    if (isElcb) s += rect(cx-2.6,cy-4.0,5.2,1.1,"#2563eb",0.22,"#eff6ff");
-    if (topLbl) s += txt(topLbl, cx+1.8, cy+0.8, 2.0, "#0f172a", "start");
-    if (botLbl) s += txt(botLbl, cx+1.8, cy-1.8, 2.0, "#475569", "start");
+    const sy1 = 297-(cy+2.4), sy2 = 297-(cy-1.2), smy = 297-(cy+0.6);
+    let s = line(cx,cy+5,cx,cy+2.4,"#16a34a",0.28);
+    s += circ(cx,cy+2.4,0.55,"#16a34a",0.28,"#fff") + circ(cx,cy-1.2,0.55,"#16a34a",0.28,"#fff");
+    s += `<path d="M ${cx} ${sy1} Q ${cx-3.1} ${smy} ${cx} ${sy2}" fill="none" stroke="#16a34a" stroke-width="0.34"/>`;
+    if (isElcb) {
+      // Vertical shaft + two parallel core bars + zig-zag ZCT coil (rotated SZ-EE-PE-0002 item 23)
+      s += line(cx,cy-1.75,cx,cy-7.5,"#16a34a",0.26);
+      s += line(cx-1.2,cy-2.3,cx-1.2,cy-6.0,"#2563eb",0.24);
+      s += line(cx+1.2,cy-2.3,cx+1.2,cy-6.0,"#2563eb",0.24);
+      const pts = [
+        [cx-2.1, 297-(cy-2.6)],
+        [cx+2.1, 297-(cy-3.3)],
+        [cx-2.1, 297-(cy-4.0)],
+        [cx+2.1, 297-(cy-4.7)],
+        [cx-2.1, 297-(cy-5.4)]
+      ].map(p=>p.join(",")).join(" ");
+      s += `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="0.28"/>`;
+    } else {
+      s += line(cx,cy-1.75,cx,cy-5.0,"#16a34a",0.28);
+    }
+    if (topLbl) s += txt(topLbl, cx+2.4, cy+0.6, 2.0, "#0f172a", "start");
+    if (botLbl) s += txt(botLbl, cx+2.4, cy-2.0, 2.0, "#475569", "start");
     return s;
   };
 
@@ -887,6 +902,27 @@ function renderSVG({ proj, rows, sm }) {
       o.push(breaker(inX,py+ph-22,`主 3P ${sm.mainAt}AT`,`${sm.mainIcu}`,false));
     }
     o.push(line(inX,py+ph-28,inX,py+ph-40,"#0f172a",0.3));
+
+    // Upper-Right Primary Auxiliary Branch (16401-EE) in Building SLD mode
+    const bAuxItems = [];
+    if (proj.auxLight) bAuxItems.push("盤內照明 10W LED×1(附微動)");
+    if (proj.auxTH) bAuxItems.push("溫濕度控制模組×1");
+    if (proj.auxInd) bAuxItems.push("電源指示燈 (R紅/S黑/T藍)");
+    if (proj.auxFan) bAuxItems.push("風扇×2 及 150W 電熱器×1");
+    if (proj.auxCtrl) bAuxItems.push("控制電源 (PT/HRC/3-2A/10kA)");
+    if (bAuxItems.length) {
+      const ax = px + pw - 96;
+      o.push(line(inX,py+ph-12,ax-5,py+ph-12,"#2563eb",0.22));
+      o.push(line(ax-5,py+ph-12,ax-5,py+ph-12-(bAuxItems.length-1)*5.2,"#2563eb",0.22));
+      o.push(txt("一次側輔助分支 (16401-EE)",ax+2,py+ph-5.5,2.0,"#1d4ed8","start","bold"));
+      bAuxItems.forEach((lbl,idx)=>{
+        const ay = py + ph - 12 - idx*5.2;
+        o.push(line(ax-5,ay,ax+2,ay,"#2563eb",0.2));
+        o.push(rect(ax+2,ay-1.5,9.5,3.0,"#16a34a",0.22,"#f0fdf4"), txt("1P15",ax+6.75,ay,2.0,"#166534","middle"));
+        o.push(txt(lbl,ax+13,ay,2.0,"#0f172a","start"));
+      });
+    }
+
     const busY = py + ph - 40;
     o.push(line(px+10,busY,px+pw-10,busY,"#dc2626",0.75));
     o.push(txt(`鍍銀銅排 ${sm.busSpec} (R紅/S黑/T藍/N白)  總負載 ${sm.totalDemand}kVA (${sm.mainAmp}A)`,px+12,busY+3.5,2.0,"#0f172a","start"));

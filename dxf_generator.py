@@ -86,19 +86,37 @@ def _draw_ground(msp, cx: float, cy: float, size: float = 3.0):
 
 
 def _draw_breaker(msp, cx: float, cy: float, label_top: str, label_bot: str, is_elcb: bool = False):
-    """Draw NFB / ELCB symbol vertically centered at (cx, cy)."""
-    _line(msp, cx, cy + 5.0, cx, cy + 2.2, "SYMBOL")
-    _circle(msp, cx, cy + 2.2, 0.55, "SYMBOL")
-    _circle(msp, cx, cy - 2.2, 0.55, "SYMBOL")
-    # Arc switch blade
-    _line(msp, cx - 1.8, cy + 2.0, cx - 1.8, cy - 2.0, "SYMBOL")
-    msp.add_arc((cx - 0.5, cy), 2.3, 120, 240, dxfattribs={"layer": "SYMBOL"})
+    """Draw NFB / ELCB symbol vertically centered at (cx, cy).
+
+    ELCB follows SZ-EE-PE-0002 item 23: two contacts + curved arc blade,
+    followed below by a ZCT zig-zag coil crossed by two parallel horizontal bars.
+    """
+    _line(msp, cx, cy + 5.0, cx, cy + 2.4, "SYMBOL")
+    _circle(msp, cx, cy + 2.4, 0.55, "SYMBOL")
+    _circle(msp, cx, cy - 1.2, 0.55, "SYMBOL")
+    # Curved breaker arc on the left connecting the two contacts
+    msp.add_arc((cx - 0.1, cy + 0.6), 1.9, 105, 255, dxfattribs={"layer": "SYMBOL"})
     if is_elcb:
-        _rect(msp, cx - 2.6, cy - 3.6, 5.2, 1.0, "CONTROL")
-    _line(msp, cx, cy - 2.2, cx, cy - 5.0, "SYMBOL")
-    _text(msp, label_top, cx + 2.2, cy + 0.6, 2.0, "TEXT", TextEntityAlignment.LEFT)
+        # Vertical shaft through ZCT zone
+        _line(msp, cx, cy - 1.75, cx, cy - 6.8, "SYMBOL")
+        # Two parallel vertical side bars (rotated equivalent of horizontal bars in SZ-EE-PE-0002)
+        _line(msp, cx - 1.2, cy - 2.3, cx - 1.2, cy - 6.0, "CONTROL")
+        _line(msp, cx + 1.2, cy - 2.3, cx + 1.2, cy - 6.0, "CONTROL")
+        # Zig-zag sensing coil (W-shape) crossing the feeder & side bars
+        pts = [
+            (cx - 2.1, cy - 2.6),
+            (cx + 2.1, cy - 3.3),
+            (cx - 2.1, cy - 4.0),
+            (cx + 2.1, cy - 4.7),
+            (cx - 2.1, cy - 5.4),
+        ]
+        msp.add_lwpolyline(pts, dxfattribs={"layer": "CONTROL"})
+        _line(msp, cx, cy - 6.8, cx, cy - 7.5, "SYMBOL")
+    else:
+        _line(msp, cx, cy - 1.75, cx, cy - 5.0, "SYMBOL")
+    _text(msp, label_top, cx + 2.4, cy + 0.6, 2.0, "TEXT", TextEntityAlignment.LEFT)
     if label_bot:
-        _text(msp, label_bot, cx + 2.2, cy - 1.8, 2.0, "TEXT", TextEntityAlignment.LEFT)
+        _text(msp, label_bot, cx + 2.4, cy - 2.0, 2.0, "TEXT", TextEntityAlignment.LEFT)
 
 
 def _draw_title_block(msp, proj: Dict):
@@ -347,6 +365,30 @@ def _draw_building_mode(msp, data: Dict):
     else:
         _draw_breaker(msp, in_x, py + ph - 22, f"主 {sm['main_nfb_at']}AT", f"{sm['main_nfb_icu']}")
         _line(msp, in_x, py + ph - 27, in_x, py + ph - 38, "FEEDER")
+
+    # ---- Upper-Right: Primary Auxiliary Branch (16401-EE) for Building Mode ----
+    aux_items = []
+    if proj.get("aux_lighting", True):
+        aux_items.append(("1P15", "盤內照明 10W LED×1(附微動)"))
+    if proj.get("aux_temp_humid", True):
+        aux_items.append(("1P15", "溫濕度控制模組×1"))
+    if proj.get("aux_indicator", True):
+        aux_items.append(("1P15", "電源指示燈 (R紅/S黑/T藍)"))
+    if proj.get("aux_fan_heater", True):
+        aux_items.append(("1P15", "風扇×2及150W電熱器×1"))
+    if proj.get("aux_ctrl_power", True):
+        aux_items.append(("1P15", "控制電源 (PT/3-2A/10kA)"))
+    if aux_items:
+        ax = px + pw - 96
+        _line(msp, in_x, py + ph - 12, ax - 6, py + ph - 12, "CONTROL")
+        _line(msp, ax - 6, py + ph - 12, ax - 6, py + ph - 12 - (len(aux_items) - 1) * 5.0, "CONTROL")
+        _text(msp, "一次側輔助分支 (16401-EE)", ax + 2, py + ph - 5.5, 2.0, "CONTROL")
+        for idx, (at_lbl, desc_lbl) in enumerate(aux_items):
+            ay = py + ph - 12 - idx * 5.0
+            _line(msp, ax - 6, ay, ax + 2, ay, "CONTROL")
+            _rect(msp, ax + 2, ay - 1.4, 9.0, 2.8, "SYMBOL")
+            _text(msp, at_lbl, ax + 6.5, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+            _text(msp, desc_lbl, ax + 13.0, ay, 2.0, "TEXT", TextEntityAlignment.LEFT)
 
     bus_y = py + ph - 40.0
     _line(msp, px + 10, bus_y, px + pw - 10, bus_y, "BUSBAR")
