@@ -1,9 +1,10 @@
 ;;; =============================================================
 ;;; AutoCAD LT 2025 A3 單線圖自動繪製腳本 (LCP301)
 ;;; 圖例依據: J-003-008_電力系統單線圖.dwg + 南台中淨水廠建築單線圖 + 第16401章規範
-;;; 包含: 雙迴路一次側ATS(市電N.C+發電機N.O) / 雙鋸齒1φPTx3 / VS-VM直連APFR與PM / 盤體端子⊘ / 需用分電盤
-;;; 文字規範: 圖紙空間 / 微軟正黑體 (msjh.ttc) / 內文 2.0mm / 標題 4.0mm
-;;; 使用方式: 在 AutoCAD LT 2025 執行 APPLOAD 載入後，輸入 DRAWSLD
+;;; 包含: 雙迴路一次側ATS(市電N.C+發電機N.O) / 對向鋸齒1φPTx3(E8022) / VS-VM直連APFR與PM / 盤體端子⊘ / 需用分電盤
+;;; 空間比例: 模型空間 (Model Space) 與 圖紙空間 (Paper Space) 採 1:1 (A3 420x297mm, 1單位=1mm)
+;;; 文字規範: 微軟正黑體 (msjh.ttc) / 內文 2.0mm / 標題 4.0mm
+;;; 使用方式: 在 AutoCAD LT 2025 執行 APPLOAD 載入後，輸入 DRAWSLD (或 SLDGEN)
 ;;; =============================================================
 
 (defun sld:make-layer (name col)
@@ -12,6 +13,13 @@
                    (cons 100 "AcDbSymbolTableRecord")
                    (cons 100 "AcDbLayerTableRecord")
                    (cons 2 name)(cons 70 0)(cons 62 col)))))
+
+(defun sld:make-nonplot-layer (name col)
+  (if (not (tblsearch "LAYER" name))
+    (entmake (list (cons 0 "LAYER")
+                   (cons 100 "AcDbSymbolTableRecord")
+                   (cons 100 "AcDbLayerTableRecord")
+                   (cons 2 name)(cons 70 0)(cons 62 col)(cons 290 0)))))
 
 (defun sld:make-style (sname fname)
   (if (not (tblsearch "STYLE" sname))
@@ -103,11 +111,15 @@
   (sld:line (+ x0 2.94) (- y0 1.26) (+ x0 1.68) (- y0 0.63) "SYMBOL")(sld:line (+ x0 1.68) (- y0 0.63) (+ x0 2.94) y0 "SYMBOL")
   (sld:line (+ x0 2.94) y0 (+ x0 1.68) (+ y0 0.63) "SYMBOL")(sld:line (+ x0 1.68) (+ y0 0.63) (+ x0 2.94) (+ y0 1.26) "SYMBOL"))
 
-(defun C:DRAWSLD ( / old-cmdecho old-osmode)
-  (setq old-cmdecho (getvar "CMDECHO") old-osmode (getvar "OSMODE"))
+(defun C:DRAWSLD ( / old-cmdecho old-osmode old-clayer ss vi ve vp)
+  (setq old-cmdecho (getvar "CMDECHO") old-osmode (getvar "OSMODE") old-clayer (getvar "CLAYER"))
   (setvar "CMDECHO" 0)(setvar "OSMODE" 0)
-  (if (/= (getvar "TILEMODE") 0) (setvar "TILEMODE" 0))
+  (setvar "INSUNITS" 4)(setvar "MEASUREMENT" 1)(setvar "LTSCALE" 1.0)(setvar "PSLTSCALE" 1)(setvar "DIMSCALE" 1.0)
+  ;; 1. 先於模型空間 (Model Space) 以 1:1 (1單位=1mm, A3 420x297) 繪製完整單線圖
+  (if (/= (getvar "TILEMODE") 1) (setvar "TILEMODE" 1))
+  (setvar "LIMMIN" '(0.0 0.0))(setvar "LIMMAX" '(420.0 297.0))
   (sld:make-style "MSJH" "msjh.ttc")
+  (sld:make-nonplot-layer "VIEWPORTS" 8)
   (sld:make-layer "FRAME" 7)(sld:make-layer "PANEL_BOX" 3)(sld:make-layer "BUSBAR" 1)
   (sld:make-layer "FEEDER" 7)(sld:make-layer "SYMBOL" 3)(sld:make-layer "CONTROL" 5)
   (sld:make-layer "GROUND" 3)(sld:make-layer "CALC" 4)(sld:make-layer "TEXT" 7)(sld:make-layer "TITLE" 7)
@@ -221,6 +233,22 @@
   (sld:rect 12.0 35.5 398.0 60.0 "FRAME")
   (sld:text "合計: 15.1kVA / 39.63A / 主NFB 50AT / CT 50/5A / SC 5x2kVAR" 211.0 42.0 2.0 "CALC" 4)
   (command "_.ZOOM" "_EXTENTS")
+  ;; 2. 切換至圖紙空間 (Paper Space) 建立 A3 (420x297) 1:1 鎖定視埠，對應模型空間 (0,0)-(420,297)
+  (setvar "TILEMODE" 0)
+  (if (> (getvar "CVPORT") 1) (command "_.PSPACE"))
+  (setvar "PLIMMIN" '(0.0 0.0))(setvar "PLIMMAX" '(420.0 297.0))
+  (setq ss (ssget "_X" (list (cons 0 "VIEWPORT") (cons 410 (getvar "CTAB")))))
+  (if ss (progn (setq vi 0) (while (< vi (sslength ss)) (setq ve (ssname ss vi)) (if (> (cdr (assoc 69 (entget ve))) 1) (entdel ve)) (setq vi (1+ vi)))))
+  (setvar "CLAYER" "VIEWPORTS")
+  (command "_.MVIEW" '(0.0 0.0) '(420.0 297.0))
+  (setq vp (entlast))
+  (setvar "CLAYER" old-clayer)
+  (command "_.MSPACE")
+  (command "_.ZOOM" "_C" '(210.0 148.5) 297.0)
+  (command "_.PSPACE")
+  (if vp (command "_.MVIEW" "_LOCK" "_ON" vp ""))
+  (command "_.ZOOM" "_EXTENTS")
   (setvar "OSMODE" old-osmode)(setvar "CMDECHO" old-cmdecho)
-  (princ "\n[OK] A3 單線圖繪製完成！\n")(princ))
-(princ "\n已載入 SLD 自動繪圖腳本，請輸入 DRAWSLD 執行。\n")(princ)
+  (princ "\n[OK] A3 單線圖繪製完成（模型空間與圖紙空間均為 1:1）！\n")(princ))
+(defun C:SLDGEN () (C:DRAWSLD))
+(princ "\n已載入 SLD 自動繪圖腳本（模型/圖紙空間 1:1），請輸入 DRAWSLD 或 SLDGEN 執行。\n")(princ)

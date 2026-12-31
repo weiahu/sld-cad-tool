@@ -1,4 +1,4 @@
-"""AutoCAD LT 2025 A3 Paper Space DXF generator with 2-circuit ATS, PT-VS-APFR loop, panel boundary, and Sub-Panels."""
+"""AutoCAD LT 2025 A3 1:1 Model Space & Paper Space DXF generator with 2-circuit ATS, PT-VS-APFR loop, panel boundary, and Sub-Panels."""
 
 from __future__ import annotations
 
@@ -10,10 +10,84 @@ from ezdxf.enums import TextEntityAlignment
 
 SHEET_W = 420.0
 SHEET_H = 297.0
+SHEET_STEP_X = 460.0
 MARGIN_L = 12.0
 MARGIN_R = 8.0
 MARGIN_T = 8.0
 MARGIN_B = 8.0
+
+
+class _OffsetText:
+    """Proxy wrapping an ezdxf Text entity so set_placement applies Model Space sheet offset (dx, dy)."""
+
+    def __init__(self, text_ent, dx: float, dy: float) -> None:
+        self._t = text_ent
+        self._dx = dx
+        self._dy = dy
+
+    def set_placement(self, p1, p2=None, align=None):
+        p1_off = (p1[0] + self._dx, p1[1] + self._dy)
+        p2_off = (p2[0] + self._dx, p2[1] + self._dy) if p2 is not None else None
+        return self._t.set_placement(p1_off, p2_off, align=align)
+
+    def __getattr__(self, name: str):
+        return getattr(self._t, name)
+
+
+class _OffsetTarget:
+    """Target wrapper placing 1:1 A3 sheets (420x297 mm) side-by-side in Model Space."""
+
+    def __init__(self, msp, dx: float = 0.0, dy: float = 0.0) -> None:
+        self._msp = msp
+        self.dx = dx
+        self.dy = dy
+
+    def add_line(self, start, end, dxfattribs=None):
+        return self._msp.add_line(
+            (start[0] + self.dx, start[1] + self.dy),
+            (end[0] + self.dx, end[1] + self.dy),
+            dxfattribs=dxfattribs,
+        )
+
+    def add_lwpolyline(self, points, dxfattribs=None, close: bool = False):
+        pts = [(p[0] + self.dx, p[1] + self.dy, *p[2:]) for p in points]
+        return self._msp.add_lwpolyline(pts, close=close, dxfattribs=dxfattribs)
+
+    def add_circle(self, center, radius: float, dxfattribs=None):
+        return self._msp.add_circle((center[0] + self.dx, center[1] + self.dy), radius, dxfattribs=dxfattribs)
+
+    def add_arc(self, center, radius: float, start_angle: float, end_angle: float, dxfattribs=None):
+        return self._msp.add_arc(
+            (center[0] + self.dx, center[1] + self.dy),
+            radius,
+            start_angle,
+            end_angle,
+            dxfattribs=dxfattribs,
+        )
+
+    def add_text(self, text: str, height: float = 2.0, dxfattribs=None):
+        att = dict(dxfattribs or {})
+        if "height" not in att:
+            att["height"] = height
+        t = self._msp.add_text(text, dxfattribs=att)
+        return _OffsetText(t, self.dx, self.dy)
+
+    def add_blockref(self, name: str, insert, dxfattribs=None):
+        return self._msp.add_blockref(name, (insert[0] + self.dx, insert[1] + self.dy), dxfattribs=dxfattribs)
+
+
+def _setup_1to1_paper_layout(layout, sheet_dx: float = 0.0) -> None:
+    """Configure an A3 (420x297 mm) Paper Space layout with a locked 1:1 viewport to Model Space."""
+    layout.page_setup(size=(SHEET_W, SHEET_H), margins=(0, 0, 0, 0), units="mm", scale=(1, 1))
+    vp = layout.add_viewport(
+        center=(SHEET_W / 2.0, SHEET_H / 2.0),
+        size=(SHEET_W, SHEET_H),
+        view_center_point=(sheet_dx + SHEET_W / 2.0, SHEET_H / 2.0),
+        view_height=SHEET_H,
+        status=2,
+        dxfattribs={"layer": "VIEWPORTS"},
+    )
+    vp.dxf.flags = int(vp.dxf.flags) | 16384  # Bit 0x4000: Lock viewport display at 1:1
 
 
 def _setup_doc(doc: ezdxf.document.Drawing) -> None:
@@ -24,8 +98,23 @@ def _setup_doc(doc: ezdxf.document.Drawing) -> None:
     doc.header["$INSUNITS"] = 4
     doc.header["$MEASUREMENT"] = 1
     doc.header["$TILEMODE"] = 0
-    if "VIEWPORTS" not in doc.layers:
-        doc.layers.add("VIEWPORTS", color=7)
+    doc.header["$LIMMIN"] = (0.0, 0.0)
+    doc.header["$LIMMAX"] = (SHEET_W, SHEET_H)
+    doc.header["$PLIMMIN"] = (0.0, 0.0)
+    doc.header["$PLIMMAX"] = (SHEET_W, SHEET_H)
+    doc.header["$LTSCALE"] = 1.0
+    doc.header["$CELTSCALE"] = 1.0
+    doc.header["$PSLTSCALE"] = 1
+    doc.header["$DIMSCALE"] = 1.0
+    doc.header["$DIMLFAC"] = 1.0
+
+    for vport in doc.viewports.get_config("*Active"):
+        vport.dxf.center = (SHEET_W / 2.0, SHEET_H / 2.0)
+        vport.dxf.height = 315.0
+        vport.dxf.aspect_ratio = SHEET_W / SHEET_H
+
+    vp_lay = doc.layers.get("VIEWPORTS") if "VIEWPORTS" in doc.layers else doc.layers.add("VIEWPORTS", color=8)
+    vp_lay.dxf.plot = 0
 
     if "DASHED2" not in doc.linetypes:
         doc.linetypes.add("DASHED2", pattern=[3.0, 1.8, -1.2])
@@ -51,8 +140,6 @@ def _setup_doc(doc: ezdxf.document.Drawing) -> None:
             doc.layers.add(name, color=color, lineweight=int(lw * 100))
 
     _register_dwg_blocks(doc)
-    layout = doc.layouts.get("Layout1")
-    layout.page_setup(size=(SHEET_W, SHEET_H), margins=(0, 0, 0, 0), units="mm")
 
 
 def _register_dwg_blocks(doc: ezdxf.document.Drawing) -> None:
@@ -600,7 +687,7 @@ def _draw_title_block(msp, proj: Dict, title_override: str = "", dwg_no_override
         _text(msp, proj.get("org_name", ""), x0 + 41, y0 + 19.5, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, proj.get("project_name", ""), x0 + 41, y0 + 6.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, "比例尺", x0 + 92, y0 + 22.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, "NTS", x0 + 118, y0 + 22.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, "1 : 1", x0 + 118, y0 + 22.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, "設計", x0 + 92, y0 + 9.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, proj.get("designer", ""), x0 + 118, y0 + 9.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, "校核", x0 + 92, y0 + 3.3, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
@@ -626,7 +713,7 @@ def _draw_title_block(msp, proj: Dict, title_override: str = "", dwg_no_override
         _text(msp, f"日期：{proj.get('rev_date', '')}", x0 + 197, y0 + 6.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, proj.get("subcontractor", ""), x0 + 272, y0 + 18.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         _text(msp, f"設計：{proj.get('designer', '')}  校核：{proj.get('reviewer', '')}", x0 + 272, y0 + 6.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, "A3 1:1 圖紙空間", x0 + 356, y0 + 6.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, "A3 模型/圖紙 1:1", x0 + 356, y0 + 6.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _draw_wh_meter_panel(msp, wh_x: float, wh_y: float, proj: Dict, sm: Dict):
@@ -1176,27 +1263,46 @@ def _draw_load_table(msp, x: float, y: float, w: float, h: float, circuits: List
 def generate_dxf(data: Dict, output_path: str | Path) -> Path:
     doc = ezdxf.new("R2018")
     _setup_doc(doc)
-    ps = doc.layouts.get("Layout1")
-    _draw_title_block(ps, data["project"])
+    msp = doc.modelspace()
+
+    # Sheet 0 (X = 0..420, Y = 0..297): Main Single-Line Diagram in Model Space 1:1 + Paper Space Layout1 1:1 Viewport
+    ms_sheet0 = _OffsetTarget(msp, 0.0, 0.0)
+    _draw_title_block(ms_sheet0, data["project"])
     if data["project"].get("mode") == "building":
-        _draw_building_mode(ps, data)
+        _draw_building_mode(ms_sheet0, data)
     else:
-        _draw_lcp_mode(ps, data)
+        _draw_lcp_mode(ms_sheet0, data)
+    ps = doc.layouts.get("Layout1")
+    _setup_1to1_paper_layout(ps, 0.0)
 
-    # Always generate dedicated A3 Load Schedule Layout tab when separate_page is chosen (or as extra reference tab!)
+    next_sheet_idx = 1
+
+    # Sheet 1 (X = 460..880): Dedicated A3 Load Schedule in Model Space 1:1 + Paper Space 負載明細表 1:1 Viewport
     if data["project"].get("load_table_mode") == "separate_page" or "負載明細表" not in doc.layouts:
+        tbl_dx = SHEET_STEP_X * next_sheet_idx
+        next_sheet_idx += 1
+        ms_tbl = _OffsetTarget(msp, tbl_dx, 0.0)
+        _draw_dedicated_load_table_sheet(ms_tbl, data["project"], data["circuits"], data["summary"])
         tbl_layout = doc.layouts.new("負載明細表")
-        tbl_layout.page_setup(size=(SHEET_W, SHEET_H), margins=(0, 0, 0, 0), units="mm")
-        _draw_dedicated_load_table_sheet(tbl_layout, data["project"], data["circuits"], data["summary"])
+        _setup_1to1_paper_layout(tbl_layout, tbl_dx)
 
-    # Create dedicated A3 Paper Space Layouts for every Sub-Distribution Panel (e.g. 分盤_1R, 分盤_2P)!
+    # Sheet 2+: Dedicated Sub-Distribution Panels in Model Space 1:1 + Paper Space 分盤_<ID> 1:1 Viewports
     for idx, sp_data in enumerate(data.get("sub_panels", []), start=1):
         sp_id = sp_data["sub_panel"]["panel_id"]
         lname = f"分盤_{sp_id}"
         if lname not in doc.layouts:
+            sp_dx = SHEET_STEP_X * next_sheet_idx
+            next_sheet_idx += 1
+            ms_sp = _OffsetTarget(msp, sp_dx, 0.0)
+            _draw_dedicated_subpanel_sheet(ms_sp, data["project"], sp_data, idx)
             sp_layout = doc.layouts.new(lname)
-            sp_layout.page_setup(size=(SHEET_W, SHEET_H), margins=(0, 0, 0, 0), units="mm")
-            _draw_dedicated_subpanel_sheet(sp_layout, data["project"], sp_data, idx)
+            _setup_1to1_paper_layout(sp_layout, sp_dx)
+
+    max_x = SHEET_STEP_X * (next_sheet_idx - 1) + SHEET_W
+    doc.header["$EXTMIN"] = (0.0, 0.0, 0.0)
+    doc.header["$EXTMAX"] = (max_x, SHEET_H, 0.0)
+    doc.header["$PEXTMIN"] = (0.0, 0.0, 0.0)
+    doc.header["$PEXTMAX"] = (SHEET_W, SHEET_H, 0.0)
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
