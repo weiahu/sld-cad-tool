@@ -298,14 +298,42 @@ def _draw_ground_bar_e8054(msp, x_box_right: float, y_pos: float, gnd_mm2: str =
     _text(msp, f"E{gnd_mm2}(R<10Ω)", x_box_right - 1.5, y_pos + 3.2, 2.0, "TEXT", TextEntityAlignment.BOTTOM_RIGHT)
 
 
+def _draw_breaker_fraction(
+    msp,
+    x_left: float,
+    fy: float,
+    poles: int,
+    at: int,
+    af: int,
+    inline_icu: str = "",
+) -> float:
+    """Draw authentic reference stacked fraction: P  (AT — / — AF) [inline_icu], returning right edge x."""
+    at_s, af_s = str(at), str(af)
+    bar_w = max(len(at_s), len(af_s)) * 1.35 + 1.0
+    _text(msp, str(poles), x_left, fy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
+    fx1 = x_left + 1.65
+    fx2 = fx1 + bar_w
+    fx_mid = (fx1 + fx2) / 2.0
+    _line(msp, fx1, fy, fx2, fy, "TEXT")
+    _text(msp, at_s, fx_mid, fy + 1.35, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, af_s, fx_mid, fy - 1.35, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    xr = fx2
+    if inline_icu:
+        _text(msp, inline_icu, fx2 + 0.75, fy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
+        xr = fx2 + 0.75 + len(inline_icu) * 1.35
+    return xr
+
+
 def _draw_v_breaker(msp, cx: float, y_top: float, poles: int, at: int, af: int, icu: str, is_elcb: bool = False, scale: float = 7.2) -> float:
     bname = "E8016" if is_elcb else "E8015"
     msp.add_blockref(bname, (cx, y_top), dxfattribs={"layer": "SYMBOL", "xscale": scale, "yscale": scale})
-    rx = cx + scale * 0.44
-    _text(msp, f"{poles} {at}/{af}", rx, y_top - 1.2, 2.0, "TEXT", TextEntityAlignment.LEFT)
-    _text(msp, icu, rx, y_top - 3.6, 2.0, "TEXT", TextEntityAlignment.LEFT)
+    rx = cx + scale * 0.43
+    fy = y_top - 1.85
+    _draw_breaker_fraction(msp, rx, fy, poles, at, af)
+    _text(msp, icu, rx + 0.35, fy - 3.75, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
     if is_elcb:
-        _text(msp, "300mA", rx, y_top - 6.0, 2.0, "CONTROL", TextEntityAlignment.LEFT)
+        _text(msp, "300mA", rx + 0.35, fy - 6.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+        _text(msp, "0.1sec", rx + 0.35, fy - 8.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
         return y_top - scale * 1.20
     return y_top - scale * 0.75
 
@@ -313,7 +341,7 @@ def _draw_v_breaker(msp, cx: float, y_top: float, poles: int, at: int, af: int, 
 def _draw_h_nfb(msp, x_left: float, cy: float, poles: int, at: int, af: int, icu: str, scale: float = 6.6) -> float:
     msp.add_blockref("E8015", (x_left, cy), dxfattribs={"layer": "SYMBOL", "xscale": scale, "yscale": scale, "rotation": 90.0})
     w = scale * 0.75
-    _text(msp, f"{poles} {at}/{af} {icu}", x_left + w * 0.5, cy + scale * 0.34, 2.0, "TEXT", TextEntityAlignment.BOTTOM_CENTER)
+    _draw_breaker_fraction(msp, x_left + w + 0.35, cy + 2.35, poles, at, af, inline_icu=icu)
     return x_left + w
 
 
@@ -400,24 +428,24 @@ def _draw_primary_and_metering(
     if proj.get("aux_ctrl_power", True):
         aux_items.append((2, "控制電源", False))
 
-    step_y = 5.4 if compact else 6.1
-    bot_aux_y = ct_y + (11.2 if compact else 12.1)
+    step_y = 5.8 if compact else 6.4
+    bot_aux_y = ct_y + (11.0 if compact else 11.8)
     top_aux_y = bot_aux_y + max(len(aux_items) - 1, 0) * step_y
 
     # Right branch: Horizontal NFB -> Authentic compact E8022 (> <) inline PT -> straight into x_sec!
     pt_y = tap_y - 2.2
     _dot(msp, inc_x, pt_y, 0.45, "FEEDER")
-    _line(msp, inc_x, pt_y, inc_x + 9.2, pt_y, "CONTROL")
-    xr_nfb = _draw_h_nfb(msp, inc_x + 9.2, pt_y, 3, 15, 100, "15kA", scale=6.2 if compact else 6.6)
-    pt_x = inc_x + 24.5
+    _line(msp, inc_x, pt_y, inc_x + 6.0, pt_y, "CONTROL")
+    xr_nfb = _draw_h_nfb(msp, inc_x + 6.0, pt_y, 3, 15, 100, "15kA", scale=6.0 if compact else 6.4)
+    pt_x = inc_x + 27.6
     _line(msp, xr_nfb, pt_y, pt_x, pt_y, "CONTROL")
 
     # Compact E8022 (>  <) Potential Transformer: 2.94mm wide x 2.52mm tall (smaller than NFB, faithful to J-003-008!)
     pt_sc = 8.4
     pt_w = 0.35 * pt_sc  # 2.94 mm
     msp.add_blockref("E8022", (pt_x, pt_y), dxfattribs={"layer": "SYMBOL", "xscale": pt_sc, "yscale": pt_sc})
-    _text(msp, "1φPT×3", pt_x + pt_w / 2, pt_y + 4.3, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
-    _text(msp, "500VA", pt_x + pt_w / 2, pt_y + 1.9, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
+    _text(msp, "1φPT×3", pt_x + pt_w / 2, pt_y + 5.0, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
+    _text(msp, "500VA", pt_x + pt_w / 2, pt_y + 2.4, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
     # Two small open-delta triangles △ △ + E8056 terminal circle + ground underneath E8022
     ty_top = pt_y - 1.7
     for tx in (pt_x - 0.3, pt_x + pt_w + 0.3):
@@ -466,12 +494,12 @@ def _draw_primary_and_metering(
         ay = top_aux_y - idx * step_y
         _dot(msp, x_sec, ay, 0.38, "CONTROL")
         _line(msp, x_sec, ay, x_sec + 6.5, ay, "CONTROL")
-        xr = _draw_h_nfb(msp, x_sec + 6.5, ay, poles, 15, 100, "15kA", scale=6.0 if compact else 6.5)
-        _line(msp, xr, ay, xr + 7.5, ay, "CONTROL")
-        tx_x = xr + 9.2
+        xr = _draw_h_nfb(msp, x_sec + 6.5, ay, poles, 15, 100, "15kA", scale=6.0 if compact else 6.4)
+        _line(msp, xr, ay, xr + 14.5, ay, "CONTROL")
+        tx_x = xr + 16.0
         if has_lamp:
-            msp.add_blockref("E8203", (xr + 7.5, ay), dxfattribs={"layer": "SYMBOL", "xscale": 10.2, "yscale": 10.2})
-            tx_x = xr + 14.5
+            msp.add_blockref("E8203", (xr + 14.5, ay), dxfattribs={"layer": "SYMBOL", "xscale": 10.2, "yscale": 10.2})
+            tx_x = xr + 21.5
         _text(msp, lbl, tx_x, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
 
     fuse_y = ct_y + 7.5

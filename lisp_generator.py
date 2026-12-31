@@ -105,8 +105,16 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         "  (sld:rect (- cx 2.7) (- ytop 4.8) 5.4 4.8 \"SYMBOL\")",
         "  (sld:text \"H\" cx (- ytop 2.4) 2.0 \"TEXT\" 4))",
         "",
-        ";; 母圖 E8015 / E8016 垂直斷路器 (NFB / ELCB 放大)",
-        "(defun sld:vbreaker (cx ytop lbl is-elcb)",
+        ";; 母圖標準斷路器分數型式 (P  AT/AF  [kA])",
+        "(defun sld:frac (xl fy poles at af icu)",
+        "  (sld:text poles xl fy 2.0 \"TEXT\" 0)",
+        "  (sld:line (+ xl 1.65) fy (+ xl 6.45) fy \"TEXT\")",
+        "  (sld:text at (+ xl 4.05) (+ fy 1.35) 2.0 \"TEXT\" 4)",
+        "  (sld:text af (+ xl 4.05) (- fy 1.35) 2.0 \"TEXT\" 4)",
+        "  (if (/= icu \"\") (sld:text icu (+ xl 7.20) fy 2.0 \"TEXT\" 0)))",
+        "",
+        ";; 母圖 E8015 / E8016 垂直斷路器 (NFB / ELCB 放大＋分數型式)",
+        "(defun sld:vbreaker (cx ytop poles at af icu is-elcb)",
         "  (sld:circle cx (- ytop 0.53) 0.53 \"SYMBOL\")",
         "  (sld:circle cx (- ytop 4.73) 0.53 \"SYMBOL\")",
         "  (sld:arc (- cx 0.53) (- ytop 2.63) 2.28 297.0 63.0 \"SYMBOL\")",
@@ -119,14 +127,19 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         "      (sld:line (+ cx 2.8) (- ytop 7.53) (+ cx 2.8) (- ytop 2.63) \"CONTROL\")",
         "      (sld:line (+ cx 2.8) (- ytop 2.63) (+ cx 1.75) (- ytop 2.63) \"CONTROL\")",
         "      (sld:line cx (- ytop 5.25) cx (- ytop 8.4) \"SYMBOL\")))",
-        "  (sld:text lbl (+ cx 3.1) (- ytop 2.6) 2.0 \"TEXT\" 0))",
+        "  (if (= poles \"備用\")",
+        "    (sld:text \"備用\" (+ cx 3.1) (- ytop 2.6) 2.0 \"TEXT\" 0)",
+        "    (progn",
+        "      (sld:frac (+ cx 3.1) (- ytop 1.85) poles at af \"\")",
+        "      (if (/= icu \"\") (sld:text icu (+ cx 3.45) (- ytop 5.6) 2.0 \"TEXT\" 0))",
+        "      (if is-elcb (progn (sld:text \"300mA\" (+ cx 3.45) (- ytop 7.85) 2.0 \"CONTROL\" 0)(sld:text \"0.1sec\" (+ cx 3.45) (- ytop 10.05) 2.0 \"CONTROL\" 0))))))",
         "",
-        ";; 母圖 E8015 水平斷路器 ○⌒○ (放大)",
-        "(defun sld:hnfb (xl cy lbl)",
+        ";; 母圖 E8015 水平斷路器 ○⌒○ (放大＋分數型式)",
+        "(defun sld:hnfb (xl cy poles at af icu)",
         "  (sld:circle (+ xl 0.50) cy 0.50 \"SYMBOL\")",
         "  (sld:circle (+ xl 4.40) cy 0.50 \"SYMBOL\")",
         "  (sld:arc (+ xl 2.45) (- cy 0.50) 2.12 27.0 153.0 \"SYMBOL\")",
-        "  (sld:text lbl (+ xl 2.45) (+ cy 2.8) 2.0 \"TEXT\" 4))",
+        "  (sld:frac (+ xl 5.25) (+ cy 2.35) poles at af icu))",
         "",
         ";; 母圖 E8022 / CNS #28 標準比壓器 1φPTx3 (左右對向鋸齒 > < 串接於水平線上)",
         "(defun sld:pt-e8022 (x0 y0)",
@@ -181,12 +194,12 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         lines += [
             "  ;; 雙迴路一次側 ATS (左: 台電市電 N.C / 右: 緊急發電機 G N.O + M/E連鎖)",
             f"  (sld:line {nx:.1f} 279.0 {nx:.1f} 272.0 \"FEEDER\")",
-            f"  (sld:vbreaker {nx:.1f} 272.0 \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']}\" nil)",
+            f"  (sld:vbreaker {nx:.1f} 272.0 \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
             f"  (sld:line {nx:.1f} 266.8 {nx:.1f} 263.5 \"FEEDER\")",
             f"  (sld:circle {ex:.1f} 278.5 3.6 \"SYMBOL\")(sld:text \"G\" {ex:.1f} 278.5 2.0 \"TITLE\" 4)",
             f"  (sld:text \"發電機 {sm['dg_kw']}kW (FR耐燃)\" {ex + 4.5:.1f} 278.5 2.0 \"CONTROL\" 0)",
             f"  (sld:line {ex:.1f} 274.9 {ex:.1f} 272.0 \"FEEDER\")",
-            f"  (sld:vbreaker {ex:.1f} 272.0 \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']}\" nil)",
+            f"  (sld:vbreaker {ex:.1f} 272.0 \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
             f"  (sld:line {ex:.1f} 266.8 {ex:.1f} 263.5 \"FEEDER\")",
             f"  (sld:rect {inc_x - 24.0:.1f} 253.5 48.0 13.0 \"CONTROL\")",
             f"  (sld:circle {nx:.1f} 262.9 0.85 \"SYMBOL\")(sld:text \"N.C\" {nx - 3.8:.1f} 262.9 2.0 \"TEXT\" 4)",
@@ -209,13 +222,13 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
     pt_y = bus_y + 33.8
 
     lines += [
-        f"  (sld:vbreaker {inc_x:.1f} {bus_y + 29.0:.1f} \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']} {sm['main_nfb_icu']}\" nil)",
-        f"  (sld:line {inc_x:.1f} {pt_y:.1f} {inc_x + 9.2:.1f} {pt_y:.1f} \"CONTROL\")",
-        f"  (sld:hnfb {inc_x + 9.2:.1f} {pt_y:.1f} \"3 15/100\")",
-        f"  (sld:line {inc_x + 14.1:.1f} {pt_y:.1f} {pt_x:.1f} {pt_y:.1f} \"CONTROL\")",
-        f"  (sld:pt-e8022 {pt_x:.1f} {pt_y:.1f})",
-        f"  (sld:text \"1φPTx3 500VA\" {pt_x + 1.47:.1f} {pt_y + 3.2:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {pt_x + 2.94:.1f} {pt_y:.1f} {x_sec:.1f} {pt_y:.1f} \"CONTROL\")",
+        f"  (sld:vbreaker {inc_x:.1f} {bus_y + 29.0:.1f} \"{sm['ats_poles']}\" \"{sm['main_nfb_at']}\" \"{sm['main_nfb_af']}\" \"{sm['main_nfb_icu']}\" nil)",
+        f"  (sld:line {inc_x:.1f} {pt_y:.1f} {inc_x + 6.0:.1f} {pt_y:.1f} \"CONTROL\")",
+        f"  (sld:hnfb {inc_x + 6.0:.1f} {pt_y:.1f} \"3\" \"15\" \"100\" \"15kA\")",
+        f"  (sld:line {inc_x + 10.9:.1f} {pt_y:.1f} {inc_x + 27.6:.1f} {pt_y:.1f} \"CONTROL\")",
+        f"  (sld:pt-e8022 {inc_x + 27.6:.1f} {pt_y:.1f})",
+        f"  (sld:text \"1φPTx3 500VA\" {inc_x + 29.07:.1f} {pt_y + 3.4:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {inc_x + 30.54:.1f} {pt_y:.1f} {x_sec:.1f} {pt_y:.1f} \"CONTROL\")",
         "  ;; PT 二次側經 3-2A 接 VS/VM 並直連 APFR 與 PM",
         f"  (sld:line {x_sec:.1f} {pt_y + 11.0:.1f} {x_sec:.1f} {ct_y + 2.9:.1f} \"CONTROL\")",
         f"  (sld:rect {x_sec - 1.1:.1f} {ct_y + 5.4:.1f} 2.2 4.2 \"SYMBOL\")(sld:text \"3-2A\" {x_sec - 4.8:.1f} {ct_y + 7.5:.1f} 2.0 \"TEXT\" 4)",
@@ -235,18 +248,18 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
 
     aux_rows = []
     if proj.get("aux_lighting", True):
-        aux_rows.append(("2 15/100", "盤內照明 10W LEDx1"))
+        aux_rows.append(("2", "盤內照明 10W LEDx1"))
     if proj.get("aux_temp_humid", True):
-        aux_rows.append(("2 15/100", "溫濕度控制器x1"))
+        aux_rows.append(("2", "溫濕度控制器x1"))
     if proj.get("aux_indicator", True):
-        aux_rows.append(("3 15/100", "電源指示燈 (R)"))
+        aux_rows.append(("3", "電源指示燈 (R)"))
     if proj.get("aux_fan_heater", True):
-        aux_rows.append(("2 15/100", "風扇x2及150W電熱器x1"))
+        aux_rows.append(("2", "風扇x2及150W電熱器x1"))
     if proj.get("aux_ctrl_power", True):
-        aux_rows.append(("2 15/100", "控制電源"))
-    for idx, (al, ad) in enumerate(aux_rows):
-        ay = ct_y + 10.2 + (len(aux_rows) - 1 - idx) * 5.0
-        lines.append(f"  (sld:line {x_sec:.1f} {ay:.1f} {x_sec + 6.5:.1f} {ay:.1f} \"CONTROL\")(sld:hnfb {x_sec + 6.5:.1f} {ay:.1f} \"{al}\")(sld:text \"{_esc(ad)}\" {x_sec + 18.0:.1f} {ay:.1f} 2.0 \"TEXT\" 0)")
+        aux_rows.append(("2", "控制電源"))
+    for idx, (ap, ad) in enumerate(aux_rows):
+        ay = ct_y + 11.4 + (len(aux_rows) - 1 - idx) * 6.0
+        lines.append(f"  (sld:line {x_sec:.1f} {ay:.1f} {x_sec + 6.5:.1f} {ay:.1f} \"CONTROL\")(sld:hnfb {x_sec + 6.5:.1f} {ay:.1f} \"{ap}\" \"15\" \"100\" \"15kA\")(sld:text \"{_esc(ad)}\" {x_sec + 27.0:.1f} {ay:.1f} 2.0 \"TEXT\" 0)")
 
     n = max(len(circuits), 1)
     step_x = min((pw_box - 26.0) / n, 32.0 if proj.get("mode") == "building" else 21.0)
@@ -255,8 +268,10 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         if cx > px_box + pw_box - 10.0:
             break
         is_e = "T" if (not c["is_spare"] and c["breaker_type"] == "ELCB") else "nil"
-        bl = "備用" if c["is_spare"] else f"{c['nfb_poles']} {c['nfb_at']}/{c['nfb_af']}"
-        lines.append(f"  (sld:line {cx:.2f} {bus_y:.1f} {cx:.2f} {bus_y - 4.5:.1f} \"FEEDER\")(sld:vbreaker {cx:.2f} {bus_y - 4.5:.1f} \"{_esc(bl)}\" {is_e})")
+        if c["is_spare"]:
+            lines.append(f"  (sld:line {cx:.2f} {bus_y:.1f} {cx:.2f} {bus_y - 4.5:.1f} \"FEEDER\")(sld:vbreaker {cx:.2f} {bus_y - 4.5:.1f} \"備用\" \"\" \"\" \"\" nil)")
+        else:
+            lines.append(f"  (sld:line {cx:.2f} {bus_y:.1f} {cx:.2f} {bus_y - 4.5:.1f} \"FEEDER\")(sld:vbreaker {cx:.2f} {bus_y - 4.5:.1f} \"{c['nfb_poles']}\" \"{c['nfb_at']}\" \"{c['nfb_af']}\" \"{c.get('nfb_icu', '15kA')}\" {is_e})")
         if not c["is_spare"]:
             cm = c.get("ctrl_modes") or ""
             load_cy = py_field + 10.5
@@ -292,8 +307,10 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         sp_step = min(356.0 / max(len(sp_rows), 1), 32.0)
         for j, sr in enumerate(sp_rows):
             scx = 34.0 + j * sp_step
-            bl_s = "備用" if sr["is_spare"] else f"{sr['nfb_poles']} {sr['nfb_at']}/{sr['nfb_af']}"
-            lines.append(f"  (sld:line {scx:.2f} 129.5 {scx:.2f} 126.5 \"FEEDER\")(sld:vbreaker {scx:.2f} 126.5 \"{_esc(bl_s)}\" nil)")
+            if sr["is_spare"]:
+                lines.append(f"  (sld:line {scx:.2f} 129.5 {scx:.2f} 126.5 \"FEEDER\")(sld:vbreaker {scx:.2f} 126.5 \"備用\" \"\" \"\" \"\" nil)")
+            else:
+                lines.append(f"  (sld:line {scx:.2f} 129.5 {scx:.2f} 126.5 \"FEEDER\")(sld:vbreaker {scx:.2f} 126.5 \"{sr['nfb_poles']}\" \"{sr['nfb_at']}\" \"{sr['nfb_af']}\" \"{sr.get('nfb_icu', '15kA')}\" nil)")
             if not sr["is_spare"]:
                 lines.append(f"  (sld:line {scx:.2f} 121.0 {scx:.2f} 105.0 \"FEEDER\")(sld:term {scx:.2f} 107.5)(sld:circle {scx:.2f} 101.8 2.8 \"SYMBOL\")")
                 lines.append(f"  (sld:text \"{_esc(sr['description'][:4])}\" {scx:.2f} 95.5 2.0 \"TEXT\" 4)")

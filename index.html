@@ -1448,6 +1448,22 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
   const symHeater = (cx, yTop) =>
     rect(cx-2.7, yTop-4.8, 5.4, 4.8, "#16a34a", 0.30, "#f0fdf4") + txt("H", cx, yTop-2.4, 2.0, "#166534", "middle", "bold");
 
+  const brkFrac = (xLeft, fy, poles, at, af, inlineIcu="") => {
+    const atS = String(at), afS = String(af);
+    const barW = Math.max(atS.length, afS.length) * 1.30 + 0.9;
+    const fx1 = xLeft + 1.55, fx2 = fx1 + barW, fxMid = (fx1 + fx2) / 2;
+    let s = txt(String(poles), xLeft, fy, 1.85, "#0f172a", "start");
+    s += line(fx1, fy, fx2, fy, "#0f172a", 0.22);
+    s += txt(atS, fxMid, fy + 1.25, 1.80, "#0f172a", "middle");
+    s += txt(afS, fxMid, fy - 1.25, 1.80, "#0f172a", "middle");
+    let xr = fx2;
+    if (inlineIcu) {
+      s += txt(inlineIcu, fx2 + 0.70, fy, 1.80, "#475569", "start");
+      xr = fx2 + 0.70 + inlineIcu.length * 1.25;
+    }
+    return { svg: s, xr };
+  };
+
   const vBreaker = (cx, yTop, poles, at, af, icu, isElcb=false, sc=7.0) => {
     const c1y = yTop - 0.075*sc, c2y = yTop - 0.675*sc, midY = yTop - 0.375*sc;
     let s = circ(cx, c1y, 0.075*sc, "#16a34a", 0.28, "#fff") + circ(cx, c2y, 0.075*sc, "#16a34a", 0.28, "#fff");
@@ -1464,10 +1480,14 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
       s += line(cx+0.25*sc, midY, cx+0.32*sc, midY-0.04*sc, "#2563eb", 0.25);
       yBot = yTop - 1.20*sc;
     }
-    const rx = cx + 0.44*sc;
-    s += txt(`${poles} ${at}/${af}`, rx, yTop - 1.2, 1.88, "#0f172a", "start");
-    s += txt(icu, rx, yTop - 3.5, 1.82, "#475569", "start");
-    if (isElcb) s += txt("300mA", rx, yTop - 5.8, 1.78, "#1d4ed8", "start");
+    const rx = cx + 0.43*sc;
+    const fy = yTop - 1.85;
+    s += brkFrac(rx, fy, poles, at, af).svg;
+    if (icu) s += txt(icu, rx + 0.35, fy - 3.55, 1.78, "#475569", "start");
+    if (isElcb) {
+      s += txt("300mA", rx + 0.35, fy - 5.65, 1.74, "#1d4ed8", "start");
+      s += txt("0.1sec", rx + 0.35, fy - 7.75, 1.72, "#1d4ed8", "start");
+    }
     return { svg: s, yBot };
   };
 
@@ -1476,7 +1496,7 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     const x1 = xl + 0.075*sc, x2 = xl + 0.675*sc, xm = xl + 0.375*sc;
     let s = circ(x1, cy, 0.075*sc, "#16a34a", 0.27, "#fff") + circ(x2, cy, 0.075*sc, "#16a34a", 0.27, "#fff");
     s += arc(xm, cy - 0.075*sc, 0.325*sc, 27.3, 152.7, `M ${x1} ${297-cy} Q ${xm} ${297-(cy+0.46*sc)} ${x2} ${297-cy}`, "#16a34a", 0.32);
-    s += txt(`${poles} ${at}/${af} ${icu}`, xl + w/2, cy + 0.35*sc + 0.8, 1.84, "#0f172a", "middle");
+    s += brkFrac(xl + w + 0.35, cy + 2.25, poles, at, af, icu).svg;
     return { svg: s, xr: xl + w };
   };
 
@@ -1625,21 +1645,21 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     if (proj.auxFan) auxItems.push([2, "風扇×2及150W電熱器×1", false]);
     if (proj.auxCtrl) auxItems.push([2, "控制電源", false]);
 
-    const stepY = compact ? 5.4 : 6.1, botAuxY = ctY + (compact ? 11.2 : 12.1);
+    const stepY = compact ? 5.8 : 6.4, botAuxY = ctY + (compact ? 11.0 : 11.8);
     const topAuxY = botAuxY + Math.max(auxItems.length - 1, 0) * stepY;
 
     // Right primary branch: Horizontal NFB -> Compact E8022 (>  <) inline PT (2.94 x 2.52 mm) -> straight into xSec!
     const ptY = tapY - 2.2;
-    s += circ(incX, ptY, 0.45, "#0f172a", 0.22, "#0f172a") + line(incX, ptY, incX + 9.2, ptY, "#2563eb", 0.25);
-    const pNfb = hNfb(incX + 9.2, ptY, 3, 15, 100, "15kA", compact ? 6.2 : 6.6);
+    s += circ(incX, ptY, 0.45, "#0f172a", 0.22, "#0f172a") + line(incX, ptY, incX + 6.0, ptY, "#2563eb", 0.25);
+    const pNfb = hNfb(incX + 6.0, ptY, 3, 15, 100, "15kA", compact ? 6.0 : 6.4);
     s += pNfb.svg;
-    const ptX = incX + 24.5, ptSc = 8.4, ptW = 0.35 * ptSc, ptCw = 0.15 * ptSc, ptHh = 0.15 * ptSc;
+    const ptX = incX + 27.6, ptSc = 8.4, ptW = 0.35 * ptSc, ptCw = 0.15 * ptSc, ptHh = 0.15 * ptSc;
     s += line(pNfb.xr, ptY, ptX, ptY, "#2563eb", 0.25);
     // Authentic J-003-008 BLOCK E8022 / CNS #28 Potential Transformer: Left '>' coil & Right '<' coil inline on ptY!
     s += poly([[ptX, ptY-ptHh],[ptX+ptCw, ptY-ptHh/2],[ptX, ptY],[ptX+ptCw, ptY+ptHh/2],[ptX, ptY+ptHh]], "#16a34a", 0.32);
     s += poly([[ptX+ptW, ptY-ptHh],[ptX+ptW-ptCw, ptY-ptHh/2],[ptX+ptW, ptY],[ptX+ptW-ptCw, ptY+ptHh/2],[ptX+ptW, ptY+ptHh]], "#16a34a", 0.32);
-    s += txt("1φPT×3", ptX + ptW/2, ptY + 4.9, 1.88, "#1d4ed8", "middle", "bold");
-    s += txt("500VA", ptX + ptW/2, ptY + 2.6, 1.84, "#1d4ed8", "middle");
+    s += txt("1φPT×3", ptX + ptW/2, ptY + 5.6, 1.88, "#1d4ed8", "middle", "bold");
+    s += txt("500VA", ptX + ptW/2, ptY + 3.0, 1.84, "#1d4ed8", "middle");
     // Two small open-delta triangles △ △ + E8056 terminal circle + ground right below E8022
     const tyTop = ptY - 1.7;
     [ptX - 0.3, ptX + ptW + 0.3].forEach(tx => {
@@ -1672,14 +1692,14 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     auxItems.forEach(([poles, lbl, hasLamp], idx) => {
       const ay = topAuxY - idx * stepY;
       s += circ(xSec, ay, 0.38, "#2563eb", 0.2, "#2563eb") + line(xSec, ay, xSec + 6.5, ay, "#2563eb", 0.24);
-      const nb = hNfb(xSec + 6.5, ay, poles, 15, 100, "15kA", compact ? 6.0 : 6.5);
-      s += nb.svg + line(nb.xr, ay, nb.xr + 7.5, ay, "#2563eb", 0.24);
-      let txX = nb.xr + 9.2;
+      const nb = hNfb(xSec + 6.5, ay, poles, 15, 100, "15kA", compact ? 6.0 : 6.4);
+      s += nb.svg + line(nb.xr, ay, nb.xr + 14.5, ay, "#2563eb", 0.24);
+      let txX = nb.xr + 16.0;
       if (hasLamp) {
-        const lx = nb.xr + 10.8;
+        const lx = nb.xr + 17.6;
         s += circ(lx, ay, 2.2, "#16a34a", 0.28, "#fef2f2") + txt("R", lx, ay, 1.95, "#dc2626", "middle", "bold");
         [[-2.5,2.5],[2.5,2.5],[-2.5,-2.5],[2.5,-2.5]].forEach(([dx,dy])=>s+=line(lx+dx*0.66,ay+dy*0.66,lx+dx,ay+dy,"#dc2626",0.24));
-        txX = nb.xr + 14.5;
+        txX = nb.xr + 21.5;
       }
       s += txt(lbl, txX, ay, 1.92, "#0f172a", "start");
     });
@@ -2307,8 +2327,9 @@ function downloadLSP() {
     `(defun sld:tx (s x y h l) (entmake (list (cons 0 "TEXT")(cons 8 l)(cons 7 "MSJH")(cons 40 h)(cons 1 s)(cons 10 (list x y 0.0)))))`,
     `(defun sld:tm (cx cy) (sld:ci cx cy 1.22 "SYMBOL")(sld:ln (- cx 0.88) (- cy 0.88) (+ cx 0.88) (+ cy 0.88) "SYMBOL"))`,
     `(defun sld:pt (x0 y0) (sld:ln x0 (- y0 1.26) (+ x0 1.26) (- y0 0.63) "SYMBOL")(sld:ln (+ x0 1.26) (- y0 0.63) x0 y0 "SYMBOL")(sld:ln x0 y0 (+ x0 1.26) (+ y0 0.63) "SYMBOL")(sld:ln (+ x0 1.26) (+ y0 0.63) x0 (+ y0 1.26) "SYMBOL")(sld:ln (+ x0 2.94) (- y0 1.26) (+ x0 1.68) (- y0 0.63) "SYMBOL")(sld:ln (+ x0 1.68) (- y0 0.63) (+ x0 2.94) y0 "SYMBOL")(sld:ln (+ x0 2.94) y0 (+ x0 1.68) (+ y0 0.63) "SYMBOL")(sld:ln (+ x0 1.68) (+ y0 0.63) (+ x0 2.94) (+ y0 1.26) "SYMBOL"))`,
-    `(defun sld:hnfb (xl cy lb) (sld:ci (+ xl 0.50) cy 0.50 "SYMBOL")(sld:ci (+ xl 4.40) cy 0.50 "SYMBOL")(sld:ar (+ xl 2.45) (- cy 0.50) 2.12 27.3 152.7 "SYMBOL")(sld:tx lb (+ xl 0.4) (+ cy 2.6) 2.0 "TEXT"))`,
-    `(defun sld:vb (cx yt lb ise) (sld:ci cx (- yt 0.53) 0.53 "SYMBOL")(sld:ci cx (- yt 4.73) 0.53 "SYMBOL")(sld:ar (- cx 0.53) (- yt 2.63) 2.28 297.0 63.0 "SYMBOL")(if ise (progn (sld:ln cx (- yt 5.25) cx (- yt 8.4) "SYMBOL")(sld:ln (+ cx 1.05) (- yt 6.13) (- cx 1.75) (- yt 6.13) "CONTROL")(sld:ln (- cx 1.75) (- yt 6.13) (+ cx 1.05) (- yt 6.83) "CONTROL")(sld:ln (+ cx 1.05) (- yt 6.83) (- cx 1.75) (- yt 7.53) "CONTROL")(sld:ln (- cx 1.75) (- yt 7.53) (+ cx 2.8) (- yt 7.53) "CONTROL")(sld:ln (+ cx 2.8) (- yt 7.53) (+ cx 2.8) (- yt 2.63) "CONTROL")(sld:ln (+ cx 2.8) (- yt 2.63) (+ cx 1.75) (- yt 2.63) "CONTROL")))(sld:tx lb (+ cx 3.1) (- yt 2.6) 2.0 "TEXT"))`,
+    `(defun sld:fr (xl fy p at af ic) (sld:tx p xl fy 2.0 "TEXT")(sld:ln (+ xl 1.65) fy (+ xl 6.45) fy "TEXT")(sld:tx at (+ xl 2.55) (+ fy 0.65) 2.0 "TEXT")(sld:tx af (+ xl 2.15) (- fy 2.25) 2.0 "TEXT")(if (/= ic "") (sld:tx ic (+ xl 7.20) fy 2.0 "TEXT")))`,
+    `(defun sld:hnfb (xl cy p at af ic) (sld:ci (+ xl 0.50) cy 0.50 "SYMBOL")(sld:ci (+ xl 4.40) cy 0.50 "SYMBOL")(sld:ar (+ xl 2.45) (- cy 0.50) 2.12 27.3 152.7 "SYMBOL")(sld:fr (+ xl 5.25) (+ cy 2.35) p at af ic))`,
+    `(defun sld:vb (cx yt p at af ic ise) (sld:ci cx (- yt 0.53) 0.53 "SYMBOL")(sld:ci cx (- yt 4.73) 0.53 "SYMBOL")(sld:ar (- cx 0.53) (- yt 2.63) 2.28 297.0 63.0 "SYMBOL")(if ise (progn (sld:ln cx (- yt 5.25) cx (- yt 8.4) "SYMBOL")(sld:ln (+ cx 1.05) (- yt 6.13) (- cx 1.75) (- yt 6.13) "CONTROL")(sld:ln (- cx 1.75) (- yt 6.13) (+ cx 1.05) (- yt 6.83) "CONTROL")(sld:ln (+ cx 1.05) (- yt 6.83) (- cx 1.75) (- yt 7.53) "CONTROL")(sld:ln (- cx 1.75) (- yt 7.53) (+ cx 2.8) (- yt 7.53) "CONTROL")(sld:ln (+ cx 2.8) (- yt 7.53) (+ cx 2.8) (- yt 2.63) "CONTROL")(sld:ln (+ cx 2.8) (- yt 2.63) (+ cx 1.75) (- yt 2.63) "CONTROL")))(if (= p "備用") (sld:tx "備用" (+ cx 3.1) (- yt 2.6) 2.0 "TEXT") (progn (sld:fr (+ cx 3.1) (- yt 1.85) p at af "")(if (/= ic "") (sld:tx ic (+ cx 3.45) (- yt 5.6) 2.0 "TEXT"))(if ise (progn (sld:tx "300mA" (+ cx 3.45) (- yt 7.85) 2.0 "CONTROL")(sld:tx "0.1sec" (+ cx 3.45) (- yt 10.05) 2.0 "CONTROL"))))))`,
     `(defun C:DRAWSLD ( / oc oo ol ss vi ve vp)`,
     `  (setq oc (getvar "CMDECHO") oo (getvar "OSMODE") ol (getvar "CLAYER"))(setvar "CMDECHO" 0)(setvar "OSMODE" 0)`,
     `  (setvar "INSUNITS" 4)(setvar "MEASUREMENT" 1)(setvar "LTSCALE" 1.0)(setvar "PSLTSCALE" 1)(setvar "DIMSCALE" 1.0)`,
@@ -2324,17 +2345,21 @@ function downloadLSP() {
   }
   if (proj.showWhBox) {
     L.push(`  (sld:rc 14.0 170.0 52.0 80.0 "PANEL_BOX")(sld:tx "${es(proj.meterBox)} 台電配電盤" 18.0 256.0 4.0 "TITLE")`);
-    L.push(`  (sld:vb 40.0 241.0 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)(sld:rc 32.5 206.5 15.0 8.0 "SYMBOL")(sld:tx "${es(proj.whMeterLbl)}" 37.0 209.5 2.0 "TEXT")(sld:vb 40.0 197.5 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)`);
+    L.push(`  (sld:vb 40.0 241.0 "${sm.whPoles}" "${sm.whAt}" "${sm.whAf}" "${sm.whIcu}" nil)(sld:rc 32.5 206.5 15.0 8.0 "SYMBOL")(sld:tx "${es(proj.whMeterLbl)}" 37.0 209.5 2.0 "TEXT")(sld:vb 40.0 197.5 "${sm.whPoles}" "${sm.whAt}" "${sm.whAf}" "${sm.whIcu}" nil)`);
   }
   L.push(`  (sld:tx "${es(proj.panelName)} 單線系統圖 (${es(proj.sysPh)} ${proj.sysV}V)" 225.0 282.5 4.0 "TITLE")`);
   L.push(`  (sld:rc ${px.toFixed(1)} ${pyBox.toFixed(1)} ${pw.toFixed(1)} ${(274-pyBox).toFixed(1)} "PANEL_BOX")`);
-  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+38).toFixed(1)} ${incX.toFixed(1)} ${busY.toFixed(1)} "FEEDER")(sld:vb ${incX.toFixed(1)} ${(busY+30).toFixed(1)} "${sm.atsPoles} ${sm.mainAt}/${sm.mainAf}" nil)`);
-  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+9.2).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:hnfb ${(incX+9.2).toFixed(1)} ${(busY+33.8).toFixed(1)} "3 15/100")(sld:ln ${(incX+14.1).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+24.5).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:pt ${(incX+24.5).toFixed(1)} ${(busY+33.8).toFixed(1)})(sld:tx "1φPT×3 500VA" ${(incX+22.0).toFixed(1)} ${(busY+36.4).toFixed(1)} 2.0 "CONTROL")(sld:ln ${(incX+27.44).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+38.8).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")`);
+  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+38).toFixed(1)} ${incX.toFixed(1)} ${busY.toFixed(1)} "FEEDER")(sld:vb ${incX.toFixed(1)} ${(busY+30).toFixed(1)} "${sm.atsPoles}" "${sm.mainAt}" "${sm.mainAf}" "${sm.mainIcu}" nil)`);
+  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+6.0).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:hnfb ${(incX+6.0).toFixed(1)} ${(busY+33.8).toFixed(1)} "3" "15" "100" "15kA")(sld:ln ${(incX+10.9).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+27.6).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:pt ${(incX+27.6).toFixed(1)} ${(busY+33.8).toFixed(1)})(sld:tx "1φPT×3 500VA" ${(incX+25.1).toFixed(1)} ${(busY+36.8).toFixed(1)} 2.0 "CONTROL")(sld:ln ${(incX+30.54).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+38.8).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")`);
   L.push(`  (sld:ln ${(px+6).toFixed(1)} ${busY.toFixed(1)} ${(px+pw-6).toFixed(1)} ${busY.toFixed(1)} "BUSBAR")`);
   const step = Math.min((pw-44)/Math.max(rows.length,1), proj.mode==="building"?34:21);
   rows.forEach((r,i)=>{
     const cx = (px + 21 + i*step).toFixed(2); if (+cx > px+pw-20) return;
-    L.push(`  (sld:ln ${cx} ${busY.toFixed(1)} ${cx} ${(busY-4.0).toFixed(1)} "FEEDER")(sld:vb ${cx} ${(busY-4.0).toFixed(1)} "${es(r.spare?"備用":r.poles+" "+r.at+"/"+r.af)}" ${!r.spare && r.bk==="ELCB" ? "T" : "nil"})`);
+    if (r.spare) {
+      L.push(`  (sld:ln ${cx} ${busY.toFixed(1)} ${cx} ${(busY-4.0).toFixed(1)} "FEEDER")(sld:vb ${cx} ${(busY-4.0).toFixed(1)} "備用" "" "" "" nil)`);
+    } else {
+      L.push(`  (sld:ln ${cx} ${busY.toFixed(1)} ${cx} ${(busY-4.0).toFixed(1)} "FEEDER")(sld:vb ${cx} ${(busY-4.0).toFixed(1)} "${r.poles}" "${r.at}" "${r.af}" "${es(r.icu || "15kA")}" ${r.bk==="ELCB" ? "T" : "nil"})`);
+    }
     if (!r.spare && !(r.ctrl||"").includes("插座") && !(r.ctrl||"").includes("電容器")) {
       const yBot = (!r.spare && r.bk==="ELCB") ? (busY-12.4) : (busY-9.3);
       L.push(`  (sld:ln ${cx} ${yBot.toFixed(1)} ${cx} ${(pyField+15.8).toFixed(1)} "FEEDER")(sld:tm ${cx} ${pyBox.toFixed(1)})(sld:ci ${cx} ${(pyField+11.4).toFixed(1)} 4.4 "SYMBOL")`);
