@@ -90,33 +90,31 @@ def _register_dwg_blocks(doc: ezdxf.document.Drawing) -> None:
         b.add_lwpolyline(top_pts, dxfattribs={"layer": "SYMBOL"})
         b.add_lwpolyline(bot_pts, dxfattribs={"layer": "SYMBOL"})
 
-    # E8022_H: Authentic double-winding opposing sawtooth PT (primary top WWW + secondary bottom MMM)
-    if "E8022_H" not in doc.blocks:
-        b = doc.blocks.new(name="E8022_H")
-        p1 = [(0.0, 0.0), (0.15, -0.18), (0.30, 0.0), (0.45, -0.18), (0.60, 0.0), (0.75, -0.18), (0.90, 0.0)]
-        p2 = [(0.0, -0.44), (0.15, -0.26), (0.30, -0.44), (0.45, -0.26), (0.60, -0.44), (0.75, -0.26), (0.90, -0.44)]
-        b.add_lwpolyline(p1, dxfattribs={"layer": "SYMBOL"})
-        b.add_lwpolyline(p2, dxfattribs={"layer": "SYMBOL"})
+    # E8022: Authentic J-003-008 / CNS #28 Potential Transformer (PT 比壓器):
+    # Two vertical W-coils facing each other horizontally (>  <) inline on y=0!
+    if "E8022" not in doc.blocks:
+        b = doc.blocks.new(name="E8022")
+        b.add_lwpolyline([(0.0, -0.15), (0.15, -0.075), (0.0, 0.0), (0.15, 0.075), (0.0, 0.15)], dxfattribs={"layer": "SYMBOL"})
+        b.add_lwpolyline([(0.35, -0.15), (0.20, -0.075), (0.35, 0.0), (0.20, 0.075), (0.35, 0.15)], dxfattribs={"layer": "SYMBOL"})
 
     # E8025: CT zig-zag winding on vertical feeder
     if "E8025" not in doc.blocks:
         b = doc.blocks.new(name="E8025")
         b.add_lwpolyline([(0.25, 0.0), (-0.25, -0.125), (0.25, -0.25), (-0.25, -0.375), (0.25, -0.5)], dxfattribs={"layer": "SYMBOL"})
-        b.add_line((0.25, 0.0), (0.55, 0.0), dxfattribs={"layer": "CONTROL"})
         b.add_line((0.0, -0.5), (0.0, 0.0), dxfattribs={"layer": "FEEDER"})
 
     # E8021_2: HRC FUSE
     if "E8021_2" not in doc.blocks:
         b = doc.blocks.new(name="E8021_2")
-        b.add_lwpolyline([(0.0, 0.1), (0.4, 0.1), (0.4, -0.1), (0.0, -0.1), (0.0, 0.1)], dxfattribs={"layer": "SYMBOL"})
-        b.add_line((0.1, -0.1), (0.1, 0.1), dxfattribs={"layer": "SYMBOL"})
-        b.add_line((0.3, -0.1), (0.3, 0.1), dxfattribs={"layer": "SYMBOL"})
+        b.add_lwpolyline([(0.0, 0.11), (0.44, 0.11), (0.44, -0.11), (0.0, -0.11), (0.0, 0.11)], dxfattribs={"layer": "SYMBOL"})
+        b.add_line((0.11, -0.11), (0.11, 0.11), dxfattribs={"layer": "SYMBOL"})
+        b.add_line((0.33, -0.11), (0.33, 0.11), dxfattribs={"layer": "SYMBOL"})
 
     # E8203: Pilot Lamp (R)
     if "E8203" not in doc.blocks:
         b = doc.blocks.new(name="E8203")
-        b.add_circle((0.325, 0.0), 0.20, dxfattribs={"layer": "SYMBOL"})
-        for p1, p2 in [((0.502, 0.177), (0.572, 0.248)), ((0.148, 0.177), (0.077, 0.248)), ((0.148, -0.177), (0.077, -0.247)), ((0.502, -0.177), (0.572, -0.247))]:
+        b.add_circle((0.325, 0.0), 0.22, dxfattribs={"layer": "SYMBOL"})
+        for p1, p2 in [((0.502, 0.177), (0.595, 0.270)), ((0.148, 0.177), (0.055, 0.270)), ((0.148, -0.177), (0.055, -0.270)), ((0.502, -0.177), (0.595, -0.270))]:
             b.add_line(p1, p2, dxfattribs={"layer": "SYMBOL"})
         t = b.add_text("R", height=0.22, dxfattribs={"layer": "TEXT", "style": "MSJH"})
         t.set_placement((0.325, 0.0), align=TextEntityAlignment.MIDDLE_CENTER)
@@ -131,30 +129,30 @@ def _register_dwg_blocks(doc: ezdxf.document.Drawing) -> None:
     # TERM_C2: c2 outgoing cable terminal on panel border (⊘)
     if "TERM_C2" not in doc.blocks:
         b = doc.blocks.new(name="TERM_C2")
-        b.add_circle((0.0, 0.0), 0.65, dxfattribs={"layer": "SYMBOL"})
-        b.add_line((-0.55, -0.55), (0.55, 0.55), dxfattribs={"layer": "SYMBOL"})
+        b.add_circle((0.0, 0.0), 0.68, dxfattribs={"layer": "SYMBOL"})
+        b.add_line((-0.56, -0.56), (0.56, 0.56), dxfattribs={"layer": "SYMBOL"})
 
-    # PANEL_PDP: Power Sub-Distribution Panel (SZ-EE-PE-0002 item 52 / DWG E8128 ⊠)
+    # PANEL_PDP: Power Sub-Distribution Panel (⊠ enlarged)
     if "PANEL_PDP" not in doc.blocks:
         b = doc.blocks.new(name="PANEL_PDP")
-        b.add_lwpolyline([(-2.8, 0.0), (2.8, 0.0), (2.8, -3.2), (-2.8, -3.2), (-2.8, 0.0)], dxfattribs={"layer": "SYMBOL"})
-        b.add_line((-2.8, 0.0), (2.8, -3.2), dxfattribs={"layer": "SYMBOL"})
-        b.add_line((-2.8, -3.2), (2.8, 0.0), dxfattribs={"layer": "SYMBOL"})
+        b.add_lwpolyline([(-4.0, 0.0), (4.0, 0.0), (4.0, -4.8), (-4.0, -4.8), (-4.0, 0.0)], dxfattribs={"layer": "SYMBOL"})
+        b.add_line((-4.0, 0.0), (4.0, -4.8), dxfattribs={"layer": "SYMBOL"})
+        b.add_line((-4.0, -4.8), (4.0, 0.0), dxfattribs={"layer": "SYMBOL"})
 
-    # PANEL_LDP: Lighting Sub-Distribution Panel (SZ-EE-PE-0002 item 51 / nantai ◢)
+    # PANEL_LDP: Lighting Sub-Distribution Panel (◢ enlarged)
     if "PANEL_LDP" not in doc.blocks:
         b = doc.blocks.new(name="PANEL_LDP")
-        b.add_lwpolyline([(-2.8, 0.0), (2.8, 0.0), (2.8, -3.2), (-2.8, -3.2), (-2.8, 0.0)], dxfattribs={"layer": "SYMBOL"})
-        b.add_line((-2.8, -3.2), (2.8, 0.0), dxfattribs={"layer": "SYMBOL"})
+        b.add_lwpolyline([(-4.0, 0.0), (4.0, 0.0), (4.0, -4.8), (-4.0, -4.8), (-4.0, 0.0)], dxfattribs={"layer": "SYMBOL"})
+        b.add_line((-4.0, -4.8), (4.0, 0.0), dxfattribs={"layer": "SYMBOL"})
         hatch = b.add_hatch(color=3, dxfattribs={"layer": "SYMBOL"})
-        hatch.paths.add_polyline_path([(-2.8, -3.2), (2.8, -3.2), (2.8, 0.0), (-2.8, -3.2)])
+        hatch.paths.add_polyline_path([(-4.0, -4.8), (4.0, -4.8), (4.0, 0.0), (-4.0, -4.8)])
 
-    # LOAD_HEATER: Electric Heater / Hand Dryer ([H] SZ-EE-PE-0002 item 45)
+    # LOAD_HEATER: Electric Heater / Hand Dryer ([H] enlarged)
     if "LOAD_HEATER" not in doc.blocks:
         b = doc.blocks.new(name="LOAD_HEATER")
-        b.add_lwpolyline([(-2.0, 0.0), (2.0, 0.0), (2.0, -3.6), (-2.0, -3.6), (-2.0, 0.0)], dxfattribs={"layer": "SYMBOL"})
+        b.add_lwpolyline([(-2.7, 0.0), (2.7, 0.0), (2.7, -4.8), (-2.7, -4.8), (-2.7, 0.0)], dxfattribs={"layer": "SYMBOL"})
         t = b.add_text("H", height=2.0, dxfattribs={"layer": "TEXT", "style": "MSJH"})
-        t.set_placement((0.0, -1.8), align=TextEntityAlignment.MIDDLE_CENTER)
+        t.set_placement((0.0, -2.4), align=TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _line(msp, x1, y1, x2, y2, layer="FEEDER", linetype=None):
@@ -176,7 +174,7 @@ def _circle(msp, cx, cy, r, layer="SYMBOL"):
     msp.add_circle((cx, cy), r, dxfattribs={"layer": layer})
 
 
-def _dot(msp, cx, cy, r=0.35, layer="CONTROL"):
+def _dot(msp, cx, cy, r=0.42, layer="CONTROL"):
     msp.add_circle((cx, cy), r, dxfattribs={"layer": layer})
     msp.add_circle((cx, cy), r * 0.5, dxfattribs={"layer": layer})
 
@@ -196,7 +194,7 @@ def _text(
     t.set_placement((x, y), align=align)
 
 
-def _draw_ground(msp, cx: float, cy: float, size: float = 2.0):
+def _draw_ground(msp, cx: float, cy: float, size: float = 2.2):
     _line(msp, cx, cy, cx, cy - size, "GROUND")
     _line(msp, cx - size, cy - size, cx + size, cy - size, "GROUND")
     _line(msp, cx - size * 0.65, cy - size * 1.45, cx + size * 0.65, cy - size * 1.45, "GROUND")
@@ -204,79 +202,75 @@ def _draw_ground(msp, cx: float, cy: float, size: float = 2.0):
 
 
 def _draw_ground_bar_e8054(msp, x_box_right: float, y_pos: float, gnd_mm2: str = "14"):
-    """Draw authentic E8054 2-hole panel ground terminal bar [o o] inside panel connecting to outside ground."""
-    _rect(msp, x_box_right - 7.5, y_pos - 1.2, 6.0, 2.4, "GROUND")
-    _circle(msp, x_box_right - 6.0, y_pos, 0.55, "GROUND")
-    _circle(msp, x_box_right - 3.2, y_pos, 0.55, "GROUND")
-    _line(msp, x_box_right - 1.5, y_pos, x_box_right + 4.0, y_pos, "GROUND")
-    _draw_ground(msp, x_box_right + 4.0, y_pos, 1.8)
-    _text(msp, f"E{gnd_mm2} (R<10Ω)", x_box_right + 1.5, y_pos + 2.2, 2.0, "TEXT")
+    """Draw authentic enlarged E8054 2-hole panel ground terminal bar [o o] inside panel connecting to outside ground."""
+    _rect(msp, x_box_right - 8.6, y_pos - 1.5, 7.0, 3.0, "GROUND")
+    _circle(msp, x_box_right - 6.8, y_pos, 0.70, "GROUND")
+    _circle(msp, x_box_right - 3.4, y_pos, 0.70, "GROUND")
+    _line(msp, x_box_right - 1.6, y_pos, x_box_right + 4.0, y_pos, "GROUND")
+    _draw_ground(msp, x_box_right + 4.0, y_pos, 2.0)
+    _text(msp, f"E{gnd_mm2}(R<10Ω)", x_box_right - 1.5, y_pos + 3.2, 2.0, "TEXT", TextEntityAlignment.BOTTOM_RIGHT)
 
 
-def _draw_v_breaker(msp, cx: float, y_top: float, poles: int, at: int, af: int, icu: str, is_elcb: bool = False, scale: float = 5.0) -> float:
+def _draw_v_breaker(msp, cx: float, y_top: float, poles: int, at: int, af: int, icu: str, is_elcb: bool = False, scale: float = 7.2) -> float:
     bname = "E8016" if is_elcb else "E8015"
     msp.add_blockref(bname, (cx, y_top), dxfattribs={"layer": "SYMBOL", "xscale": scale, "yscale": scale})
-    rx = cx + scale * 0.48
-    _text(msp, f"{poles} {at}/{af}", rx, y_top - 1.1, 2.0, "TEXT", TextEntityAlignment.LEFT)
-    _text(msp, icu, rx, y_top - 3.4, 2.0, "TEXT", TextEntityAlignment.LEFT)
+    rx = cx + scale * 0.44
+    _text(msp, f"{poles} {at}/{af}", rx, y_top - 1.2, 2.0, "TEXT", TextEntityAlignment.LEFT)
+    _text(msp, icu, rx, y_top - 3.6, 2.0, "TEXT", TextEntityAlignment.LEFT)
     if is_elcb:
-        _text(msp, "300mA", rx, y_top - 5.7, 2.0, "CONTROL", TextEntityAlignment.LEFT)
+        _text(msp, "300mA", rx, y_top - 6.0, 2.0, "CONTROL", TextEntityAlignment.LEFT)
         return y_top - scale * 1.20
     return y_top - scale * 0.75
 
 
-def _draw_h_nfb(msp, x_left: float, cy: float, poles: int, at: int, af: int, icu: str, scale: float = 4.4) -> float:
+def _draw_h_nfb(msp, x_left: float, cy: float, poles: int, at: int, af: int, icu: str, scale: float = 6.6) -> float:
     msp.add_blockref("E8015", (x_left, cy), dxfattribs={"layer": "SYMBOL", "xscale": scale, "yscale": scale, "rotation": 90.0})
     w = scale * 0.75
-    _text(msp, f"{poles} {at}/{af} {icu}", x_left + w * 0.5, cy + 2.1, 2.0, "TEXT", TextEntityAlignment.BOTTOM_CENTER)
+    _text(msp, f"{poles} {at}/{af} {icu}", x_left + w * 0.5, cy + scale * 0.34, 2.0, "TEXT", TextEntityAlignment.BOTTOM_CENTER)
     return x_left + w
 
 
 def _draw_dual_source_ats(msp, cx: float, y_top: float, sm: Dict, proj: Dict) -> float:
-    """Draw authentic 2-Primary-Circuit ATS (Normal Utility N.C + Emergency Generator N.O + M/E Interlock) and return bottom y."""
-    dx = 14.0
-    nx = cx - dx  # Left primary circuit 1: Utility Normal (市電)
-    ex = cx + dx  # Right primary circuit 2: Emergency Generator (發電機)
+    """Draw authentic enlarged 2-Primary-Circuit ATS (Normal Utility N.C + Emergency Generator N.O + M/E Interlock) and return bottom y."""
+    dx = 15.0
+    nx = cx - dx
+    ex = cx + dx
 
     # Circuit 1 (Left): Utility Normal feeder + NFB-N
-    _line(msp, nx, y_top + 11.0, nx, y_top + 5.0, "FEEDER")
-    _text(msp, f"台電市電 {sm['main_cable_label']}", nx - 2.0, y_top + 8.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-    yb_n = _draw_v_breaker(msp, nx, y_top + 5.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 4.2)
+    _line(msp, nx, y_top + 11.5, nx, y_top + 6.0, "FEEDER")
+    _text(msp, f"台電市電 {sm['main_cable_label']}", nx - 2.4, y_top + 8.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    yb_n = _draw_v_breaker(msp, nx, y_top + 6.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 6.2)
 
     # Circuit 2 (Right): Emergency Diesel Generator (G) + FR cable + NFB-E
-    _circle(msp, ex, y_top + 10.5, 3.2, "SYMBOL")
-    _text(msp, "G", ex, y_top + 10.5, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
-    _text(msp, f"緊急發電機 {sm['dg_kw']}kW", ex + 4.2, y_top + 11.5, 2.0, "CONTROL")
-    _text(msp, f"FR耐燃 {sm['emg_cable_label']}", ex + 4.2, y_top + 8.5, 2.0, "TEXT")
-    _line(msp, ex, y_top + 7.3, ex, y_top + 5.0, "FEEDER")
-    yb_e = _draw_v_breaker(msp, ex, y_top + 5.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 4.2)
+    _circle(msp, ex, y_top + 11.0, 3.8, "SYMBOL")
+    _text(msp, "G", ex, y_top + 11.0, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, f"緊急發電機 {sm['dg_kw']}kW", ex + 4.8, y_top + 12.0, 2.0, "CONTROL")
+    _text(msp, f"FR耐燃 {sm['emg_cable_label']}", ex + 4.8, y_top + 8.8, 2.0, "TEXT")
+    _line(msp, ex, y_top + 7.2, ex, y_top + 6.0, "FEEDER")
+    yb_e = _draw_v_breaker(msp, ex, y_top + 6.0, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 6.2)
 
-    # ATS Enclosure Box with N.C (left), N.O (right), Common (bottom), M/E Interlock, and Start Signal
-    ats_top = min(yb_n, yb_e) - 1.5
-    ats_h = 11.5
+    # Enlarged ATS Enclosure Box
+    ats_top = min(yb_n, yb_e) - 1.4
+    ats_h = 13.0
     ats_bot = ats_top - ats_h
-    _line(msp, nx, yb_n, nx, ats_top - 2.5, "FEEDER")
-    _line(msp, ex, yb_e, ex, ats_top - 2.5, "FEEDER")
-    _rect(msp, cx - 22.0, ats_bot, 44.0, ats_h, "CONTROL")
-    # Contacts: Left N.C, Right N.O, Bottom Common
-    _circle(msp, nx, ats_top - 3.0, 0.65, "SYMBOL")
-    _circle(msp, ex, ats_top - 3.0, 0.65, "SYMBOL")
-    _circle(msp, cx, ats_bot + 2.4, 0.65, "SYMBOL")
-    _text(msp, "N.C(常用)", nx - 1.5, ats_top - 3.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-    _text(msp, "N.O(備用)", ex + 1.5, ats_top - 3.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
-    # Transfer blade resting on Normal (N.C) + M/E interlock dashed line
-    _line(msp, cx, ats_bot + 3.0, nx + 0.5, ats_top - 3.5, "SYMBOL")
-    _line(msp, nx + 2.0, ats_top - 5.2, ex - 2.0, ats_top - 5.2, "CONTROL", "DASHED2")
-    _text(msp, "M/E 電氣及機械連鎖", cx, ats_top - 3.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    _text(msp, f"ATS {sm['ats_poles']}P {sm['main_nfb_af']}AF/{sm['main_nfb_at']}AT", cx - 23.0, ats_bot + ats_h / 2, 2.0, "TITLE", TextEntityAlignment.MIDDLE_RIGHT)
-    # Start signal dashed line from ATS right side directly up to Generator (G)
-    _line(msp, cx + 22.0, ats_top - 2.5, cx + 24.5, ats_top - 2.5, "CONTROL", "DASHED2")
-    _line(msp, cx + 24.5, ats_top - 2.5, cx + 24.5, y_top + 10.5, "CONTROL", "DASHED2")
-    _line(msp, cx + 24.5, y_top + 10.5, ex + 3.2, y_top + 10.5, "CONTROL", "DASHED2")
-    _text(msp, "停電啟動訊號", cx + 25.5, y_top + 4.2, 1.9, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
-    # Common load output
-    _line(msp, cx, ats_bot + 1.8, cx, ats_bot - 2.0, "FEEDER")
-    return ats_bot - 2.0
+    _line(msp, nx, yb_n, nx, ats_top - 2.8, "FEEDER")
+    _line(msp, ex, yb_e, ex, ats_top - 2.8, "FEEDER")
+    _rect(msp, cx - 24.0, ats_bot, 48.0, ats_h, "CONTROL")
+    _circle(msp, nx, ats_top - 3.6, 0.85, "SYMBOL")
+    _circle(msp, ex, ats_top - 3.6, 0.85, "SYMBOL")
+    _circle(msp, cx, ats_bot + 2.8, 0.85, "SYMBOL")
+    _text(msp, "N.C(常用)", nx - 1.8, ats_top - 3.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    _text(msp, "N.O(備用)", ex + 1.8, ats_top - 3.6, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+    _line(msp, cx, ats_bot + 3.6, nx + 0.6, ats_top - 4.3, "SYMBOL")
+    _line(msp, nx + 2.2, ats_top - 6.0, ex - 2.2, ats_top - 6.0, "CONTROL", "DASHED2")
+    _text(msp, "M/E 電氣及機械連鎖", cx, ats_top - 3.7, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, f"ATS {sm['ats_poles']}P {sm['main_nfb_af']}AF/{sm['main_nfb_at']}AT", cx - 25.0, ats_bot + ats_h / 2, 2.0, "TITLE", TextEntityAlignment.MIDDLE_RIGHT)
+    _line(msp, cx + 24.0, ats_top - 2.8, cx + 26.8, ats_top - 2.8, "CONTROL", "DASHED2")
+    _line(msp, cx + 26.8, ats_top - 2.8, cx + 26.8, y_top + 11.0, "CONTROL", "DASHED2")
+    _line(msp, cx + 26.8, y_top + 11.0, ex + 3.8, y_top + 11.0, "CONTROL", "DASHED2")
+    _text(msp, "停電啟動訊號", cx + 27.8, y_top + 4.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+    _line(msp, cx, ats_bot + 1.9, cx, ats_bot - 1.8, "FEEDER")
+    return ats_bot - 1.8
 
 
 def _draw_primary_and_metering(
@@ -289,73 +283,24 @@ def _draw_primary_and_metering(
     sc_cx: float | None = None,
     compact: bool = False,
 ):
-    """Draw integrated Primary Branches + Double-Sawtooth PT + VS/VM CONNECTED to APFR & PM + Main CT/AS/AM."""
-    # 1. Left branch: HRC FUSE x3 -> 100kA/相x3 Surge Arrester -> Ground
-    _dot(msp, inc_x, tap_y, 0.35, "FEEDER")
-    _line(msp, inc_x, tap_y, inc_x - 9.0, tap_y, "CONTROL")
-    msp.add_blockref("E8021_2", (inc_x - 12.6, tap_y), dxfattribs={"layer": "SYMBOL", "xscale": 9.0, "yscale": 9.0})
-    _line(msp, inc_x - 17.5, tap_y, inc_x - 9.0, tap_y, "CONTROL")
-    _text(msp, "HRC×3", inc_x - 10.8, tap_y + 2.0, 2.0, "TEXT", TextEntityAlignment.BOTTOM_CENTER)
-    sa_x = inc_x - 25.5
-    _rect(msp, sa_x, tap_y - 1.5, 8.0, 3.0, "SYMBOL")
-    _line(msp, sa_x + 1.3, tap_y, sa_x + 3.6, tap_y, "SYMBOL")
-    _line(msp, sa_x + 6.7, tap_y, sa_x + 4.4, tap_y, "SYMBOL")
-    _text(msp, "100kA×3", sa_x + 4.0, tap_y - 3.6, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, sa_x, tap_y, sa_x - 3.0, tap_y, "GROUND")
-    _draw_ground(msp, sa_x - 3.0, tap_y, 1.5)
+    """Draw authentic J-003-008 Primary Branches + Compact E8022 (> <) PT + Enlarged VS/VM -> APFR & PM + CT/AS/AM."""
+    # 1. Left branch: Enlarged HRC FUSE x3 -> 100kA/相x3 Surge Absorber (with inward arrows) -> Ground
+    _dot(msp, inc_x, tap_y, 0.45, "FEEDER")
+    _line(msp, inc_x, tap_y, inc_x - 7.5, tap_y, "CONTROL")
+    msp.add_blockref("E8021_2", (inc_x - 12.8, tap_y), dxfattribs={"layer": "SYMBOL", "xscale": 12.0, "yscale": 12.0})
+    _line(msp, inc_x - 18.5, tap_y, inc_x - 7.5, tap_y, "CONTROL")
+    _text(msp, "HRC×3", inc_x - 10.2, tap_y + 2.2, 2.0, "TEXT", TextEntityAlignment.BOTTOM_CENTER)
+    sa_x = inc_x - 29.0
+    _rect(msp, sa_x, tap_y - 2.1, 10.5, 4.2, "SYMBOL")
+    _line(msp, sa_x + 1.4, tap_y, sa_x + 4.7, tap_y, "SYMBOL")
+    msp.add_lwpolyline([(sa_x + 4.7, tap_y), (sa_x + 3.0, tap_y + 0.65), (sa_x + 3.0, tap_y - 0.65), (sa_x + 4.7, tap_y)], dxfattribs={"layer": "SYMBOL"})
+    _line(msp, sa_x + 9.1, tap_y, sa_x + 5.8, tap_y, "SYMBOL")
+    msp.add_lwpolyline([(sa_x + 5.8, tap_y), (sa_x + 7.5, tap_y + 0.65), (sa_x + 7.5, tap_y - 0.65), (sa_x + 5.8, tap_y)], dxfattribs={"layer": "SYMBOL"})
+    _text(msp, "100kA×3", sa_x + 5.25, tap_y - 4.3, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, sa_x, tap_y, sa_x - 3.4, tap_y, "GROUND")
+    _draw_ground(msp, sa_x - 3.4, tap_y, 2.0)
 
-    # Coordinates for CT -> AS -> APFR -> PM chain (x_sec aligns directly over PM matching 第一版核定版.pdf!)
-    pt_y = tap_y - 1.5
-    _dot(msp, inc_x, pt_y, 0.35, "FEEDER")
-    _line(msp, inc_x, pt_y, inc_x + 9.5, pt_y, "CONTROL")
-    xr_nfb = _draw_h_nfb(msp, inc_x + 9.5, pt_y, 3, 15, 100, "15kA", scale=4.2)
-    pt_x = xr_nfb + 14.0
-    _line(msp, xr_nfb, pt_y, pt_x, pt_y, "CONTROL")
-
-    # Authentic E8022_H DOUBLE-WINDING opposing sawtooth PT (Primary + Secondary coils + △△ + ground!)
-    pt_sc = 11.0
-    msp.add_blockref("E8022_H", (pt_x, pt_y), dxfattribs={"layer": "SYMBOL", "xscale": pt_sc, "yscale": pt_sc})
-    pt_w = 0.90 * pt_sc
-    pt_sec_y = pt_y - 0.44 * pt_sc
-    _text(msp, "1φPT×3 500VA", pt_x + pt_w / 2, pt_y + 2.0, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
-    for dx in (2.5, 6.5):
-        tx = pt_x + dx
-        ty = pt_sec_y - 0.7
-        msp.add_lwpolyline([(tx, ty), (tx - 0.85, ty - 1.3), (tx + 0.85, ty - 1.3), (tx, ty)], dxfattribs={"layer": "SYMBOL"})
-    _line(msp, pt_x + 7.4, pt_sec_y - 1.4, pt_x + 9.4, pt_sec_y - 1.4, "GROUND")
-    _draw_ground(msp, pt_x + 9.4, pt_sec_y - 1.4, 1.1)
-
-    x_sec = pt_x + pt_w + 11.5
-    as_cx = inc_x + 10.5
-    apfr_cx = inc_x + 26.5
-    pm_cx = x_sec  # Exact vertical alignment of PT secondary bus directly into (PM)!
-
-    # 2. Main CTx3 sawtooth + AS + AM + APFR + PM
-    msp.add_blockref("E8025", (inc_x, ct_y + 2.0), dxfattribs={"layer": "SYMBOL", "xscale": 7.0, "yscale": 7.0})
-    _text(msp, f"CT×3 {sm['ct_ratio']}", inc_x - 3.0, ct_y, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-    _line(msp, inc_x + 1.8, ct_y, as_cx - 2.3, ct_y, "CONTROL")
-    _rect(msp, as_cx - 2.3, ct_y - 1.7, 4.6, 3.4, "CONTROL")
-    _text(msp, "AS", as_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, as_cx, ct_y - 1.7, as_cx, ct_y - 4.2, "CONTROL")
-    _line(msp, as_cx, ct_y - 4.2, as_cx + 3.8, ct_y - 4.2, "CONTROL")
-    _circle(msp, as_cx + 5.7, ct_y - 4.2, 1.9, "CONTROL")
-    _text(msp, "AM", as_cx + 5.7, ct_y - 4.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-
-    _line(msp, as_cx + 2.3, ct_y, apfr_cx - 4.3, ct_y, "CONTROL")
-    _rect(msp, apfr_cx - 4.3, ct_y - 1.7, 8.6, 3.4, "CONTROL")
-    _text(msp, "APFR", apfr_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    if sc_cx is not None:
-        _line(msp, apfr_cx, ct_y - 1.7, apfr_cx, ct_y - 4.8, "CONTROL", "DASHED2")
-        _line(msp, apfr_cx, ct_y - 4.8, sc_cx, ct_y - 4.8, "CONTROL", "DASHED2")
-
-    _line(msp, apfr_cx + 4.3, ct_y, pm_cx - 2.1, ct_y, "CONTROL")
-    _circle(msp, pm_cx, ct_y, 2.1, "CONTROL")
-    _text(msp, "PM", pm_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, pm_cx + 2.1, ct_y, pm_cx + 7.5, ct_y, "CONTROL", "DASHED2")
-    _text(msp, "→TO PLC (A,V,kW,kWH,PF,RS485)", pm_cx + 8.0, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
-
-    # 3. 5 Horizontal Auxiliary NFBs + 3-2A Fuse + [VS]-(VM) side-by-side + Direct connection to APFR & PM!
-    _line(msp, pt_x + pt_w, pt_sec_y, x_sec, pt_sec_y, "CONTROL")
+    # 2. Auxiliary branches setup so pt_y aligns straight inline into the vertical auxiliary bus x_sec!
     aux_items = []
     if proj.get("aux_lighting", True):
         aux_items.append((2, "盤內照明 10W LED×1", False))
@@ -368,211 +313,267 @@ def _draw_primary_and_metering(
     if proj.get("aux_ctrl_power", True):
         aux_items.append((2, "控制電源", False))
 
-    step_y = 4.9 if compact else 5.8
-    bot_aux_y = ct_y + 10.2
+    step_y = 5.4 if compact else 6.1
+    bot_aux_y = ct_y + (11.2 if compact else 12.1)
     top_aux_y = bot_aux_y + max(len(aux_items) - 1, 0) * step_y
 
+    # Right branch: Horizontal NFB -> Authentic compact E8022 (> <) inline PT -> straight into x_sec!
+    pt_y = tap_y - 2.2
+    _dot(msp, inc_x, pt_y, 0.45, "FEEDER")
+    _line(msp, inc_x, pt_y, inc_x + 9.2, pt_y, "CONTROL")
+    xr_nfb = _draw_h_nfb(msp, inc_x + 9.2, pt_y, 3, 15, 100, "15kA", scale=6.2 if compact else 6.6)
+    pt_x = inc_x + 24.5
+    _line(msp, xr_nfb, pt_y, pt_x, pt_y, "CONTROL")
+
+    # Compact E8022 (>  <) Potential Transformer: 2.94mm wide x 2.52mm tall (smaller than NFB, faithful to J-003-008!)
+    pt_sc = 8.4
+    pt_w = 0.35 * pt_sc  # 2.94 mm
+    msp.add_blockref("E8022", (pt_x, pt_y), dxfattribs={"layer": "SYMBOL", "xscale": pt_sc, "yscale": pt_sc})
+    _text(msp, "1φPT×3", pt_x + pt_w / 2, pt_y + 4.3, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
+    _text(msp, "500VA", pt_x + pt_w / 2, pt_y + 1.9, 2.0, "CONTROL", TextEntityAlignment.BOTTOM_CENTER)
+    # Two small open-delta triangles △ △ + E8056 terminal circle + ground underneath E8022
+    ty_top = pt_y - 1.7
+    for tx in (pt_x - 0.3, pt_x + pt_w + 0.3):
+        msp.add_lwpolyline([(tx, ty_top), (tx - 0.85, ty_top - 1.45), (tx + 0.85, ty_top - 1.45), (tx, ty_top)], dxfattribs={"layer": "SYMBOL"})
+    gx0 = pt_x + pt_w + 1.15
+    gy0 = ty_top - 1.45
+    _circle(msp, gx0, gy0, 0.32, "GROUND")
+    _line(msp, gx0 + 0.32, gy0, gx0 + 2.0, gy0, "GROUND")
+    _draw_ground(msp, gx0 + 2.0, gy0, 1.3)
+
+    x_sec = inc_x + 38.8
+    as_cx = inc_x + 10.6
+    apfr_cx = inc_x + 24.4
+    pm_cx = x_sec
+
+    # Straight horizontal secondary line from E8022 right vertex (pt_x + pt_w, pt_y) directly into x_sec!
+    _line(msp, pt_x + pt_w, pt_y, x_sec, pt_y, "CONTROL")
+    _dot(msp, x_sec, pt_y, 0.38, "CONTROL")
+
+    # 3. Enlarged Main CTx3 sawtooth + [AS] + (AM) + [APFR] + (PM)
+    msp.add_blockref("E8025", (inc_x, ct_y + 2.4), dxfattribs={"layer": "SYMBOL", "xscale": 9.2, "yscale": 9.2})
+    _text(msp, f"CT×3 {sm['ct_ratio']}", inc_x - 3.2, ct_y, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    _line(msp, inc_x + 2.3, ct_y, as_cx - 3.0, ct_y, "CONTROL")
+    _rect(msp, as_cx - 3.0, ct_y - 2.2, 6.0, 4.4, "CONTROL")
+    _text(msp, "AS", as_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, as_cx, ct_y - 2.2, as_cx, ct_y - 5.1, "CONTROL")
+    _line(msp, as_cx, ct_y - 5.1, as_cx + 3.8, ct_y - 5.1, "CONTROL")
+    _circle(msp, as_cx + 6.3, ct_y - 5.1, 2.5, "CONTROL")
+    _text(msp, "AM", as_cx + 6.3, ct_y - 5.1, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+
+    _line(msp, as_cx + 3.0, ct_y, apfr_cx - 5.2, ct_y, "CONTROL")
+    _rect(msp, apfr_cx - 5.2, ct_y - 2.2, 10.4, 4.4, "CONTROL")
+    _text(msp, "APFR", apfr_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    if sc_cx is not None:
+        _line(msp, apfr_cx, ct_y - 2.2, apfr_cx, ct_y - 5.6, "CONTROL", "DASHED2")
+        _line(msp, apfr_cx, ct_y - 5.6, sc_cx, ct_y - 5.6, "CONTROL", "DASHED2")
+
+    _line(msp, apfr_cx + 5.2, ct_y, pm_cx - 2.9, ct_y, "CONTROL")
+    _circle(msp, pm_cx, ct_y, 2.9, "CONTROL")
+    _text(msp, "PM", pm_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, pm_cx + 2.9, ct_y, pm_cx + 8.5, ct_y, "CONTROL", "DASHED2")
+    _text(msp, "→TO PLC (A,V,kW,kWH,PF,RS485)", pm_cx + 9.0, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+
+    # 4. 5 Enlarged Horizontal Auxiliary NFBs + Enlarged 3-2A Fuse + Enlarged [VS]-(VM) -> APFR & PM!
     for idx, (poles, lbl, has_lamp) in enumerate(aux_items):
         ay = top_aux_y - idx * step_y
-        _dot(msp, x_sec, ay, 0.3, "CONTROL")
+        _dot(msp, x_sec, ay, 0.38, "CONTROL")
         _line(msp, x_sec, ay, x_sec + 6.5, ay, "CONTROL")
-        xr = _draw_h_nfb(msp, x_sec + 6.5, ay, poles, 15, 100, "15kA", scale=3.9 if compact else 4.1)
+        xr = _draw_h_nfb(msp, x_sec + 6.5, ay, poles, 15, 100, "15kA", scale=6.0 if compact else 6.5)
         _line(msp, xr, ay, xr + 7.5, ay, "CONTROL")
-        tx_x = xr + 9.0
+        tx_x = xr + 9.2
         if has_lamp:
-            msp.add_blockref("E8203", (xr + 7.5, ay), dxfattribs={"layer": "SYMBOL", "xscale": 5.6, "yscale": 5.6})
-            tx_x = xr + 12.6
+            msp.add_blockref("E8203", (xr + 7.5, ay), dxfattribs={"layer": "SYMBOL", "xscale": 10.2, "yscale": 10.2})
+            tx_x = xr + 14.5
         _text(msp, lbl, tx_x, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_LEFT)
 
-    # Vertical PT secondary bus goes from top_aux_y through pt_sec_y and 3-2A fuse right into (PM) and [APFR]!
-    fuse_y = ct_y + 6.5
-    pt_feed_y = ct_y + 3.6
-    _line(msp, x_sec, max(top_aux_y, pt_sec_y), x_sec, ct_y + 2.1, "CONTROL")
-    _rect(msp, x_sec - 0.7, fuse_y - 1.4, 1.4, 2.8, "SYMBOL")
-    _text(msp, "3-2A", x_sec - 1.4, fuse_y, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+    fuse_y = ct_y + 7.5
+    pt_feed_y = ct_y + 4.1
+    _line(msp, x_sec, max(top_aux_y, pt_y), x_sec, ct_y + 2.9, "CONTROL")
+    _rect(msp, x_sec - 1.1, fuse_y - 2.1, 2.2, 4.2, "SYMBOL")
+    _line(msp, x_sec - 1.1, fuse_y + 1.0, x_sec + 1.1, fuse_y + 1.0, "SYMBOL")
+    _line(msp, x_sec - 1.1, fuse_y - 1.0, x_sec + 1.1, fuse_y - 1.0, "SYMBOL")
+    _text(msp, "3-2A", x_sec - 1.8, fuse_y, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
 
-    # At pt_feed_y (below 3-2A fuse): 4-way junction -> Left to APFR, Down to PM, Right-and-Up to [VS]-(VM)!
-    _dot(msp, x_sec, pt_feed_y, 0.32, "CONTROL")
+    _dot(msp, x_sec, pt_feed_y, 0.38, "CONTROL")
     _line(msp, x_sec, pt_feed_y, apfr_cx, pt_feed_y, "CONTROL")
-    _line(msp, apfr_cx, pt_feed_y, apfr_cx, ct_y + 1.7, "CONTROL")
+    _line(msp, apfr_cx, pt_feed_y, apfr_cx, ct_y + 2.2, "CONTROL")
 
-    vs_cx = x_sec + 6.8
+    vs_cx = x_sec + 7.2
     _line(msp, x_sec, pt_feed_y, vs_cx, pt_feed_y, "CONTROL")
-    _line(msp, vs_cx, pt_feed_y, vs_cx, fuse_y - 1.6, "CONTROL")
-    _rect(msp, vs_cx - 2.2, fuse_y - 1.6, 4.4, 3.2, "CONTROL")
+    _line(msp, vs_cx, pt_feed_y, vs_cx, fuse_y - 2.2, "CONTROL")
+    _rect(msp, vs_cx - 2.8, fuse_y - 2.2, 5.6, 4.4, "CONTROL")
     _text(msp, "VS", vs_cx, fuse_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, vs_cx + 2.2, fuse_y, vs_cx + 4.4, fuse_y, "CONTROL")
-    _circle(msp, vs_cx + 6.2, fuse_y, 1.8, "CONTROL")
-    _text(msp, "VM", vs_cx + 6.2, fuse_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, vs_cx + 2.8, fuse_y, vs_cx + 5.2, fuse_y, "CONTROL")
+    _circle(msp, vs_cx + 7.7, fuse_y, 2.5, "CONTROL")
+    _text(msp, "VM", vs_cx + 7.7, fuse_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _draw_feeder_with_panel_boundary(msp, cx: float, y_brk_bot: float, py_box: float, y_field_bot: float, c: Dict):
-    """Draw authentic inside-panel control tree + panel border ⊘ terminal (TERM_C2) + external field load/sub-panel!"""
+    """Draw enlarged inside-panel control tree + panel border ⊘ terminal (TERM_C2) + enlarged external field load/sub-panel!"""
     cm = c.get("ctrl_modes") or ""
-    load_cy = y_field_bot + 10.5
+    load_cy = y_field_bot + 11.4
 
-    # Internal panel receptacles & capacitor banks stay INSIDE py_box (no outgoing field cable!)
+    # Internal panel receptacles & capacitor banks stay INSIDE py_box (enlarged!)
     if "220V專用插座" in cm:
         _line(msp, cx, y_brk_bot, cx, y_brk_bot - 5.5, "FEEDER")
-        msp.add_blockref("OUTLET_220", (cx, y_brk_bot - 7.7), dxfattribs={"layer": "SYMBOL", "xscale": 2.1, "yscale": 2.1})
-        _text(msp, "220V插座", cx, y_brk_bot - 11.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        msp.add_blockref("OUTLET_220", (cx, y_brk_bot - 8.5), dxfattribs={"layer": "SYMBOL", "xscale": 3.0, "yscale": 3.0})
+        _text(msp, "220V插座", cx, y_brk_bot - 13.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         return
 
     if "110V插座" in cm:
-        _line(msp, cx, y_brk_bot, cx, y_brk_bot - 4.5, "FEEDER")
-        _circle(msp, cx, y_brk_bot - 6.5, 1.9, "SYMBOL")
-        _line(msp, cx - 1.3, y_brk_bot - 6.0, cx + 1.3, y_brk_bot - 6.0, "SYMBOL")
-        _line(msp, cx - 1.3, y_brk_bot - 7.0, cx + 1.3, y_brk_bot - 7.0, "SYMBOL")
-        _text(msp, "110V插座", cx, y_brk_bot - 10.2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, y_brk_bot, cx, y_brk_bot - 4.8, "FEEDER")
+        _circle(msp, cx, y_brk_bot - 7.5, 2.7, "SYMBOL")
+        _line(msp, cx - 1.85, y_brk_bot - 6.8, cx + 1.85, y_brk_bot - 6.8, "SYMBOL")
+        _line(msp, cx - 1.85, y_brk_bot - 8.2, cx + 1.85, y_brk_bot - 8.2, "SYMBOL")
+        _text(msp, "110V插座", cx, y_brk_bot - 12.2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
         return
 
     if "電容器組" in cm:
-        _line(msp, cx, y_brk_bot, cx, y_brk_bot - 4.2, "FEEDER")
-        _rect(msp, cx - 2.2, y_brk_bot - 7.4, 4.4, 3.2, "CONTROL")
-        _text(msp, "MC", cx, y_brk_bot - 5.8, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx, y_brk_bot - 7.4, cx, y_brk_bot - 11.0, "FEEDER")
-        _line(msp, cx - 2.5, y_brk_bot - 11.0, cx + 2.5, y_brk_bot - 11.0, "SYMBOL")
-        msp.add_arc((cx, y_brk_bot - 14.1), 3.1, 45, 135, dxfattribs={"layer": "SYMBOL"})
-        _line(msp, cx, y_brk_bot - 12.1, cx, y_brk_bot - 14.5, "GROUND")
-        _draw_ground(msp, cx, y_brk_bot - 14.5, 1.2)
-        _text(msp, "SC", cx + 3.0, y_brk_bot - 11.6, 2.0, "CALC")
+        _line(msp, cx, y_brk_bot, cx, y_brk_bot - 4.5, "FEEDER")
+        _rect(msp, cx - 3.0, y_brk_bot - 8.5, 6.0, 4.0, "CONTROL")
+        _text(msp, "MC", cx, y_brk_bot - 6.5, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, y_brk_bot - 8.5, cx, y_brk_bot - 12.8, "FEEDER")
+        _line(msp, cx - 3.5, y_brk_bot - 12.8, cx + 3.5, y_brk_bot - 12.8, "SYMBOL")
+        msp.add_arc((cx, y_brk_bot - 17.2), 4.4, 46, 134, dxfattribs={"layer": "SYMBOL"})
+        _line(msp, cx, y_brk_bot - 14.3, cx, y_brk_bot - 17.5, "GROUND")
+        _draw_ground(msp, cx, y_brk_bot - 17.5, 1.8)
+        _text(msp, "SC", cx + 4.0, y_brk_bot - 13.6, 2.0, "CALC")
         return
 
     # --- Outgoing circuits crossing panel bottom boundary py_box via ⊘ (TERM_C2) ---
     if "電動閥門" in cm:
-        # Authentic A$C5A2201E5: Prominent Branch CTx3 (with CTx3 15/5A label!) -> [AS] -> (A) -> [A-T], plus [R.Y]->PLC
-        ct_y = y_brk_bot - 8.0
-        _line(msp, cx, y_brk_bot, cx, load_cy + 3.6, "FEEDER")
-        msp.add_blockref("E8025", (cx, ct_y + 1.8), dxfattribs={"layer": "SYMBOL", "xscale": 5.8, "yscale": 5.8})
-        _text(msp, "CT×3", cx - 1.6, ct_y + 1.25, 1.9, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-        _text(msp, c.get("branch_ct_ratio", "15/5A"), cx - 1.6, ct_y - 1.15, 1.8, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-        _line(msp, cx + 1.4, ct_y, cx + 2.2, ct_y, "CONTROL")
-        _rect(msp, cx + 2.2, ct_y - 1.2, 3.2, 2.4, "CONTROL")
-        _text(msp, "AS", cx + 3.8, ct_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx + 3.8, ct_y - 1.2, cx + 3.8, ct_y - 2.0, "CONTROL")
-        _circle(msp, cx + 3.8, ct_y - 3.25, 1.25, "CONTROL")
-        _text(msp, "A", cx + 3.8, ct_y - 3.25, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx + 3.8, ct_y - 4.5, cx + 3.8, ct_y - 5.2, "CONTROL")
-        _rect(msp, cx + 2.0, ct_y - 7.3, 3.6, 2.1, "CONTROL")
-        _text(msp, "A-T", cx + 3.8, ct_y - 6.25, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        # Authentic enlarged A$C5A2201E5: Prominent Branch CTx3 (with CTx3 15/5A label!) -> [AS] -> (A) -> [A-T], plus [R.Y]->PLC
+        ct_y = y_brk_bot - 9.2
+        _line(msp, cx, y_brk_bot, cx, load_cy + 4.4, "FEEDER")
+        msp.add_blockref("E8025", (cx, ct_y + 1.9), dxfattribs={"layer": "SYMBOL", "xscale": 7.6, "yscale": 7.6})
+        _text(msp, "CT×3", cx - 2.1, ct_y + 1.35, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        _text(msp, c.get("branch_ct_ratio", "15/5A"), cx - 2.1, ct_y - 1.35, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        as_cx = cx + 4.8
+        _line(msp, cx + 1.9, ct_y, as_cx - 2.4, ct_y, "CONTROL")
+        _rect(msp, as_cx - 2.4, ct_y - 1.7, 4.8, 3.4, "CONTROL")
+        _text(msp, "AS", as_cx, ct_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, as_cx, ct_y - 1.7, as_cx, ct_y - 2.7, "CONTROL")
+        _circle(msp, as_cx, ct_y - 4.6, 1.9, "CONTROL")
+        _text(msp, "A", as_cx, ct_y - 4.6, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, as_cx, ct_y - 6.5, as_cx, ct_y - 7.4, "CONTROL")
+        _rect(msp, as_cx - 2.5, ct_y - 10.6, 5.0, 3.2, "CONTROL")
+        _text(msp, "A-T", as_cx, ct_y - 9.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
         # Parallel control signal tree & 2nd outgoing CVV cable
-        ccx = cx + 3.8
-        ry_y = ct_y - 9.8
-        _rect(msp, ccx - 1.8, ry_y - 1.2, 3.6, 2.4, "CONTROL")
-        _text(msp, "R.Y", ccx, ry_y, 1.75, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, "→PLC", ccx + 2.0, ry_y, 1.75, "CONTROL")
-        _line(msp, ccx, ry_y - 1.2, ccx, load_cy + 5.0, "CONTROL")
-        _line(msp, ccx, load_cy + 5.0, cx + 2.2, load_cy + 5.0, "CONTROL")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        msp.add_blockref("TERM_C2", (ccx, py_box), dxfattribs={"layer": "CONTROL", "xscale": 1.2, "yscale": 1.2})
-        _rect(msp, cx - 2.2, load_cy + 3.6, 4.4, 2.6, "CONTROL")
-        _text(msp, "CS", cx, load_cy + 4.9, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _circle(msp, cx, load_cy, 3.4, "SYMBOL")
+        ccx = as_cx
+        ry_y = ct_y - 13.4
+        _rect(msp, ccx - 2.5, ry_y - 1.7, 5.0, 3.4, "CONTROL")
+        _text(msp, "R.Y", ccx, ry_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, "→PLC", ccx + 2.7, ry_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_LEFT)
+        _line(msp, ccx, ry_y - 1.7, ccx, load_cy + 6.1, "CONTROL")
+        _line(msp, ccx, load_cy + 6.1, cx + 2.7, load_cy + 6.1, "CONTROL")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        msp.add_blockref("TERM_C2", (ccx, py_box), dxfattribs={"layer": "CONTROL", "xscale": 1.50, "yscale": 1.50})
+        _rect(msp, cx - 2.7, load_cy + 4.4, 5.4, 3.3, "CONTROL")
+        _text(msp, "CS", cx, load_cy + 6.05, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _circle(msp, cx, load_cy, 4.4, "SYMBOL")
         _text(msp, "M", cx, load_cy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
     elif "排水泵" in cm:
-        # Authentic A$C06DB9CF: Power -> [MS] -> ⊘ -> (P); Left of MS: CS(L/R) tree; Right of MS: [61F]-[BZ] -> 2nd ⊘ -> 4 graduated electrodes!
-        ms_y = y_brk_bot - 5.5
-        _line(msp, cx, y_brk_bot, cx, ms_y + 1.5, "FEEDER")
-        _rect(msp, cx - 2.2, ms_y - 1.5, 4.4, 3.0, "CONTROL")
-        _text(msp, "MS", cx, ms_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx, ms_y - 1.5, cx, load_cy + 3.4, "FEEDER")
+        # Authentic enlarged A$C06DB9CF: Power -> [MS] -> ⊘ -> (P); Left CS(L/R); Right [61F]-[BZ] -> 2nd ⊘ -> 4 graduated electrodes!
+        ms_y = y_brk_bot - 6.5
+        _line(msp, cx, y_brk_bot, cx, ms_y + 1.9, "FEEDER")
+        _rect(msp, cx - 2.9, ms_y - 1.9, 5.8, 3.8, "CONTROL")
+        _text(msp, "MS", cx, ms_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, ms_y - 1.9, cx, load_cy + 4.4, "FEEDER")
         # Left CS(L/R) selector triangle
-        _line(msp, cx - 2.2, ms_y, cx - 4.0, ms_y, "CONTROL")
-        _line(msp, cx - 4.0, ms_y, cx - 5.0, ms_y - 2.2, "CONTROL")
-        _line(msp, cx - 4.0, ms_y, cx - 3.0, ms_y - 2.2, "CONTROL")
-        _text(msp, "CS", cx - 4.0, ms_y + 1.6, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx - 2.9, ms_y, cx - 4.8, ms_y, "CONTROL")
+        _line(msp, cx - 4.8, ms_y, cx - 6.0, ms_y - 2.8, "CONTROL")
+        _line(msp, cx - 4.8, ms_y, cx - 3.6, ms_y - 2.8, "CONTROL")
+        _text(msp, "CS", cx - 4.8, ms_y + 2.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
         # Right [61F]-[BZ] + 4 graduated liquid level electrodes outside panel!
-        ecx = cx + 4.8
-        _line(msp, cx + 2.2, ms_y, ecx, ms_y, "CONTROL")
-        _line(msp, ecx, ms_y, ecx, ms_y - 1.8, "CONTROL")
-        _rect(msp, ecx - 2.0, ms_y - 4.6, 4.0, 2.8, "CONTROL")
-        _text(msp, "61F", ecx, ms_y - 3.2, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _rect(msp, ecx + 2.2, ms_y - 4.6, 3.0, 2.8, "CONTROL")
-        _text(msp, "BZ", ecx + 3.7, ms_y - 3.2, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        el_top = load_cy + 3.6
-        _line(msp, ecx, ms_y - 4.6, ecx, el_top, "CONTROL")
-        _line(msp, ecx - 1.8, el_top, ecx + 1.8, el_top, "CONTROL")
-        # 4 graduated-length electrodes (short -> medium -> long -> longest)
-        for idx_e, dx_e in enumerate((-1.5, -0.5, 0.5, 1.5)):
-            _line(msp, ecx + dx_e, el_top, ecx + dx_e, el_top - (1.8 + idx_e * 0.8), "CONTROL")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        msp.add_blockref("TERM_C2", (ecx, py_box), dxfattribs={"layer": "CONTROL", "xscale": 1.2, "yscale": 1.2})
-        _circle(msp, cx, load_cy, 3.4, "SYMBOL")
+        ecx = cx + 5.4
+        _line(msp, cx + 2.9, ms_y, ecx, ms_y, "CONTROL")
+        _line(msp, ecx, ms_y, ecx, ms_y - 2.2, "CONTROL")
+        _rect(msp, ecx - 2.5, ms_y - 5.8, 5.0, 3.6, "CONTROL")
+        _text(msp, "61F", ecx, ms_y - 4.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _rect(msp, ecx + 2.8, ms_y - 5.8, 4.2, 3.6, "CONTROL")
+        _text(msp, "BZ", ecx + 4.9, ms_y - 4.0, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        el_top = load_cy + 4.8
+        _line(msp, ecx, ms_y - 5.8, ecx, el_top, "CONTROL")
+        _line(msp, ecx - 2.4, el_top, ecx + 2.4, el_top, "CONTROL")
+        for idx_e, dx_e in enumerate((-2.1, -0.7, 0.7, 2.1)):
+            _line(msp, ecx + dx_e, el_top, ecx + dx_e, el_top - (2.4 + idx_e * 1.0), "CONTROL")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        msp.add_blockref("TERM_C2", (ecx, py_box), dxfattribs={"layer": "CONTROL", "xscale": 1.50, "yscale": 1.50})
+        _circle(msp, cx, load_cy, 4.4, "SYMBOL")
         _text(msp, "P", cx, load_cy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
     elif "高燈" in cm:
-        # Authentic A$C1AB47C97: Power -> [MS] -> [SPD] -> ⊘ -> (L); Right of MS: CS(L/R->PLC) selector -> (T) & (LS) circles
-        ms_y = y_brk_bot - 5.0
-        _line(msp, cx, y_brk_bot, cx, ms_y + 1.5, "FEEDER")
-        _rect(msp, cx - 2.2, ms_y - 1.5, 4.4, 3.0, "CONTROL")
-        _text(msp, "MS", cx, ms_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx, ms_y - 1.5, cx, ms_y - 4.0, "FEEDER")
-        _rect(msp, cx - 2.4, ms_y - 7.0, 4.8, 3.0, "CONTROL")
-        _text(msp, "SPD", cx, ms_y - 5.5, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx, ms_y - 7.0, cx, load_cy + 3.4, "FEEDER")
-        # Right CS selector tree -> (T) & (LS)
-        scx = cx + 5.2
-        _line(msp, cx + 2.2, ms_y, scx, ms_y, "CONTROL")
-        _line(msp, scx, ms_y, scx, ms_y - 2.0, "CONTROL")
-        _text(msp, "CS", scx + 1.5, ms_y - 1.0, 1.7, "CONTROL")
-        _line(msp, scx, ms_y - 2.0, scx - 1.6, ms_y - 5.0, "CONTROL")
-        _line(msp, scx, ms_y - 2.0, scx + 1.8, ms_y - 5.0, "CONTROL")
-        _text(msp, "PLC", scx + 2.6, ms_y - 5.5, 1.7, "CONTROL")
-        _line(msp, scx - 1.6, ms_y - 5.0, scx - 2.4, ms_y - 8.2, "CONTROL")
-        _line(msp, scx - 1.6, ms_y - 5.0, scx + 0.6, ms_y - 8.2, "CONTROL")
-        _circle(msp, scx - 2.4, ms_y - 9.7, 1.5, "CONTROL")
-        _text(msp, "T", scx - 2.4, ms_y - 9.7, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _circle(msp, scx + 0.6, ms_y - 9.7, 1.5, "CONTROL")
-        _text(msp, "LS", scx + 0.6, ms_y - 9.7, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        _circle(msp, cx, load_cy, 3.4, "SYMBOL")
+        # Authentic enlarged A$C1AB47C97: Power -> [MS] -> [SPD] -> ⊘ -> (L); Right CS selector -> (T) & (LS) circles
+        ms_y = y_brk_bot - 6.0
+        _line(msp, cx, y_brk_bot, cx, ms_y + 1.9, "FEEDER")
+        _rect(msp, cx - 2.9, ms_y - 1.9, 5.8, 3.8, "CONTROL")
+        _text(msp, "MS", cx, ms_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, ms_y - 1.9, cx, ms_y - 4.8, "FEEDER")
+        _rect(msp, cx - 3.1, ms_y - 8.6, 6.2, 3.8, "CONTROL")
+        _text(msp, "SPD", cx, ms_y - 6.7, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, ms_y - 8.6, cx, load_cy + 4.4, "FEEDER")
+        scx = cx + 6.2
+        _line(msp, cx + 2.9, ms_y, scx, ms_y, "CONTROL")
+        _line(msp, scx, ms_y, scx, ms_y - 2.4, "CONTROL")
+        _text(msp, "CS", scx + 1.5, ms_y - 1.1, 2.0, "CONTROL")
+        _line(msp, scx, ms_y - 2.4, scx - 2.0, ms_y - 5.8, "CONTROL")
+        _line(msp, scx, ms_y - 2.4, scx + 2.2, ms_y - 5.8, "CONTROL")
+        _text(msp, "PLC", scx + 2.8, ms_y - 6.3, 2.0, "CONTROL")
+        _line(msp, scx - 2.0, ms_y - 5.8, scx - 3.2, ms_y - 9.4, "CONTROL")
+        _line(msp, scx - 2.0, ms_y - 5.8, scx + 1.1, ms_y - 9.4, "CONTROL")
+        _circle(msp, scx - 3.2, ms_y - 11.4, 2.0, "CONTROL")
+        _text(msp, "T", scx - 3.2, ms_y - 11.4, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _circle(msp, scx + 1.1, ms_y - 11.4, 2.0, "CONTROL")
+        _text(msp, "LS", scx + 1.1, ms_y - 11.4, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        _circle(msp, cx, load_cy, 4.4, "SYMBOL")
         _text(msp, "L", cx, load_cy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
     elif "電磁接觸器(MC)" in cm:
-        # Authentic nantai_1r.png circuit 5: [MC] in series on feeder + right tap to [T] timer -> ⊘ -> load
-        mc_y = y_brk_bot - 5.5
-        _line(msp, cx, y_brk_bot, cx, mc_y + 1.5, "FEEDER")
-        _rect(msp, cx - 2.2, mc_y - 1.5, 4.4, 3.0, "CONTROL")
-        _text(msp, "MC", cx, mc_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx + 2.2, mc_y, cx + 4.2, mc_y, "CONTROL")
-        _rect(msp, cx + 4.2, mc_y - 1.4, 3.2, 2.8, "CONTROL")
-        _text(msp, "T", cx + 5.8, mc_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _line(msp, cx, mc_y - 1.5, cx, load_cy + 3.4, "FEEDER")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        _circle(msp, cx, load_cy, 3.4, "SYMBOL")
+        mc_y = y_brk_bot - 5.8
+        _line(msp, cx, y_brk_bot, cx, mc_y + 1.9, "FEEDER")
+        _rect(msp, cx - 2.9, mc_y - 1.9, 5.8, 3.8, "CONTROL")
+        _text(msp, "MC", cx, mc_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx + 2.9, mc_y, cx + 5.0, mc_y, "CONTROL")
+        _rect(msp, cx + 5.0, mc_y - 1.8, 4.4, 3.6, "CONTROL")
+        _text(msp, "T", cx + 7.2, mc_y, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx, mc_y - 1.9, cx, load_cy + 4.4, "FEEDER")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        _circle(msp, cx, load_cy, 4.4, "SYMBOL")
         _text(msp, "M", cx, load_cy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
     elif "動力分盤" in cm:
-        _line(msp, cx, y_brk_bot, cx, load_cy + 2.0, "FEEDER")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        msp.add_blockref("PANEL_PDP", (cx, load_cy + 2.0), dxfattribs={"layer": "SYMBOL"})
+        _line(msp, cx, y_brk_bot, cx, load_cy + 2.4, "FEEDER")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        msp.add_blockref("PANEL_PDP", (cx, load_cy + 2.4), dxfattribs={"layer": "SYMBOL"})
 
     elif "照明分盤" in cm:
-        _line(msp, cx, y_brk_bot, cx, load_cy + 2.0, "FEEDER")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        msp.add_blockref("PANEL_LDP", (cx, load_cy + 2.0), dxfattribs={"layer": "SYMBOL"})
+        _line(msp, cx, y_brk_bot, cx, load_cy + 2.4, "FEEDER")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        msp.add_blockref("PANEL_LDP", (cx, load_cy + 2.4), dxfattribs={"layer": "SYMBOL"})
 
     elif "電熱器" in cm or "烘手機" in cm:
-        _line(msp, cx, y_brk_bot, cx, load_cy + 2.0, "FEEDER")
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        msp.add_blockref("LOAD_HEATER", (cx, load_cy + 2.0), dxfattribs={"layer": "SYMBOL"})
+        _line(msp, cx, y_brk_bot, cx, load_cy + 2.4, "FEEDER")
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        msp.add_blockref("LOAD_HEATER", (cx, load_cy + 2.4), dxfattribs={"layer": "SYMBOL"})
 
     else:
-        _line(msp, cx, y_brk_bot, cx, load_cy + 3.4, "FEEDER")
+        _line(msp, cx, y_brk_bot, cx, load_cy + 4.4, "FEEDER")
         if "PLC" in cm or "手動" in cm:
             lbl_c = "CS/PLC" if ("PLC" in cm and "手動" in cm) else "PLC"
-            bw = 8.4 if len(lbl_c) > 3 else 5.4
-            _rect(msp, cx - bw / 2, py_box + 2.6, bw, 3.0, "CONTROL")
-            _text(msp, lbl_c, cx, py_box + 4.1, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
-        _circle(msp, cx, load_cy, 3.4, "SYMBOL")
+            bw = 9.6 if len(lbl_c) > 3 else 6.4
+            _rect(msp, cx - bw / 2, py_box + 3.0, bw, 3.8, "CONTROL")
+            _text(msp, lbl_c, cx, py_box + 4.9, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.80, "yscale": 1.80})
+        _circle(msp, cx, load_cy, 4.4, "SYMBOL")
         short = "M" if any(k in c["description"] for k in ("泵", "閥", "馬達", "機")) else ("L" if "照明" in c["description"] or "燈" in c["description"] else "S")
         _text(msp, short, cx, load_cy, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
     lbl_name = f"\"{c['sub_panel_id']}\"" if c.get("sub_panel_id") else c["description"][:5]
-    _text(msp, lbl_name, cx, y_field_bot + 4.2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    _text(msp, f"{c['kva']:.2f}kVA", cx, y_field_bot + 0.8, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, lbl_name, cx, y_field_bot + 4.3, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, f"{c['kva']:.2f}kVA", cx, y_field_bot + 0.9, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _draw_title_block(msp, proj: Dict, title_override: str = "", dwg_no_override: str = ""):
@@ -629,25 +630,27 @@ def _draw_title_block(msp, proj: Dict, title_override: str = "", dwg_no_override
 
 
 def _draw_wh_meter_panel(msp, wh_x: float, wh_y: float, proj: Dict, sm: Dict):
-    """Draw customizable Taipower Utility Meter Panel (台電配電盤/電表箱)."""
-    _rect(msp, wh_x, wh_y, 46.0, 74.0, "PANEL_BOX", "PHANTOM2")
-    _text(msp, f"\"{proj['meter_box_name']}\" 台電配電盤", wh_x + 23.0, wh_y + 82.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    """Draw customizable enlarged Taipower Utility Meter Panel (台電配電盤/電表箱)."""
+    w_box, h_box = 52.0, 80.0
+    cx = wh_x + w_box / 2
+    _rect(msp, wh_x, wh_y, w_box, h_box, "PANEL_BOX", "PHANTOM2")
+    _text(msp, f"\"{proj['meter_box_name']}\" 台電配電盤", cx, wh_y + h_box + 8.5, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
     inlet = sm.get("wh_inlet_spec") or "φ80×2"
-    _text(msp, f"受電管徑 {inlet}", wh_x + 23.0, wh_y + 76.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, wh_x + 23.0, wh_y + 74.0, wh_x + 23.0, wh_y + 64.0, "FEEDER")
+    _text(msp, f"受電管徑 {inlet}", cx, wh_y + h_box + 2.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, cx, wh_y + h_box, cx, wh_y + h_box - 9.0, "FEEDER")
     wp = sm.get("wh_poles", 3)
     wat = sm.get("wh_at", sm["main_nfb_at"])
     waf = sm.get("wh_af", sm["main_nfb_af"])
     wicu = sm.get("wh_icu", "20kA")
-    yb1 = _draw_v_breaker(msp, wh_x + 23.0, wh_y + 64.0, wp, wat, waf, wicu, False, 4.8)
-    _line(msp, wh_x + 23.0, yb1, wh_x + 23.0, wh_y + 42.0, "FEEDER")
-    _rect(msp, wh_x + 17.5, wh_y + 36.0, 11.0, 6.0, "SYMBOL")
-    _text(msp, sm.get("wh_meter_label", "WH"), wh_x + 23.0, wh_y + 39.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, wh_x + 23.0, wh_y + 36.0, wh_x + 23.0, wh_y + 26.0, "FEEDER")
-    yb2 = _draw_v_breaker(msp, wh_x + 23.0, wh_y + 26.0, wp, wat, waf, wicu, False, 4.8)
-    _line(msp, wh_x + 23.0, yb2, wh_x + 23.0, wh_y, "FEEDER")
-    _draw_ground_bar_e8054(msp, wh_x + 46.0, wh_y + 8.0, sm["main_ground_mm2"])
-    _text(msp, sm.get("wh_cable_label") or sm["main_cable_label"], wh_x + 23.0, wh_y - 4.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    yb1 = _draw_v_breaker(msp, cx, wh_y + h_box - 9.0, wp, wat, waf, wicu, False, 7.6)
+    _line(msp, cx, yb1, cx, wh_y + 44.5, "FEEDER")
+    _rect(msp, cx - 7.5, wh_y + 36.5, 15.0, 8.0, "SYMBOL")
+    _text(msp, sm.get("wh_meter_label", "WH"), cx, wh_y + 40.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, cx, wh_y + 36.5, cx, wh_y + 27.5, "FEEDER")
+    yb2 = _draw_v_breaker(msp, cx, wh_y + 27.5, wp, wat, waf, wicu, False, 7.6)
+    _line(msp, cx, yb2, cx, wh_y, "FEEDER")
+    _draw_ground_bar_e8054(msp, wh_x + w_box, wh_y + 8.0, sm["main_ground_mm2"])
+    _text(msp, sm.get("wh_cable_label") or sm["main_cable_label"], cx, wh_y - 4.8, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _draw_site_reference_table(msp, mt_x: float, mt_y: float, mt_w: float, proj: Dict):
@@ -778,13 +781,13 @@ def _draw_lcp_mode(msp, data: Dict):
     _text(msp, f"\"{proj['panel_name']}\" 遠端監控站電力單線圖", x0 + (225 if has_left_col else 200), 282.5, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
     if show_wh:
-        _draw_wh_meter_panel(msp, x0 + 4.0, 174.0, proj, sm)
+        _draw_wh_meter_panel(msp, x0 + 2.0, 170.0, proj, sm)
     if show_site:
-        mt_y = (y0 + 3.0) if not separate_tbl else 98.0
-        _draw_site_reference_table(msp, x0 + 2.0, mt_y, 80.0, proj)
+        mt_y = (y0 + 3.0) if not separate_tbl else 96.0
+        _draw_site_reference_table(msp, x0 + 2.0, mt_y, 76.0, proj)
 
-    px = (x0 + 90.0) if has_left_col else (x0 + 6.0)
-    pw = 302.0 if has_left_col else 386.0
+    px = (x0 + 86.0) if has_left_col else (x0 + 4.0)
+    pw = 306.0 if has_left_col else 388.0
     py_field = (y0 + 57.0) if not separate_tbl else (y0 + 10.0)
     py_box = py_field + 25.0
     ph_box = 274.0 - py_box
@@ -793,90 +796,90 @@ def _draw_lcp_mode(msp, data: Dict):
     _draw_ground_bar_e8054(msp, px + pw, py_box + 6.0, sm["main_ground_mm2"])
     _text(msp, f"\"{proj['panel_name']}\" {proj['system_phase']}+1(E) {proj['system_voltage']}V CU BUS {sm['busbar_spec']}", px + 6, py_box + ph_box - 5.0, 2.0, "TITLE")
 
-    inc_x = px + 110.0
+    inc_x = px + 114.0
     if proj.get("has_ats"):
-        y_after_sw = _draw_dual_source_ats(msp, inc_x, py_box + ph_box - 4.0, sm, proj)
+        y_after_sw = _draw_dual_source_ats(msp, inc_x, py_box + ph_box - 3.0, sm, proj)
     else:
-        _line(msp, inc_x, py_box + ph_box + 6.0, inc_x, py_box + ph_box - 8.0, "FEEDER")
-        _rect(msp, inc_x - 7.0, py_box + ph_box - 17.5, 14.0, 9.5, "SYMBOL")
-        _circle(msp, inc_x + 2.2, py_box + ph_box - 11.0, 0.55, "SYMBOL")
-        _circle(msp, inc_x - 2.8, py_box + ph_box - 11.0, 0.55, "SYMBOL")
-        _circle(msp, inc_x, py_box + ph_box - 15.5, 0.55, "SYMBOL")
-        _line(msp, inc_x, py_box + ph_box - 14.9, inc_x + 2.0, py_box + ph_box - 11.5, "SYMBOL")
-        _text(msp, f"閘刀切換 KS 3P {sm['ks_amp']}A", inc_x - 8.5, py_box + ph_box - 14.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        _line(msp, inc_x, py_box + ph_box + 6.0, inc_x, py_box + ph_box - 7.0, "FEEDER")
+        _rect(msp, inc_x - 9.2, py_box + ph_box - 19.5, 18.4, 12.5, "SYMBOL")
+        _circle(msp, inc_x + 3.0, py_box + ph_box - 10.6, 0.80, "SYMBOL")
+        _circle(msp, inc_x - 3.6, py_box + ph_box - 10.6, 0.80, "SYMBOL")
+        _circle(msp, inc_x, py_box + ph_box - 16.8, 0.80, "SYMBOL")
+        _line(msp, inc_x, py_box + ph_box - 16.0, inc_x + 2.7, py_box + ph_box - 11.3, "SYMBOL")
+        _text(msp, f"閘刀切換 KS 3P {sm['ks_amp']}A", inc_x - 10.5, py_box + ph_box - 14.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
         if proj.get("has_generator"):
-            _line(msp, px + 10, py_box + ph_box - 11.0, inc_x - 3.4, py_box + ph_box - 11.0, "FEEDER")
-            _text(msp, f"備用發電機 {sm['dg_kw']}kW (停電時操作)", px + 52, py_box + ph_box - 8.2, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        y_after_sw = py_box + ph_box - 17.5
+            _line(msp, px + 10, py_box + ph_box - 10.6, inc_x - 4.4, py_box + ph_box - 10.6, "FEEDER")
+            _text(msp, f"備用發電機 {sm['dg_kw']}kW (停電時操作)", px + 52, py_box + ph_box - 7.8, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        y_after_sw = py_box + ph_box - 19.5
 
-    main_nfb_top = py_box + ph_box - 31.0
-    bus_y = py_box + ph_box - 58.0
+    main_nfb_top = y_after_sw - 9.0
+    bus_y = y_after_sw - 39.0
     _line(msp, inc_x, y_after_sw, inc_x, main_nfb_top, "FEEDER")
-    yb_main = _draw_v_breaker(msp, inc_x, main_nfb_top, 3, sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 5.0)
+    yb_main = _draw_v_breaker(msp, inc_x, main_nfb_top, 3, sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 8.0)
     _line(msp, inc_x, yb_main, inc_x, bus_y, "FEEDER")
 
     main_feeders = [c for c in circuits if c["voltage"] != 110 and not c.get("is_control_sub")]
     sub_feeders = [c for c in circuits if c["voltage"] == 110 or c.get("is_control_sub")]
-    sub_zone_w = max(len(sub_feeders) * 14.2 + 8.0, 56.0) if sub_feeders else 0.0
-    step_x = min((pw - 38.0 - sub_zone_w) / max(len(main_feeders), 1), 21.5)
-    start_x = px + 24.0
+    sub_zone_w = max(len(sub_feeders) * 13.8 + 10.0, 62.0) if sub_feeders else 0.0
+    step_x = min((pw - 36.0 - sub_zone_w) / max(len(main_feeders), 1), 22.5)
+    start_x = px + 21.0
     sc_cx = next((start_x + i * step_x for i, c in enumerate(main_feeders) if "電容器組" in (c.get("ctrl_modes") or "")), None)
 
-    _draw_primary_and_metering(msp, proj, sm, inc_x, py_box + ph_box - 23.0, bus_y + 8.5, sc_cx=sc_cx)
+    _draw_primary_and_metering(msp, proj, sm, inc_x, y_after_sw - 3.0, bus_y + 9.5, sc_cx=sc_cx, compact=bool(proj.get("has_ats")))
 
-    _line(msp, px + 8, bus_y, px + pw - 8, bus_y, "BUSBAR")
-    _dot(msp, inc_x, bus_y, 0.45, "BUSBAR")
+    _line(msp, px + 6, bus_y, px + pw - 6, bus_y, "BUSBAR")
+    _dot(msp, inc_x, bus_y, 0.52, "BUSBAR")
 
     drawn_cols = []
     for i, c in enumerate(main_feeders):
         cx = start_x + i * step_x
-        if cx > px + pw - 26:
+        if cx > px + pw - 22:
             break
         drawn_cols.append((cx, c))
-        _dot(msp, cx, bus_y, 0.35, "BUSBAR")
-        _line(msp, cx, bus_y, cx, bus_y - 4.5, "FEEDER")
-        _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.3, 2.0, "TEXT")
+        _dot(msp, cx, bus_y, 0.42, "BUSBAR")
+        _line(msp, cx, bus_y, cx, bus_y - 4.0, "FEEDER")
+        _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.1, 2.0, "TEXT")
         if c["is_spare"]:
-            _draw_v_breaker(msp, cx, bus_y - 4.5, c["nfb_poles"], 15, 100, "15kA", False, 4.5)
+            _draw_v_breaker(msp, cx, bus_y - 4.0, c["nfb_poles"], 15, 100, "15kA", False, 7.0)
         else:
-            yb = _draw_v_breaker(msp, cx, bus_y - 4.5, c["nfb_poles"], c["nfb_at"], c["nfb_af"], c["nfb_icu"], c["breaker_type"] == "ELCB", 4.5)
+            yb = _draw_v_breaker(msp, cx, bus_y - 4.0, c["nfb_poles"], c["nfb_at"], c["nfb_af"], c["nfb_icu"], c["breaker_type"] == "ELCB", 7.0)
             _draw_feeder_with_panel_boundary(msp, cx, yb, py_box, py_field, c)
 
     if sub_feeders:
-        sub_w = max(len(sub_feeders) * 14.0, 42.0)
-        sub_x0 = px + pw - sub_w - 25.0
+        sub_w = max(len(sub_feeders) * 13.6, 46.0)
+        sub_x0 = px + pw - sub_w - 23.0
         tr_cx = sub_x0 + sub_w * 0.45
-        _dot(msp, tr_cx, bus_y, 0.35, "BUSBAR")
-        _line(msp, tr_cx, bus_y, tr_cx, bus_y - 4.5, "FEEDER")
-        yb_tr1 = _draw_v_breaker(msp, tr_cx, bus_y - 4.5, 2, sm["tr_nfb_at"], 100, "15kA", False, 4.2)
-        _line(msp, tr_cx, yb_tr1, tr_cx, yb_tr1 - 5.0, "FEEDER")
-        tr_top_y = yb_tr1 - 5.0
-        msp.add_blockref("E8007", (tr_cx, tr_top_y), dxfattribs={"layer": "SYMBOL", "xscale": 7.8, "yscale": 7.8})
-        _text(msp, f"1φTR {sm['tr_kva']}kVA", tr_cx - 5.5, tr_top_y - 2.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
-        tr_bot_y = tr_top_y - 7.8 * 0.55
-        _line(msp, tr_cx, tr_bot_y, tr_cx, tr_bot_y - 3.5, "FEEDER")
-        yb_tr2 = _draw_v_breaker(msp, tr_cx, tr_bot_y - 3.5, 2, sm["tr_nfb_at"], 100, "15kA", False, 4.2)
-        _line(msp, tr_cx, yb_tr2, tr_cx, yb_tr2 - 3.5, "FEEDER")
-        _rect(msp, tr_cx - 8.75, yb_tr2 - 7.2, 17.5, 3.7, "CONTROL")
-        _text(msp, f"UPS {sm['ups_kva']}kVA", tr_cx, yb_tr2 - 5.35, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        sub_bus_y = yb_tr2 - 10.5
-        _line(msp, tr_cx, yb_tr2 - 7.2, tr_cx, sub_bus_y, "FEEDER")
+        _dot(msp, tr_cx, bus_y, 0.42, "BUSBAR")
+        _line(msp, tr_cx, bus_y, tr_cx, bus_y - 4.0, "FEEDER")
+        yb_tr1 = _draw_v_breaker(msp, tr_cx, bus_y - 4.0, 2, sm["tr_nfb_at"], 100, "15kA", False, 6.2)
+        _line(msp, tr_cx, yb_tr1, tr_cx, yb_tr1 - 4.6, "FEEDER")
+        tr_top_y = yb_tr1 - 4.6
+        msp.add_blockref("E8007", (tr_cx, tr_top_y), dxfattribs={"layer": "SYMBOL", "xscale": 8.6, "yscale": 8.6})
+        _text(msp, f"1φTR {sm['tr_kva']}kVA", tr_cx - 6.0, tr_top_y - 2.3, 2.0, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        tr_bot_y = tr_top_y - 8.6 * 0.55
+        _line(msp, tr_cx, tr_bot_y, tr_cx, tr_bot_y - 3.4, "FEEDER")
+        yb_tr2 = _draw_v_breaker(msp, tr_cx, tr_bot_y - 3.4, 2, sm["tr_nfb_at"], 100, "15kA", False, 6.2)
+        _line(msp, tr_cx, yb_tr2, tr_cx, yb_tr2 - 3.2, "FEEDER")
+        _rect(msp, tr_cx - 10.0, yb_tr2 - 7.8, 20.0, 4.6, "CONTROL")
+        _text(msp, f"UPS {sm['ups_kva']}kVA", tr_cx, yb_tr2 - 5.5, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        sub_bus_y = yb_tr2 - 11.2
+        _line(msp, tr_cx, yb_tr2 - 7.8, tr_cx, sub_bus_y, "FEEDER")
         _line(msp, sub_x0, sub_bus_y, sub_x0 + sub_w, sub_bus_y, "BUSBAR")
         _text(msp, "1φ2W+1(E) 110V", sub_x0 + sub_w, sub_bus_y + 1.8, 2.0, "TEXT", TextEntityAlignment.BOTTOM_RIGHT)
         for j, sc in enumerate(sub_feeders):
-            scx = sub_x0 + 4.2 + j * 14.0
+            scx = sub_x0 + 3.8 + j * 13.6
             drawn_cols.append((scx, sc))
-            _dot(msp, scx, sub_bus_y, 0.3, "BUSBAR")
+            _dot(msp, scx, sub_bus_y, 0.36, "BUSBAR")
             _line(msp, scx, sub_bus_y, scx, sub_bus_y - 3.0, "FEEDER")
             _text(msp, str(sc["circuit_no"]), scx + 0.8, sub_bus_y - 1.6, 2.0, "TEXT")
-            sy_bot = _draw_v_breaker(msp, scx, sub_bus_y - 3.0, 2, sc["nfb_at"], sc["nfb_af"], "15kA", sc["breaker_type"] == "ELCB", 3.5)
+            sy_bot = _draw_v_breaker(msp, scx, sub_bus_y - 3.0, 2, sc["nfb_at"], sc["nfb_af"], "15kA", sc["breaker_type"] == "ELCB", 5.6)
             if "110V插座" in (sc.get("ctrl_modes") or ""):
                 _draw_feeder_with_panel_boundary(msp, scx, sy_bot, py_box, py_field, sc)
             else:
-                _line(msp, scx, sy_bot, scx, py_field + 7.0, "FEEDER")
-                msp.add_blockref("TERM_C2", (scx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.2, "yscale": 1.2})
-                _text(msp, sc["description"][:4], scx, py_field + 4.2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-                _text(msp, f"{sc['kva']:.2f}", scx, py_field + 0.8, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
+                _line(msp, scx, sy_bot, scx, py_field + 7.2, "FEEDER")
+                msp.add_blockref("TERM_C2", (scx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.65, "yscale": 1.65})
+                _text(msp, sc["description"][:4], scx, py_field + 4.3, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+                _text(msp, f"{sc['kva']:.2f}", scx, py_field + 0.9, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
 
     _text(
         msp,
@@ -888,7 +891,7 @@ def _draw_lcp_mode(msp, data: Dict):
         TextEntityAlignment.TOP_RIGHT,
     )
     if not separate_tbl:
-        _draw_v1_aligned_load_table(msp, max(14.0, px - 4.0), y0 + 2.0, min(px + pw + 8.0, 410.0), 52.0, drawn_cols, sm, proj)
+        _draw_v1_aligned_load_table(msp, max(14.0, px - 6.0), y0 + 2.0, min(px + pw + 8.0, 410.0), 52.0, drawn_cols, sm, proj)
 
 
 def _draw_building_mode(msp, data: Dict):
@@ -906,69 +909,69 @@ def _draw_building_mode(msp, data: Dict):
     same_sheet_sp = sub_panels[0] if (sub_panels and proj.get("subpanel_layout", "same_sheet") == "same_sheet") else None
 
     if show_wh:
-        _draw_wh_meter_panel(msp, x0 + 4.0, 174.0, proj, sm)
+        _draw_wh_meter_panel(msp, x0 + 2.0, 170.0, proj, sm)
     if show_site:
-        _draw_site_reference_table(msp, x0 + 2.0, (y0 + 3.0) if not separate_tbl else 98.0, 80.0, proj)
+        _draw_site_reference_table(msp, x0 + 2.0, (y0 + 3.0) if not separate_tbl else 96.0, 80.0, proj)
 
-    title_x = x0 + 280.0 if proj.get("has_ats") else x0 + 205.0
+    title_x = x0 + 282.0 if proj.get("has_ats") else x0 + 205.0
     _text(msp, f"{proj['panel_name']} 建築電氣單線系統圖 ({proj['system_phase']} {proj['system_voltage']}V)", title_x, 283.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
-    px = (x0 + 90.0) if has_left_col else (x0 + 4.0)
-    pw = 302.0 if has_left_col else 384.0
+    px = (x0 + 86.0) if has_left_col else (x0 + 4.0)
+    pw = 310.0 if has_left_col else 388.0
 
     if same_sheet_sp:
-        py_field = 159.0 if not separate_tbl else 132.0
-        py_box = py_field + 16.0
-        ph_box = 266.0 - py_box
-        sp_y_field = 89.0 if not separate_tbl else 46.0
-        sp_y_box = sp_y_field + 16.0
-        sp_h_box = (py_field - 12.0) - sp_y_box
+        py_field = 158.0 if not separate_tbl else 132.0
+        py_box = py_field + 18.0
+        ph_box = 267.5 - py_box
+        sp_y_field = 87.5 if not separate_tbl else 44.0
+        sp_y_box = sp_y_field + 18.0
+        sp_h_box = (py_field - 10.0) - sp_y_box
     else:
         py_field = (y0 + 57.0) if not separate_tbl else (y0 + 10.0)
-        py_box = py_field + 22.0
-        ph_box = 266.0 - py_box
+        py_box = py_field + 23.0
+        ph_box = 267.5 - py_box
 
     _rect(msp, px, py_box, pw, ph_box, "PANEL_BOX", "PHANTOM2")
     _draw_ground_bar_e8054(msp, px + pw, py_box + 6.0, sm["main_ground_mm2"])
 
     in_x = px + 115.0
     if proj.get("has_ats"):
-        y_after_sw = _draw_dual_source_ats(msp, in_x, py_box + ph_box + 1.0, sm, proj)
+        y_after_sw = _draw_dual_source_ats(msp, in_x, py_box + ph_box + 2.0, sm, proj)
     else:
         _line(msp, in_x, py_box + ph_box + 6.0, in_x, py_box + ph_box - 18.0, "FEEDER")
         _text(msp, f"幹線 {sm['main_cable_label']} 壓降 {sm['main_vd_pct']:.2f}%", in_x + 4, py_box + ph_box - 4.0, 2.0, "TEXT")
         y_after_sw = py_box + ph_box - 18.0
 
-    main_nfb_top = y_after_sw - 7.0
-    bus_y = y_after_sw - 34.0
+    main_nfb_top = y_after_sw - 8.2
+    bus_y = y_after_sw - 35.0
     _line(msp, in_x, y_after_sw, in_x, main_nfb_top, "FEEDER")
-    yb_m = _draw_v_breaker(msp, in_x, main_nfb_top, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 4.6)
+    yb_m = _draw_v_breaker(msp, in_x, main_nfb_top, sm["ats_poles"], sm["main_nfb_at"], sm["main_nfb_af"], sm["main_nfb_icu"], False, 7.6)
     _line(msp, in_x, yb_m, in_x, bus_y, "FEEDER")
 
     n = max(len(circuits), 1)
-    step_x = min((pw - 52.0) / n, 33.0)
-    start_x = px + 26.0
+    step_x = min((pw - 48.0) / n, 34.0)
+    start_x = px + 24.0
     sc_cx = next((start_x + i * step_x for i, c in enumerate(circuits) if "電容器組" in (c.get("ctrl_modes") or "")), None)
 
-    _draw_primary_and_metering(msp, proj, sm, in_x, y_after_sw - 2.0, bus_y + 7.5, sc_cx=sc_cx, compact=True)
+    _draw_primary_and_metering(msp, proj, sm, in_x, y_after_sw - 2.2, bus_y + 8.6, sc_cx=sc_cx, compact=True)
 
-    _line(msp, px + 10, bus_y, px + pw - 10, bus_y, "BUSBAR")
-    _dot(msp, in_x, bus_y, 0.45, "BUSBAR")
-    _text(msp, f"CU BUS {sm['busbar_spec']} 總負載 {sm['total_demand_kva']}kVA ({sm['main_current_a']}A)", px + 10, bus_y + 2.2, 2.0, "TEXT")
+    _line(msp, px + 8, bus_y, px + pw - 8, bus_y, "BUSBAR")
+    _dot(msp, in_x, bus_y, 0.50, "BUSBAR")
+    _text(msp, f"CU BUS {sm['busbar_spec']} 總負載 {sm['total_demand_kva']}kVA ({sm['main_current_a']}A)", px + 10, bus_y + 2.3, 2.0, "TEXT")
 
     drawn_cols = []
     for i, c in enumerate(circuits):
         cx = start_x + i * step_x
-        if cx > px + pw - 24:
+        if cx > px + pw - 22:
             break
         drawn_cols.append((cx, c))
-        _dot(msp, cx, bus_y, 0.35, "BUSBAR")
-        _line(msp, cx, bus_y, cx, bus_y - 4.0, "FEEDER")
-        _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.2, 2.0, "TEXT")
+        _dot(msp, cx, bus_y, 0.40, "BUSBAR")
+        _line(msp, cx, bus_y, cx, bus_y - 3.8, "FEEDER")
+        _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.0, 2.0, "TEXT")
         if c["is_spare"]:
-            _draw_v_breaker(msp, cx, bus_y - 4.0, c["nfb_poles"], 15, 100, "15kA", False, 4.3)
+            _draw_v_breaker(msp, cx, bus_y - 3.8, c["nfb_poles"], 15, 100, "15kA", False, 7.0)
         else:
-            yb = _draw_v_breaker(msp, cx, bus_y - 4.0, c["nfb_poles"], c["nfb_at"], c["nfb_af"], c["nfb_icu"], c["breaker_type"] == "ELCB", 4.3)
+            yb = _draw_v_breaker(msp, cx, bus_y - 3.8, c["nfb_poles"], c["nfb_at"], c["nfb_af"], c["nfb_icu"], c["breaker_type"] == "ELCB", 7.0)
             _draw_feeder_with_panel_boundary(msp, cx, yb, py_box, py_field, c)
 
     if same_sheet_sp:
@@ -986,18 +989,18 @@ def _draw_building_mode(msp, data: Dict):
             "TITLE",
         )
         sp_inx = px + 96.0
-        _line(msp, sp_inx, sp_y_box + sp_h_box + 5.0, sp_inx, sp_y_box + sp_h_box - 3.0, "FEEDER")
+        _line(msp, sp_inx, sp_y_box + sp_h_box + 5.0, sp_inx, sp_y_box + sp_h_box - 2.5, "FEEDER")
         if sp.get("has_stepdown_tr"):
-            msp.add_blockref("E8007", (sp_inx, sp_y_box + sp_h_box - 3.0), dxfattribs={"layer": "SYMBOL", "xscale": 6.8, "yscale": 6.8})
-            _text(msp, f"3φTR {sp_sm['tr_kva']}kVA ({sp['tr_secondary_spec']})", sp_inx + 6.0, sp_y_box + sp_h_box - 5.0, 2.0, "CALC")
-            y_sp_nfb = sp_y_box + sp_h_box - 8.5
+            msp.add_blockref("E8007", (sp_inx, sp_y_box + sp_h_box - 2.5), dxfattribs={"layer": "SYMBOL", "xscale": 7.6, "yscale": 7.6})
+            _text(msp, f"3φTR {sp_sm['tr_kva']}kVA ({sp['tr_secondary_spec']})", sp_inx + 6.5, sp_y_box + sp_h_box - 4.6, 2.0, "CALC")
+            y_sp_nfb = sp_y_box + sp_h_box - 8.2
         else:
-            y_sp_nfb = sp_y_box + sp_h_box - 3.5
-        yb_sp = _draw_v_breaker(msp, sp_inx, y_sp_nfb, 3, sp_sm["main_nfb_at"], sp_sm["main_nfb_af"], sp_sm["main_nfb_icu"], False, 4.0)
-        sp_bus_y = sp_y_box + sp_h_box - 17.5
+            y_sp_nfb = sp_y_box + sp_h_box - 3.2
+        yb_sp = _draw_v_breaker(msp, sp_inx, y_sp_nfb, 3, sp_sm["main_nfb_at"], sp_sm["main_nfb_af"], sp_sm["main_nfb_icu"], False, 5.8)
+        sp_bus_y = sp_y_box + sp_h_box - 19.2
         _line(msp, sp_inx, yb_sp, sp_inx, sp_bus_y, "FEEDER")
-        _line(msp, px + 10, sp_bus_y, px + pw - 10, sp_bus_y, "BUSBAR")
-        _dot(msp, sp_inx, sp_bus_y, 0.4, "BUSBAR")
+        _line(msp, px + 8, sp_bus_y, px + pw - 8, sp_bus_y, "BUSBAR")
+        _dot(msp, sp_inx, sp_bus_y, 0.42, "BUSBAR")
         _text(
             msp,
             f"\"{sp['panel_id']}\" CU BUS {sp_sm['busbar_spec']} ({sp['system_phase']} {sp['system_voltage']}V) 合計 {sp_sm['total_demand_kva']}kVA / {sp_sm['main_current_a']}A (不平衡 {sp_sm['imbalance_pct']}%)",
@@ -1006,22 +1009,22 @@ def _draw_building_mode(msp, data: Dict):
             2.0,
             "TEXT",
         )
-        sp_step = min((pw - 48.0) / max(len(sp_rows), 1), 33.0)
+        sp_step = min((pw - 48.0) / max(len(sp_rows), 1), 34.0)
         for j, sr in enumerate(sp_rows):
-            scx = px + 26.0 + j * sp_step
+            scx = px + 24.0 + j * sp_step
             if scx > px + pw - 22:
                 break
-            _dot(msp, scx, sp_bus_y, 0.3, "BUSBAR")
-            _line(msp, scx, sp_bus_y, scx, sp_bus_y - 3.0, "FEEDER")
-            _text(msp, str(sr["circuit_no"]), scx + 0.8, sp_bus_y - 1.8, 2.0, "TEXT")
+            _dot(msp, scx, sp_bus_y, 0.36, "BUSBAR")
+            _line(msp, scx, sp_bus_y, scx, sp_bus_y - 2.6, "FEEDER")
+            _text(msp, str(sr["circuit_no"]), scx + 0.8, sp_bus_y - 1.5, 2.0, "TEXT")
             if sr["is_spare"]:
-                _draw_v_breaker(msp, scx, sp_bus_y - 3.0, sr["nfb_poles"], 15, 100, "15kA", False, 3.8)
+                _draw_v_breaker(msp, scx, sp_bus_y - 2.6, sr["nfb_poles"], 15, 100, "15kA", False, 5.8)
             else:
-                syb = _draw_v_breaker(msp, scx, sp_bus_y - 3.0, sr["nfb_poles"], sr["nfb_at"], sr["nfb_af"], "15kA", sr["breaker_type"] == "ELCB", 3.8)
+                syb = _draw_v_breaker(msp, scx, sp_bus_y - 2.6, sr["nfb_poles"], sr["nfb_at"], sr["nfb_af"], "15kA", sr["breaker_type"] == "ELCB", 5.8)
                 _draw_feeder_with_panel_boundary(msp, scx, syb, sp_y_box, sp_y_field, sr)
 
     if not separate_tbl:
-        _draw_v1_aligned_load_table(msp if "msp" in locals() else ps, max(14.0, px - 4.0), y0 + 2.0, min(px + pw + 8.0, 410.0), 52.0, drawn_cols, sm, proj)
+        _draw_v1_aligned_load_table(msp if "msp" in locals() else ps, max(14.0, px - 4.0), y0 + 2.0, min(px + pw + 4.0, 410.0), 50.5 if same_sheet_sp else 52.0, drawn_cols, sm, proj)
 
 
 def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
@@ -1035,7 +1038,7 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
     y0 = MARGIN_B + (24.0 if proj.get("title_block") == "nantai_arch" else (26.0 if proj.get("title_block") == "v1_approved" else 0.0))
     _text(ps, f"\"{sp['panel_id']}\" {sp['panel_title']} ({sp['system_phase']} {sp['system_voltage']}V)", x0 + 200, 281.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
-    px, py_field, py_box, pw, ph_box = x0 + 4, y0 + 57.0, y0 + 81.0, 384.0, 268.0 - (y0 + 81.0)
+    px, py_field, py_box, pw, ph_box = x0 + 4, y0 + 57.0, y0 + 82.0, 388.0, 268.0 - (y0 + 82.0)
     _rect(ps, px, py_box, pw, ph_box, "PANEL_BOX", "PHANTOM2")
     _draw_ground_bar_e8054(ps, px + pw, py_box + 6.0, "14")
     in_x = px + 90.0
@@ -1049,17 +1052,17 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
         "TITLE",
     )
     if sp.get("has_stepdown_tr"):
-        ps.add_blockref("E8007", (in_x, py_box + ph_box - 8.0), dxfattribs={"layer": "SYMBOL", "xscale": 8.5, "yscale": 8.5})
+        ps.add_blockref("E8007", (in_x, py_box + ph_box - 8.0), dxfattribs={"layer": "SYMBOL", "xscale": 9.2, "yscale": 9.2})
         _text(ps, f"降壓變壓器 3φTR {sp_sm['tr_kva']}kVA ({sp['tr_secondary_spec']})", in_x + 7.5, py_box + ph_box - 10.5, 2.0, "CALC")
-        y_nfb = py_box + ph_box - 17.0
-        _line(ps, in_x, py_box + ph_box - 12.7, in_x, y_nfb, "FEEDER")
+        y_nfb = py_box + ph_box - 17.5
+        _line(ps, in_x, py_box + ph_box - 13.1, in_x, y_nfb, "FEEDER")
     else:
         y_nfb = py_box + ph_box - 10.0
-    yb_m = _draw_v_breaker(ps, in_x, y_nfb, 3, sp_sm["main_nfb_at"], sp_sm["main_nfb_af"], sp_sm["main_nfb_icu"], False, 4.8)
-    bus_y = py_box + ph_box - 34.0
+    yb_m = _draw_v_breaker(ps, in_x, y_nfb, 3, sp_sm["main_nfb_at"], sp_sm["main_nfb_af"], sp_sm["main_nfb_icu"], False, 8.0)
+    bus_y = py_box + ph_box - 36.0
     _line(ps, in_x, yb_m, in_x, bus_y, "FEEDER")
     _line(ps, px + 10, bus_y, px + pw - 10, bus_y, "BUSBAR")
-    _dot(ps, in_x, bus_y, 0.45, "BUSBAR")
+    _dot(ps, in_x, bus_y, 0.50, "BUSBAR")
     _text(ps, f"\"{sp['panel_id']}\" CU BUS {sp_sm['busbar_spec']}  總負載 {sp_sm['total_demand_kva']}kVA ({sp_sm['main_current_a']}A)", px + 12, bus_y + 2.5, 2.0, "TEXT")
 
     step_x = min((pw - 52.0) / max(len(rows), 1), 35.0)
@@ -1069,13 +1072,13 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
         if cx > px + pw - 24:
             break
         drawn_cols.append((cx, c))
-        _dot(ps, cx, bus_y, 0.35, "BUSBAR")
+        _dot(ps, cx, bus_y, 0.40, "BUSBAR")
         _line(ps, cx, bus_y, cx, bus_y - 4.5, "FEEDER")
         _text(ps, str(c["circuit_no"]), cx + 1.0, bus_y - 2.3, 2.0, "TEXT")
         if c["is_spare"]:
-            _draw_v_breaker(ps, cx, bus_y - 4.5, c["nfb_poles"], 15, 100, "15kA", False, 4.5)
+            _draw_v_breaker(ps, cx, bus_y - 4.5, c["nfb_poles"], 15, 100, "15kA", False, 7.2)
         else:
-            yb = _draw_v_breaker(ps, cx, bus_y - 4.5, c["nfb_poles"], c["nfb_at"], c["nfb_af"], "15kA", c["breaker_type"] == "ELCB", 4.5)
+            yb = _draw_v_breaker(ps, cx, bus_y - 4.5, c["nfb_poles"], c["nfb_at"], c["nfb_af"], "15kA", c["breaker_type"] == "ELCB", 7.2)
             _draw_feeder_with_panel_boundary(ps, cx, yb, py_box, py_field, c)
 
     sub_proj_like = {**proj, "panel_name": sp["panel_id"], "system_voltage": sp["system_voltage"], "system_phase": sp["system_phase"]}

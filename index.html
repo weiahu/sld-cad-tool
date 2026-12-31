@@ -341,7 +341,7 @@
     </div>
 
     <div class="card">
-      <h2>3. 盤體一次側輔助分支 (雙鋸齒 1φPT×3 ＋ VS/VM 直連 APFR/PM)</h2>
+      <h2>3. 盤體一次側輔助分支 (標準對向鋸齒 1φPT×3 ＋ VS/VM 直連 APFR/PM)</h2>
       <div class="chk-grid">
         <label class="chk"><input type="checkbox" id="auxLight" checked onchange="updateAndRender()" />盤內照明 10W LED×1</label>
         <label class="chk"><input type="checkbox" id="auxTH" checked onchange="updateAndRender()" />溫濕度控制器×1</label>
@@ -1335,7 +1335,7 @@ function renderKPIs({ proj, sm, calcSubs }) {
     document.getElementById("val"+k).textContent = `${val} kVA`;
   });
   document.getElementById("specStrip").innerHTML =
-    `<strong>圖例與自動檢核：</strong>分路 <code>CT×3(15/5A)→AS-(A)+A-T</code>｜雙迴路 <code>ATS(市電N.C+發電機N.O)</code>｜雙鋸齒 <code>1φPT×3</code>→<code>3-2A</code>→<code>VS/VM直連APFR與PM</code>｜壓降超限自動放大線徑/管徑 (幹線≤${proj.vdLimit}%、分路≤${proj.branchVdLimit}%)｜銅排 ${sm.busSpec}`;
+    `<strong>圖例與自動檢核：</strong>分路 <code>CT×3(15/5A)→AS-(A)+A-T</code>｜雙迴路 <code>ATS(市電N.C+發電機N.O)</code>｜對向鋸齒 <code>1φPT×3</code>→<code>3-2A</code>→<code>VS/VM直連APFR與PM</code>｜壓降超限自動放大線徑/管徑 (幹線≤${proj.vdLimit}%、分路≤${proj.branchVdLimit}%)｜銅排 ${sm.busSpec}`;
   const allBrOk = lastCalc.rows.every(r => r.vdOk);
   const ok = sm.mainVdOk && sm.imbOk && allBrOk;
   const b = document.getElementById("statusBadge");
@@ -1426,74 +1426,75 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     if (dxfRec) dxfRec.addText(s, x, y, h, col, anchor);
     return `<text x="${x}" y="${297-y}" font-size="${h*1.04}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${wt}" ${F}>${esc(s)}</text>`;
   };
-  const gnd = (cx,cy,sz=1.7) =>
-    line(cx,cy,cx,cy-sz,"#16a34a",0.25)+line(cx-sz,cy-sz,cx+sz,cy-sz,"#16a34a",0.25)+
-    line(cx-sz*0.65,cy-sz*1.45,cx+sz*0.65,cy-sz*1.45,"#16a34a",0.23)+line(cx-sz*0.3,cy-sz*1.9,cx+sz*0.3,cy-sz*1.9,"#16a34a",0.21);
+  const gnd = (cx,cy,sz=2.1) =>
+    line(cx,cy,cx,cy-sz,"#16a34a",0.27)+line(cx-sz,cy-sz,cx+sz,cy-sz,"#16a34a",0.27)+
+    line(cx-sz*0.65,cy-sz*1.45,cx+sz*0.65,cy-sz*1.45,"#16a34a",0.25)+line(cx-sz*0.3,cy-sz*1.9,cx+sz*0.3,cy-sz*1.9,"#16a34a",0.23);
 
   const gndBar = (xr, yp, gmm="14") =>
-    rect(xr-7.2, yp-1.15, 5.8, 2.3, "#16a34a", 0.25, "#f0fdf4") +
-    circ(xr-5.7, yp, 0.5, "#16a34a", 0.22, "#fff") + circ(xr-3.0, yp, 0.5, "#16a34a", 0.22, "#fff") +
-    line(xr-1.4, yp, xr+3.6, yp, "#16a34a", 0.25) + gnd(xr+3.6, yp, 1.6) +
-    txt(`E${gmm}(R<10Ω)`, xr+1.2, yp+2.2, 1.75, "#166534", "start");
+    rect(xr-8.6, yp-1.5, 7.0, 3.0, "#16a34a", 0.28, "#f0fdf4") +
+    circ(xr-6.8, yp, 0.70, "#16a34a", 0.24, "#fff") + circ(xr-3.4, yp, 0.70, "#16a34a", 0.24, "#fff") +
+    line(xr-1.6, yp, xr+4.0, yp, "#16a34a", 0.27) + gnd(xr+4.0, yp, 2.0) +
+    txt(`E${gmm}(R<10Ω)`, xr-1.5, yp+3.2, 1.82, "#166534", "end");
 
-  const termC2 = (cx, cy, col="#16a34a", r=0.85) =>
-    circ(cx, cy, r, col, 0.26, "#fff") + line(cx-r*0.7, cy-r*0.7, cx+r*0.7, cy+r*0.7, col, 0.26);
+  const termC2 = (cx, cy, col="#16a34a", r=1.22) =>
+    circ(cx, cy, r, col, 0.28, "#fff") + line(cx-r*0.72, cy-r*0.72, cx+r*0.72, cy+r*0.72, col, 0.28);
 
   const symPDP = (cx, yTop) =>
-    rect(cx-3.1, yTop-3.8, 6.2, 3.8, "#16a34a", 0.28, "#f0fdf4") +
-    line(cx-3.1, yTop, cx+3.1, yTop-3.8, "#16a34a", 0.26) + line(cx-3.1, yTop-3.8, cx+3.1, yTop, "#16a34a", 0.26);
+    rect(cx-4.0, yTop-4.8, 8.0, 4.8, "#16a34a", 0.30, "#f0fdf4") +
+    line(cx-4.0, yTop, cx+4.0, yTop-4.8, "#16a34a", 0.28) + line(cx-4.0, yTop-4.8, cx+4.0, yTop, "#16a34a", 0.28);
   const symLDP = (cx, yTop) =>
-    rect(cx-3.1, yTop-3.8, 6.2, 3.8, "#16a34a", 0.28, "#fff") +
-    poly([[cx-3.1,yTop-3.8],[cx+3.1,yTop],[cx+3.1,yTop-3.8],[cx-3.1,yTop-3.8]], "#16a34a", 0.24, "#16a34a");
+    rect(cx-4.0, yTop-4.8, 8.0, 4.8, "#16a34a", 0.30, "#fff") +
+    poly([[cx-4.0,yTop-4.8],[cx+4.0,yTop],[cx+4.0,yTop-4.8],[cx-4.0,yTop-4.8]], "#16a34a", 0.26, "#16a34a");
   const symHeater = (cx, yTop) =>
-    rect(cx-2.1, yTop-4.2, 4.2, 4.2, "#16a34a", 0.28, "#f0fdf4") + txt("H", cx, yTop-2.1, 2.0, "#166534", "middle", "bold");
+    rect(cx-2.7, yTop-4.8, 5.4, 4.8, "#16a34a", 0.30, "#f0fdf4") + txt("H", cx, yTop-2.4, 2.0, "#166534", "middle", "bold");
 
-  const vBreaker = (cx, yTop, poles, at, af, icu, isElcb=false, sc=4.5) => {
+  const vBreaker = (cx, yTop, poles, at, af, icu, isElcb=false, sc=7.0) => {
     const c1y = yTop - 0.075*sc, c2y = yTop - 0.675*sc, midY = yTop - 0.375*sc;
-    let s = circ(cx, c1y, 0.075*sc, "#16a34a", 0.26, "#fff") + circ(cx, c2y, 0.075*sc, "#16a34a", 0.26, "#fff");
-    s += arc(cx - 0.075*sc, midY, 0.325*sc, 297.3, 62.7, `M ${cx} ${297-c1y} Q ${cx+0.48*sc} ${297-midY} ${cx} ${297-c2y}`, "#16a34a", 0.30);
+    let s = circ(cx, c1y, 0.075*sc, "#16a34a", 0.28, "#fff") + circ(cx, c2y, 0.075*sc, "#16a34a", 0.28, "#fff");
+    s += arc(cx - 0.075*sc, midY, 0.325*sc, 297.3, 62.7, `M ${cx} ${297-c1y} Q ${cx+0.48*sc} ${297-midY} ${cx} ${297-c2y}`, "#16a34a", 0.34);
     let yBot = yTop - 0.75*sc;
     if (isElcb) {
-      s += line(cx, yTop-0.75*sc, cx, yTop-1.20*sc, "#16a34a", 0.25);
+      s += line(cx, yTop-0.75*sc, cx, yTop-1.20*sc, "#16a34a", 0.26);
       s += poly([
         [cx+0.15*sc, yTop-0.875*sc], [cx-0.25*sc, yTop-0.875*sc],
         [cx+0.15*sc, yTop-0.975*sc], [cx-0.25*sc, yTop-1.075*sc],
         [cx+0.40*sc, yTop-1.075*sc], [cx+0.40*sc, midY], [cx+0.25*sc, midY]
-      ], "#2563eb", 0.23);
-      s += line(cx+0.25*sc, midY, cx+0.32*sc, midY+0.04*sc, "#2563eb", 0.23);
-      s += line(cx+0.25*sc, midY, cx+0.32*sc, midY-0.04*sc, "#2563eb", 0.23);
+      ], "#2563eb", 0.25);
+      s += line(cx+0.25*sc, midY, cx+0.32*sc, midY+0.04*sc, "#2563eb", 0.25);
+      s += line(cx+0.25*sc, midY, cx+0.32*sc, midY-0.04*sc, "#2563eb", 0.25);
       yBot = yTop - 1.20*sc;
     }
-    const rx = cx + 0.48*sc;
-    s += txt(`${poles} ${at}/${af}`, rx, yTop - 1.0, 1.8, "#0f172a", "start");
-    s += txt(icu, rx, yTop - 3.1, 1.75, "#475569", "start");
-    if (isElcb) s += txt("300mA", rx, yTop - 5.1, 1.7, "#1d4ed8", "start");
+    const rx = cx + 0.44*sc;
+    s += txt(`${poles} ${at}/${af}`, rx, yTop - 1.2, 1.88, "#0f172a", "start");
+    s += txt(icu, rx, yTop - 3.5, 1.82, "#475569", "start");
+    if (isElcb) s += txt("300mA", rx, yTop - 5.8, 1.78, "#1d4ed8", "start");
     return { svg: s, yBot };
   };
 
-  const hNfb = (xl, cy, poles, at, af, icu, sc=4.1) => {
+  const hNfb = (xl, cy, poles, at, af, icu, sc=6.5) => {
     const w = 0.75*sc;
     const x1 = xl + 0.075*sc, x2 = xl + 0.675*sc, xm = xl + 0.375*sc;
-    let s = circ(x1, cy, 0.075*sc, "#16a34a", 0.25, "#fff") + circ(x2, cy, 0.075*sc, "#16a34a", 0.25, "#fff");
-    s += arc(xm, cy - 0.075*sc, 0.325*sc, 27.3, 152.7, `M ${x1} ${297-cy} Q ${xm} ${297-(cy+0.45*sc)} ${x2} ${297-cy}`, "#16a34a", 0.28);
-    s += txt(`${poles} ${at}/${af} ${icu}`, xl + w/2, cy + 2.2, 1.78, "#0f172a", "middle");
+    let s = circ(x1, cy, 0.075*sc, "#16a34a", 0.27, "#fff") + circ(x2, cy, 0.075*sc, "#16a34a", 0.27, "#fff");
+    s += arc(xm, cy - 0.075*sc, 0.325*sc, 27.3, 152.7, `M ${x1} ${297-cy} Q ${xm} ${297-(cy+0.46*sc)} ${x2} ${297-cy}`, "#16a34a", 0.32);
+    s += txt(`${poles} ${at}/${af} ${icu}`, xl + w/2, cy + 0.35*sc + 0.8, 1.84, "#0f172a", "middle");
     return { svg: s, xr: xl + w };
   };
 
-  // Point 1: Toggleable & Editable Taipower Utility Meter Panel (台電配電盤)
+  // Point 1: Toggleable & Editable Enlarged Taipower Utility Meter Panel (台電配電盤)
   const drawWhPanel = (whX, whY) => {
-    let s = rect(whX, whY, 46, 74, "#16a34a", 0.32, "none", "4.5,1.2,0.8,1.2");
-    s += txt(`"${proj.meterBox}" 台電配電盤`, whX+23, whY+82, 3.8, "#0f172a", "middle", "bold");
-    s += txt(`受電管徑 ${proj.whInlet}`, whX+23, whY+76.5, 1.85, "#334155", "middle");
-    s += line(whX+23, whY+74, whX+23, whY+64, "#0f172a", 0.25);
-    const wb1 = vBreaker(whX+23, whY+64, sm.whPoles, sm.whAt, sm.whAf, sm.whIcu, false, 4.7);
-    s += wb1.svg + line(whX+23, wb1.yBot, whX+23, whY+42, "#0f172a", 0.25);
-    s += rect(whX+17.5, whY+36, 11, 6, "#16a34a", 0.3, "#f0fdf4") + txt(proj.whMeterLbl, whX+23, whY+39, 2.0, "#166534", "middle", "bold");
-    s += line(whX+23, whY+36, whX+23, whY+26, "#0f172a", 0.25);
-    const wb2 = vBreaker(whX+23, whY+26, sm.whPoles, sm.whAt, sm.whAf, sm.whIcu, false, 4.7);
-    s += wb2.svg + line(whX+23, wb2.yBot, whX+23, whY, "#0f172a", 0.25);
-    s += gndBar(whX+46, whY+8, sm.mainGnd);
-    s += txt(sm.whCableLbl, whX+23, whY-4.5, 1.82, "#0f172a", "middle");
+    const wBox = 52, hBox = 80, cx = whX + wBox/2;
+    let s = rect(whX, whY, wBox, hBox, "#16a34a", 0.34, "none", "4.5,1.2,0.8,1.2");
+    s += txt(`"${proj.meterBox}" 台電配電盤`, cx, whY+hBox+8.5, 3.8, "#0f172a", "middle", "bold");
+    s += txt(`受電管徑 ${proj.whInlet}`, cx, whY+hBox+2.8, 1.88, "#334155", "middle");
+    s += line(cx, whY+hBox, cx, whY+hBox-9, "#0f172a", 0.26);
+    const wb1 = vBreaker(cx, whY+hBox-9, sm.whPoles, sm.whAt, sm.whAf, sm.whIcu, false, 7.6);
+    s += wb1.svg + line(cx, wb1.yBot, cx, whY+44.5, "#0f172a", 0.26);
+    s += rect(cx-7.5, whY+36.5, 15, 8.0, "#16a34a", 0.32, "#f0fdf4") + txt(proj.whMeterLbl, cx, whY+40.5, 2.0, "#166534", "middle", "bold");
+    s += line(cx, whY+36.5, cx, whY+27.5, "#0f172a", 0.26);
+    const wb2 = vBreaker(cx, whY+27.5, sm.whPoles, sm.whAt, sm.whAf, sm.whIcu, false, 7.6);
+    s += wb2.svg + line(cx, wb2.yBot, cx, whY, "#0f172a", 0.26);
+    s += gndBar(whX+wBox, whY+8, sm.mainGnd);
+    s += txt(sm.whCableLbl, cx, whY-4.8, 1.85, "#0f172a", "middle");
     return s;
   };
 
@@ -1573,80 +1574,50 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
   };
 
   const drawDualSourceATS = (cx, yTop) => {
-    const dx = 14.0, nx = cx - dx, ex = cx + dx;
-    let s = line(nx, yTop + 10.5, nx, yTop + 4.8, "#0f172a", 0.28);
-    s += txt(`台電市電 ${sm.mainCableLbl}`, nx - 2.0, yTop + 8.2, 1.85, "#0f172a", "end");
-    const nbN = vBreaker(nx, yTop + 4.8, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 4.1);
+    const dx = 15.0, nx = cx - dx, ex = cx + dx;
+    let s = line(nx, yTop + 11.5, nx, yTop + 6.0, "#0f172a", 0.28);
+    s += txt(`台電市電 ${sm.mainCableLbl}`, nx - 2.4, yTop + 8.8, 1.85, "#0f172a", "end");
+    const nbN = vBreaker(nx, yTop + 6.0, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 6.2);
     s += nbN.svg;
-    s += circ(ex, yTop + 10.2, 3.0, "#16a34a", 0.30, "#f0fdf4") + txt("G", ex, yTop + 10.2, 2.0, "#166534", "middle", "bold");
-    s += txt(`緊急發電機 ${sm.dgKw}kW`, ex + 4.0, yTop + 11.3, 1.85, "#1d4ed8", "start", "bold");
-    s += txt(`FR耐燃 ${sm.emgCableLbl}`, ex + 4.0, yTop + 8.3, 1.8, "#334155", "start");
-    s += line(ex, yTop + 7.2, ex, yTop + 4.8, "#0f172a", 0.28);
-    const nbE = vBreaker(ex, yTop + 4.8, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 4.1);
+    s += circ(ex, yTop + 11.0, 3.8, "#16a34a", 0.32, "#f0fdf4") + txt("G", ex, yTop + 11.0, 2.0, "#166534", "middle", "bold");
+    s += txt(`緊急發電機 ${sm.dgKw}kW`, ex + 4.8, yTop + 12.0, 1.88, "#1d4ed8", "start", "bold");
+    s += txt(`FR耐燃 ${sm.emgCableLbl}`, ex + 4.8, yTop + 8.8, 1.82, "#334155", "start");
+    s += line(ex, yTop + 7.2, ex, yTop + 6.0, "#0f172a", 0.28);
+    const nbE = vBreaker(ex, yTop + 6.0, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 6.2);
     s += nbE.svg;
-    const atsTop = Math.min(nbN.yBot, nbE.yBot) - 1.4, atsH = 11.2, atsBot = atsTop - atsH;
-    s += line(nx, nbN.yBot, nx, atsTop - 2.3, "#0f172a", 0.28) + line(ex, nbE.yBot, ex, atsTop - 2.3, "#0f172a", 0.28);
-    s += rect(cx - 22, atsBot, 44, atsH, "#2563eb", 0.30, "#eff6ff");
-    s += circ(nx, atsTop - 2.9, 0.62, "#16a34a", 0.25, "#fff") + circ(ex, atsTop - 2.9, 0.62, "#16a34a", 0.25, "#fff");
-    s += circ(cx, atsBot + 2.3, 0.62, "#16a34a", 0.25, "#fff");
-    s += txt("N.C(常用)", nx - 1.4, atsTop - 2.9, 1.78, "#0f172a", "end");
-    s += txt("N.O(備用)", ex + 1.4, atsTop - 2.9, 1.78, "#1d4ed8", "start");
-    s += line(cx, atsBot + 2.9, nx + 0.5, atsTop - 3.4, "#16a34a", 0.34);
-    s += line(nx + 2.0, atsTop - 5.1, ex - 2.0, atsTop - 5.1, "#2563eb", 0.22, "1.6,1.0");
-    s += txt("M/E 電氣及機械連鎖", cx, atsTop - 3.1, 1.78, "#1d4ed8", "middle", "bold");
-    s += txt(`ATS ${sm.atsPoles}P ${sm.mainAf}AF/${sm.mainAt}AT`, cx - 23, atsBot + atsH/2, 1.9, "#0f4c81", "end", "bold");
-    s += poly([[cx+22, atsTop-2.4],[cx+24.5, atsTop-2.4],[cx+24.5, yTop+10.2],[ex+3.0, yTop+10.2]], "#2563eb", 0.22, "none", "1.6,1.0");
-    s += txt("停電啟動訊號", cx + 25.4, yTop + 4.0, 1.78, "#1d4ed8", "start");
-    s += line(cx, atsBot + 1.7, cx, atsBot - 1.8, "#0f172a", 0.28);
+    const atsTop = Math.min(nbN.yBot, nbE.yBot) - 1.4, atsH = 13.0, atsBot = atsTop - atsH;
+    s += line(nx, nbN.yBot, nx, atsTop - 2.8, "#0f172a", 0.28) + line(ex, nbE.yBot, ex, atsTop - 2.8, "#0f172a", 0.28);
+    s += rect(cx - 24, atsBot, 48, atsH, "#2563eb", 0.32, "#eff6ff");
+    s += circ(nx, atsTop - 3.6, 0.85, "#16a34a", 0.28, "#fff") + circ(ex, atsTop - 3.6, 0.85, "#16a34a", 0.28, "#fff");
+    s += circ(cx, atsBot + 2.8, 0.85, "#16a34a", 0.28, "#fff");
+    s += txt("N.C(常用)", nx - 1.8, atsTop - 3.6, 1.85, "#0f172a", "end");
+    s += txt("N.O(備用)", ex + 1.8, atsTop - 3.6, 1.85, "#1d4ed8", "start");
+    s += line(cx, atsBot + 3.6, nx + 0.6, atsTop - 4.3, "#16a34a", 0.36);
+    s += line(nx + 2.2, atsTop - 6.0, ex - 2.2, atsTop - 6.0, "#2563eb", 0.24, "1.8,1.1");
+    s += txt("M/E 電氣及機械連鎖", cx, atsTop - 3.7, 1.84, "#1d4ed8", "middle", "bold");
+    s += txt(`ATS ${sm.atsPoles}P ${sm.mainAf}AF/${sm.mainAt}AT`, cx - 25, atsBot + atsH/2, 1.95, "#0f4c81", "end", "bold");
+    s += poly([[cx+24, atsTop-2.8],[cx+26.8, atsTop-2.8],[cx+26.8, yTop+11.0],[ex+3.8, yTop+11.0]], "#2563eb", 0.24, "none", "1.8,1.1");
+    s += txt("停電啟動訊號", cx + 27.8, yTop + 4.2, 1.84, "#1d4ed8", "start");
+    s += line(cx, atsBot + 1.9, cx, atsBot - 1.8, "#0f172a", 0.30);
     return { svg: s, yOut: atsBot - 1.8 };
   };
 
+  // Authentic J-003-008 Primary Branches + Compact E8022 (> <) Inline PT + Enlarged Metering/Aux Components!
   const drawPrimaryAndMetering = (incX, tapY, ctY, scCx=null, compact=false) => {
-    let s = circ(incX, tapY, 0.38, "#0f172a", 0.2, "#0f172a");
-    s += line(incX, tapY, incX - 18, tapY, "#2563eb", 0.23);
-    s += rect(incX - 13.0, tapY - 0.85, 3.4, 1.7, "#16a34a", 0.23, "#f0fdf4");
-    s += line(incX - 12.1, tapY - 0.85, incX - 12.1, tapY + 0.85, "#16a34a", 0.2) + line(incX - 10.5, tapY - 0.85, incX - 10.5, tapY + 0.85, "#16a34a", 0.2);
-    s += txt("HRC×3", incX - 11.3, tapY + 2.3, 1.8, "#0f172a", "middle");
-    const saX = incX - 26.2;
-    s += rect(saX, tapY - 1.5, 8.2, 3.0, "#16a34a", 0.24, "#fff");
-    s += line(saX + 1.3, tapY, saX + 3.7, tapY, "#16a34a", 0.28) + line(saX + 6.9, tapY, saX + 4.5, tapY, "#16a34a", 0.28);
-    s += txt("100kA×3", saX + 4.1, tapY - 3.3, 1.8, "#334155", "middle");
-    s += line(saX, tapY, saX - 3.0, tapY, "#16a34a", 0.23) + gnd(saX - 3.0, tapY, 1.4);
+    let s = circ(incX, tapY, 0.45, "#0f172a", 0.22, "#0f172a");
+    s += line(incX, tapY, incX - 18.5, tapY, "#2563eb", 0.25);
+    s += rect(incX - 12.8, tapY - 1.3, 5.2, 2.6, "#16a34a", 0.26, "#f0fdf4");
+    s += line(incX - 11.5, tapY - 1.3, incX - 11.5, tapY + 1.3, "#16a34a", 0.24) + line(incX - 8.9, tapY - 1.3, incX - 8.9, tapY + 1.3, "#16a34a", 0.24);
+    s += txt("HRC×3", incX - 10.2, tapY + 2.7, 1.86, "#0f172a", "middle");
+    const saX = incX - 29.0;
+    s += rect(saX, tapY - 2.1, 10.5, 4.2, "#16a34a", 0.27, "#fff");
+    s += line(saX + 1.4, tapY, saX + 4.7, tapY, "#16a34a", 0.28);
+    s += poly([[saX+4.7,tapY],[saX+3.0,tapY+0.65],[saX+3.0,tapY-0.65],[saX+4.7,tapY]], "#16a34a", 0.25);
+    s += line(saX + 9.1, tapY, saX + 5.8, tapY, "#16a34a", 0.28);
+    s += poly([[saX+5.8,tapY],[saX+7.5,tapY+0.65],[saX+7.5,tapY-0.65],[saX+5.8,tapY]], "#16a34a", 0.25);
+    s += txt("100kA×3", saX + 5.25, tapY - 4.3, 1.86, "#334155", "middle");
+    s += line(saX, tapY, saX - 3.4, tapY, "#16a34a", 0.26) + gnd(saX - 3.4, tapY, 2.0);
 
-    const ptY = tapY - 1.5;
-    s += circ(incX, ptY, 0.38, "#0f172a", 0.2, "#0f172a") + line(incX, ptY, incX + 9.5, ptY, "#2563eb", 0.23);
-    const pNfb = hNfb(incX + 9.5, ptY, 3, 15, 100, "15kA", 4.1);
-    s += pNfb.svg;
-    const ptX = pNfb.xr + 13.8, ptW = 9.9, ptSecY = ptY - 4.6;
-    s += line(pNfb.xr, ptY, ptX, ptY, "#2563eb", 0.23);
-    s += poly([[ptX,ptY],[ptX+1.65,ptY-1.8],[ptX+3.3,ptY],[ptX+4.95,ptY-1.8],[ptX+6.6,ptY],[ptX+8.25,ptY-1.8],[ptX+ptW,ptY]], "#16a34a", 0.30);
-    s += poly([[ptX,ptSecY],[ptX+1.65,ptSecY+1.8],[ptX+3.3,ptSecY],[ptX+4.95,ptSecY+1.8],[ptX+6.6,ptSecY],[ptX+8.25,ptSecY+1.8],[ptX+ptW,ptSecY]], "#16a34a", 0.30);
-    s += txt("1φPT×3 500VA", ptX + ptW/2, ptY + 2.3, 1.85, "#1d4ed8", "middle", "bold");
-    [2.5, 6.5].forEach(dx => {
-      const tx = ptX + dx, ty = ptSecY - 0.7;
-      s += poly([[tx,ty],[tx-0.85,ty-1.3],[tx+0.85,ty-1.3],[tx,ty]], "#16a34a", 0.22);
-    });
-    s += line(ptX+7.4, ptSecY-1.4, ptX+9.4, ptSecY-1.4, "#16a34a", 0.22) + gnd(ptX+9.4, ptSecY-1.4, 1.1);
-
-    const xSec = ptX + ptW + 11.2, asCx = incX + 10.5, apfrCx = incX + 26.5, pmCx = xSec;
-    s += poly([[incX+1.7,ctY+1.7],[incX-1.7,ctY+0.85],[incX+1.7,ctY],[incX-1.7,ctY-0.85],[incX+1.7,ctY-1.7]], "#16a34a", 0.29);
-    s += txt(`CT×3 ${sm.ctRatio}`, incX - 3.0, ctY, 1.88, "#0f172a", "end");
-    s += line(incX + 1.7, ctY, asCx - 2.3, ctY, "#2563eb", 0.23);
-    s += rect(asCx - 2.3, ctY - 1.7, 4.6, 3.4, "#2563eb", 0.24, "#eff6ff") + txt("AS", asCx, ctY, 1.82, "#1d4ed8", "middle", "bold");
-    s += line(asCx, ctY - 1.7, asCx, ctY - 4.2, "#2563eb", 0.22) + line(asCx, ctY - 4.2, asCx + 3.8, ctY - 4.2, "#2563eb", 0.22);
-    s += circ(asCx + 5.7, ctY - 4.2, 1.85, "#2563eb", 0.24, "#fff") + txt("AM", asCx + 5.7, ctY - 4.2, 1.78, "#1d4ed8", "middle", "bold");
-    s += line(asCx + 2.3, ctY, apfrCx - 4.3, ctY, "#2563eb", 0.23);
-    s += rect(apfrCx - 4.3, ctY - 1.7, 8.6, 3.4, "#2563eb", 0.24, "#eff6ff") + txt("APFR", apfrCx, ctY, 1.82, "#1d4ed8", "middle", "bold");
-    if (scCx !== null) {
-      s += line(apfrCx, ctY - 1.7, apfrCx, ctY - 4.7, "#2563eb", 0.22, "1.7,1.1");
-      s += line(apfrCx, ctY - 4.7, scCx, ctY - 4.7, "#2563eb", 0.22, "1.7,1.1");
-    }
-    s += line(apfrCx + 4.3, ctY, pmCx - 2.1, ctY, "#2563eb", 0.23);
-    s += circ(pmCx, ctY, 2.1, "#2563eb", 0.25, "#fff") + txt("PM", pmCx, ctY, 1.82, "#1d4ed8", "middle", "bold");
-    s += line(pmCx + 2.1, ctY, pmCx + 7.5, ctY, "#2563eb", 0.23, "1.7,1.1");
-    s += txt("→TO PLC (A,V,kW,kWH,PF,RS485)", pmCx + 8.0, ctY, 1.82, "#1d4ed8", "start", "bold");
-
-    s += line(ptX + ptW, ptSecY, xSec, ptSecY, "#2563eb", 0.23);
     const auxItems = [];
     if (proj.auxLight) auxItems.push([2, "盤內照明 10W LED×1", false]);
     if (proj.auxTH) auxItems.push([2, "溫濕度控制器×1", false]);
@@ -1654,142 +1625,186 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     if (proj.auxFan) auxItems.push([2, "風扇×2及150W電熱器×1", false]);
     if (proj.auxCtrl) auxItems.push([2, "控制電源", false]);
 
-    const stepY = compact ? 4.9 : 5.7, botAuxY = ctY + 10.2, topAuxY = botAuxY + Math.max(auxItems.length - 1, 0) * stepY;
+    const stepY = compact ? 5.4 : 6.1, botAuxY = ctY + (compact ? 11.2 : 12.1);
+    const topAuxY = botAuxY + Math.max(auxItems.length - 1, 0) * stepY;
+
+    // Right primary branch: Horizontal NFB -> Compact E8022 (>  <) inline PT (2.94 x 2.52 mm) -> straight into xSec!
+    const ptY = tapY - 2.2;
+    s += circ(incX, ptY, 0.45, "#0f172a", 0.22, "#0f172a") + line(incX, ptY, incX + 9.2, ptY, "#2563eb", 0.25);
+    const pNfb = hNfb(incX + 9.2, ptY, 3, 15, 100, "15kA", compact ? 6.2 : 6.6);
+    s += pNfb.svg;
+    const ptX = incX + 24.5, ptSc = 8.4, ptW = 0.35 * ptSc, ptCw = 0.15 * ptSc, ptHh = 0.15 * ptSc;
+    s += line(pNfb.xr, ptY, ptX, ptY, "#2563eb", 0.25);
+    // Authentic J-003-008 BLOCK E8022 / CNS #28 Potential Transformer: Left '>' coil & Right '<' coil inline on ptY!
+    s += poly([[ptX, ptY-ptHh],[ptX+ptCw, ptY-ptHh/2],[ptX, ptY],[ptX+ptCw, ptY+ptHh/2],[ptX, ptY+ptHh]], "#16a34a", 0.32);
+    s += poly([[ptX+ptW, ptY-ptHh],[ptX+ptW-ptCw, ptY-ptHh/2],[ptX+ptW, ptY],[ptX+ptW-ptCw, ptY+ptHh/2],[ptX+ptW, ptY+ptHh]], "#16a34a", 0.32);
+    s += txt("1φPT×3", ptX + ptW/2, ptY + 4.9, 1.88, "#1d4ed8", "middle", "bold");
+    s += txt("500VA", ptX + ptW/2, ptY + 2.6, 1.84, "#1d4ed8", "middle");
+    // Two small open-delta triangles △ △ + E8056 terminal circle + ground right below E8022
+    const tyTop = ptY - 1.7;
+    [ptX - 0.3, ptX + ptW + 0.3].forEach(tx => {
+      s += poly([[tx, tyTop],[tx-0.85, tyTop-1.45],[tx+0.85, tyTop-1.45],[tx, tyTop]], "#16a34a", 0.24);
+    });
+    const gx0 = ptX + ptW + 1.15, gy0 = tyTop - 1.45;
+    s += circ(gx0, gy0, 0.32, "#16a34a", 0.22, "#fff") + line(gx0+0.32, gy0, gx0+2.0, gy0, "#16a34a", 0.24) + gnd(gx0+2.0, gy0, 1.3);
+
+    const xSec = incX + 38.8, asCx = incX + 10.6, apfrCx = incX + 24.4, pmCx = xSec;
+    s += line(ptX + ptW, ptY, xSec, ptY, "#2563eb", 0.25) + circ(xSec, ptY, 0.38, "#2563eb", 0.2, "#2563eb");
+
+    // Enlarged Main CTx3 + [AS]-(AM) + [APFR] + (PM)
+    s += poly([[incX+2.3,ctY+2.3],[incX-2.3,ctY+1.15],[incX+2.3,ctY],[incX-2.3,ctY-1.15],[incX+2.3,ctY-2.3]], "#16a34a", 0.33);
+    s += txt(`CT×3 ${sm.ctRatio}`, incX - 3.2, ctY, 1.95, "#0f172a", "end");
+    s += line(incX + 2.3, ctY, asCx - 3.0, ctY, "#2563eb", 0.25);
+    s += rect(asCx - 3.0, ctY - 2.2, 6.0, 4.4, "#2563eb", 0.27, "#eff6ff") + txt("AS", asCx, ctY, 1.95, "#1d4ed8", "middle", "bold");
+    s += line(asCx, ctY - 2.2, asCx, ctY - 5.1, "#2563eb", 0.24) + line(asCx, ctY - 5.1, asCx + 3.8, ctY - 5.1, "#2563eb", 0.24);
+    s += circ(asCx + 6.3, ctY - 5.1, 2.5, "#2563eb", 0.27, "#fff") + txt("AM", asCx + 6.3, ctY - 5.1, 1.92, "#1d4ed8", "middle", "bold");
+    s += line(asCx + 3.0, ctY, apfrCx - 5.2, ctY, "#2563eb", 0.25);
+    s += rect(apfrCx - 5.2, ctY - 2.2, 10.4, 4.4, "#2563eb", 0.27, "#eff6ff") + txt("APFR", apfrCx, ctY, 1.95, "#1d4ed8", "middle", "bold");
+    if (scCx !== null) {
+      s += line(apfrCx, ctY - 2.2, apfrCx, ctY - 5.6, "#2563eb", 0.24, "1.8,1.1");
+      s += line(apfrCx, ctY - 5.6, scCx, ctY - 5.6, "#2563eb", 0.24, "1.8,1.1");
+    }
+    s += line(apfrCx + 5.2, ctY, pmCx - 2.9, ctY, "#2563eb", 0.25);
+    s += circ(pmCx, ctY, 2.9, "#2563eb", 0.28, "#fff") + txt("PM", pmCx, ctY, 1.95, "#1d4ed8", "middle", "bold");
+    s += line(pmCx + 2.9, ctY, pmCx + 8.5, ctY, "#2563eb", 0.25, "1.8,1.1");
+    s += txt("→TO PLC (A,V,kW,kWH,PF,RS485)", pmCx + 9.0, ctY, 1.9, "#1d4ed8", "start", "bold");
+
     auxItems.forEach(([poles, lbl, hasLamp], idx) => {
       const ay = topAuxY - idx * stepY;
-      s += circ(xSec, ay, 0.32, "#2563eb", 0.2, "#2563eb") + line(xSec, ay, xSec + 6.5, ay, "#2563eb", 0.22);
-      const nb = hNfb(xSec + 6.5, ay, poles, 15, 100, "15kA", compact ? 3.85 : 4.05);
-      s += nb.svg + line(nb.xr, ay, nb.xr + 7.5, ay, "#2563eb", 0.22);
-      let txX = nb.xr + 9.0;
+      s += circ(xSec, ay, 0.38, "#2563eb", 0.2, "#2563eb") + line(xSec, ay, xSec + 6.5, ay, "#2563eb", 0.24);
+      const nb = hNfb(xSec + 6.5, ay, poles, 15, 100, "15kA", compact ? 6.0 : 6.5);
+      s += nb.svg + line(nb.xr, ay, nb.xr + 7.5, ay, "#2563eb", 0.24);
+      let txX = nb.xr + 9.2;
       if (hasLamp) {
-        const lx = nb.xr + 9.4;
-        s += circ(lx, ay, 1.5, "#16a34a", 0.25, "#fef2f2") + txt("R", lx, ay, 1.75, "#dc2626", "middle", "bold");
-        [[-1.7,1.7],[1.7,1.7],[-1.7,-1.7],[1.7,-1.7]].forEach(([dx,dy])=>s+=line(lx+dx*0.7,ay+dy*0.7,lx+dx,ay+dy,"#dc2626",0.2));
-        txX = nb.xr + 12.8;
+        const lx = nb.xr + 10.8;
+        s += circ(lx, ay, 2.2, "#16a34a", 0.28, "#fef2f2") + txt("R", lx, ay, 1.95, "#dc2626", "middle", "bold");
+        [[-2.5,2.5],[2.5,2.5],[-2.5,-2.5],[2.5,-2.5]].forEach(([dx,dy])=>s+=line(lx+dx*0.66,ay+dy*0.66,lx+dx,ay+dy,"#dc2626",0.24));
+        txX = nb.xr + 14.5;
       }
-      s += txt(lbl, txX, ay, 1.85, "#0f172a", "start");
+      s += txt(lbl, txX, ay, 1.92, "#0f172a", "start");
     });
 
-    const fuseY = ctY + 6.5, ptFeedY = ctY + 3.6, vsCx = xSec + 6.8;
-    s += line(xSec, Math.max(topAuxY, ptSecY), xSec, ctY + 2.1, "#2563eb", 0.24);
-    s += rect(xSec - 0.7, fuseY - 1.4, 1.4, 2.8, "#16a34a", 0.24, "#f0fdf4") + txt("3-2A", xSec - 1.4, fuseY, 1.8, "#0f172a", "end");
-    s += circ(xSec, ptFeedY, 0.34, "#2563eb", 0.2, "#2563eb");
-    s += line(xSec, ptFeedY, apfrCx, ptFeedY, "#2563eb", 0.24) + line(apfrCx, ptFeedY, apfrCx, ctY + 1.7, "#2563eb", 0.24);
-    s += line(xSec, ptFeedY, vsCx, ptFeedY, "#2563eb", 0.23) + line(vsCx, ptFeedY, vsCx, fuseY - 1.6, "#2563eb", 0.23);
-    s += rect(vsCx - 2.2, fuseY - 1.6, 4.4, 3.2, "#2563eb", 0.24, "#eff6ff") + txt("VS", vsCx, fuseY, 1.82, "#1d4ed8", "middle", "bold");
-    s += line(vsCx + 2.2, fuseY, vsCx + 4.4, fuseY, "#2563eb", 0.23);
-    s += circ(vsCx + 6.2, fuseY, 1.8, "#2563eb", 0.24, "#fff") + txt("VM", vsCx + 6.2, fuseY, 1.78, "#1d4ed8", "middle", "bold");
+    const fuseY = ctY + 7.5, ptFeedY = ctY + 4.1, vsCx = xSec + 7.2;
+    s += line(xSec, Math.max(topAuxY, ptY), xSec, ctY + 2.9, "#2563eb", 0.26);
+    s += rect(xSec - 1.1, fuseY - 2.1, 2.2, 4.2, "#16a34a", 0.27, "#f0fdf4");
+    s += line(xSec - 1.1, fuseY + 1.0, xSec + 1.1, fuseY + 1.0, "#16a34a", 0.24) + line(xSec - 1.1, fuseY - 1.0, xSec + 1.1, fuseY - 1.0, "#16a34a", 0.24);
+    s += txt("3-2A", xSec - 1.8, fuseY, 1.9, "#0f172a", "end");
+    s += circ(xSec, ptFeedY, 0.38, "#2563eb", 0.2, "#2563eb");
+    s += line(xSec, ptFeedY, apfrCx, ptFeedY, "#2563eb", 0.26) + line(apfrCx, ptFeedY, apfrCx, ctY + 2.2, "#2563eb", 0.26);
+    s += line(xSec, ptFeedY, vsCx, ptFeedY, "#2563eb", 0.25) + line(vsCx, ptFeedY, vsCx, fuseY - 2.2, "#2563eb", 0.25);
+    s += rect(vsCx - 2.8, fuseY - 2.2, 5.6, 4.4, "#2563eb", 0.27, "#eff6ff") + txt("VS", vsCx, fuseY, 1.95, "#1d4ed8", "middle", "bold");
+    s += line(vsCx + 2.8, fuseY, vsCx + 5.2, fuseY, "#2563eb", 0.25);
+    s += circ(vsCx + 7.7, fuseY, 2.5, "#2563eb", 0.27, "#fff") + txt("VM", vsCx + 7.7, fuseY, 1.92, "#1d4ed8", "middle", "bold");
     return s;
   };
 
-  // Point 6: Crystal-clear Branch CT×3 (15/5A) wired into [AS]─(A) + [A-T] on Electric Valve feeders!
+  // Enlarged Feeder Control Components + Enlarged Branch CTx3 (15/5A) + Enlarged Load Symbols!
   const drawFeederWithBoundary = (cx, yBrkBot, pyBox, pyField, r) => {
     const cm = r.ctrl || "";
-    const loadCy = pyField + 10.5;
+    const loadCy = pyField + 11.4;
     let s = "";
 
     if (cm.includes("220V專用插座")) {
-      s += line(cx, yBrkBot, cx, yBrkBot - 5.5, "#0f172a", 0.22);
-      const oy = yBrkBot - 7.7;
-      s += circ(cx, oy, 2.1, "#16a34a", 0.25, "#f0fdf4");
-      [1.9, 1.25].forEach(rad => s += poly([[cx,oy+rad],[cx-0.866*rad,oy-0.5*rad],[cx+0.866*rad,oy-0.5*rad],[cx,oy+rad]], "#16a34a", 0.21));
-      s += txt("220V插座", cx, oy - 4.0, 1.82, "#0f172a", "middle");
+      s += line(cx, yBrkBot, cx, yBrkBot - 5.5, "#0f172a", 0.24);
+      const oy = yBrkBot - 8.5;
+      s += circ(cx, oy, 3.0, "#16a34a", 0.28, "#f0fdf4");
+      [2.75, 1.85, 0.95].forEach(rad => s += poly([[cx,oy+rad],[cx-0.866*rad,oy-0.5*rad],[cx+0.866*rad,oy-0.5*rad],[cx,oy+rad]], "#16a34a", 0.23));
+      s += txt("220V插座", cx, oy - 5.0, 1.88, "#0f172a", "middle");
       return s;
     }
     if (cm.includes("110V插座")) {
-      s += line(cx, yBrkBot, cx, yBrkBot - 4.5, "#0f172a", 0.22);
-      const oy = yBrkBot - 6.5;
-      s += circ(cx, oy, 1.9, "#16a34a", 0.25, "#f0fdf4") + line(cx-1.3, oy+0.5, cx+1.3, oy+0.5, "#16a34a", 0.23) + line(cx-1.3, oy-0.5, cx+1.3, oy-0.5, "#16a34a", 0.23);
-      s += txt("110V插座", cx, oy - 3.6, 1.82, "#0f172a", "middle");
+      s += line(cx, yBrkBot, cx, yBrkBot - 4.8, "#0f172a", 0.24);
+      const oy = yBrkBot - 7.5;
+      s += circ(cx, oy, 2.7, "#16a34a", 0.28, "#f0fdf4") + line(cx-1.85, oy+0.7, cx+1.85, oy+0.7, "#16a34a", 0.26) + line(cx-1.85, oy-0.7, cx+1.85, oy-0.7, "#16a34a", 0.26);
+      s += txt("110V插座", cx, oy - 4.7, 1.88, "#0f172a", "middle");
       return s;
     }
     if (cm.includes("電容器組")) {
-      s += line(cx, yBrkBot, cx, yBrkBot - 4.2, "#0f172a", 0.22);
-      s += rect(cx - 2.2, yBrkBot - 7.4, 4.4, 3.2, "#2563eb", 0.24, "#eff6ff") + txt("MC", cx, yBrkBot - 5.8, 1.8, "#1d4ed8", "middle", "bold");
-      s += line(cx, yBrkBot - 7.4, cx, yBrkBot - 11.0, "#0f172a", 0.22);
-      s += line(cx - 2.5, yBrkBot - 11.0, cx + 2.5, yBrkBot - 11.0, "#16a34a", 0.30);
-      s += arc(cx, yBrkBot - 14.3, 3.1, 48.0, 132.0, `M ${cx-2.5} ${297-(yBrkBot-13.2)} Q ${cx} ${297-(yBrkBot-11.8)} ${cx+2.5} ${297-(yBrkBot-13.2)}`, "#16a34a", 0.30);
-      s += line(cx, yBrkBot - 12.2, cx, yBrkBot - 14.5, "#16a34a", 0.22) + gnd(cx, yBrkBot - 14.5, 1.2);
-      s += txt("SC", cx + 3.0, yBrkBot - 11.6, 1.85, "#0284c7", "start", "bold");
+      s += line(cx, yBrkBot, cx, yBrkBot - 4.5, "#0f172a", 0.24);
+      s += rect(cx - 3.0, yBrkBot - 8.5, 6.0, 4.0, "#2563eb", 0.27, "#eff6ff") + txt("MC", cx, yBrkBot - 6.5, 1.92, "#1d4ed8", "middle", "bold");
+      s += line(cx, yBrkBot - 8.5, cx, yBrkBot - 12.8, "#0f172a", 0.24);
+      s += line(cx - 3.5, yBrkBot - 12.8, cx + 3.5, yBrkBot - 12.8, "#16a34a", 0.34);
+      s += arc(cx, yBrkBot - 17.2, 4.4, 46.0, 134.0, `M ${cx-3.5} ${297-(yBrkBot-15.7)} Q ${cx} ${297-(yBrkBot-13.9)} ${cx+3.5} ${297-(yBrkBot-15.7)}`, "#16a34a", 0.34);
+      s += line(cx, yBrkBot - 14.3, cx, yBrkBot - 17.5, "#16a34a", 0.25) + gnd(cx, yBrkBot - 17.5, 1.8);
+      s += txt("SC", cx + 4.0, yBrkBot - 13.6, 1.95, "#0284c7", "start", "bold");
       return s;
     }
 
     if (cm.includes("電動閥門")) {
-      const ctY = yBrkBot - 8.0, ccx = cx + 3.8, ryY = ctY - 9.8;
-      s += line(cx, yBrkBot, cx, loadCy + 3.6, "#0f172a", 0.22);
-      // Prominent green sawtooth Branch CT + clear "CT×3" & "15/5A" label on left + vertical [AS] -> (A) -> [A-T] on right!
-      s += poly([[cx+1.4,ctY+1.6],[cx-1.4,ctY+0.8],[cx+1.4,ctY],[cx-1.4,ctY-0.8],[cx+1.4,ctY-1.6]], "#16a34a", 0.32);
-      s += txt("CT×3", cx - 1.6, ctY + 1.2, 1.72, "#166534", "end", "bold");
-      s += txt(r.branchCt || "15/5A", cx - 1.6, ctY - 1.15, 1.65, "#334155", "end");
-      s += line(cx + 1.4, ctY, cx + 2.2, ctY, "#2563eb", 0.22);
-      s += rect(cx+2.2, ctY-1.2, 3.2, 2.4, "#2563eb", 0.22, "#eff6ff") + txt("AS", cx+3.8, ctY, 1.68, "#1d4ed8", "middle", "bold");
-      s += line(cx+3.8, ctY-1.2, cx+3.8, ctY-2.0, "#2563eb", 0.2);
-      s += circ(cx+3.8, ctY-3.25, 1.25, "#2563eb", 0.22, "#fff") + txt("A", cx+3.8, ctY-3.25, 1.65, "#1d4ed8", "middle", "bold");
-      s += line(cx+3.8, ctY-4.5, cx+3.8, ctY-5.2, "#2563eb", 0.2);
-      s += rect(cx+2.0, ctY-7.3, 3.6, 2.1, "#2563eb", 0.2, "#eff6ff") + txt("A-T", cx+3.8, ctY-6.25, 1.55, "#1d4ed8", "middle");
-      s += rect(ccx-1.8, ryY-1.2, 3.6, 2.4, "#2563eb", 0.21, "#eff6ff") + txt("R.Y", ccx, ryY, 1.62, "#1d4ed8", "middle");
-      s += txt("→PLC", ccx+2.0, ryY, 1.58, "#1d4ed8", "start");
-      s += line(ccx, ryY-1.2, ccx, loadCy+4.9, "#2563eb", 0.2) + line(ccx, loadCy+4.9, cx+2.2, loadCy+4.9, "#2563eb", 0.2);
-      s += termC2(cx, pyBox, "#16a34a", 0.85) + termC2(ccx, pyBox, "#2563eb", 0.72);
-      s += rect(cx-2.2, loadCy+3.6, 4.4, 2.5, "#2563eb", 0.21, "#eff6ff") + txt("CS", cx, loadCy+4.85, 1.7, "#1d4ed8", "middle");
-      s += circ(cx, loadCy, 3.4, "#16a34a", 0.28, "#f0fdf4") + txt("M", cx, loadCy, 2.0, "#166534", "middle", "bold");
+      const ctY = yBrkBot - 9.2, asCx = cx + 4.8, ryY = ctY - 13.4;
+      s += line(cx, yBrkBot, cx, loadCy + 4.4, "#0f172a", 0.24);
+      s += poly([[cx+1.9,ctY+1.9],[cx-1.9,ctY+0.95],[cx+1.9,ctY],[cx-1.9,ctY-0.95],[cx+1.9,ctY-1.9]], "#16a34a", 0.34);
+      s += txt("CT×3", cx - 2.1, ctY + 1.35, 1.84, "#166534", "end", "bold");
+      s += txt(r.branchCt || "15/5A", cx - 2.1, ctY - 1.35, 1.8, "#334155", "end");
+      s += line(cx + 1.9, ctY, asCx - 2.4, ctY, "#2563eb", 0.24);
+      s += rect(asCx-2.4, ctY-1.7, 4.8, 3.4, "#2563eb", 0.25, "#eff6ff") + txt("AS", asCx, ctY, 1.86, "#1d4ed8", "middle", "bold");
+      s += line(asCx, ctY-1.7, asCx, ctY-2.7, "#2563eb", 0.23);
+      s += circ(asCx, ctY-4.6, 1.9, "#2563eb", 0.25, "#fff") + txt("A", asCx, ctY-4.6, 1.86, "#1d4ed8", "middle", "bold");
+      s += line(asCx, ctY-6.5, asCx, ctY-7.4, "#2563eb", 0.23);
+      s += rect(asCx-2.5, ctY-10.6, 5.0, 3.2, "#2563eb", 0.24, "#eff6ff") + txt("A-T", asCx, ctY-9.0, 1.8, "#1d4ed8", "middle");
+      s += rect(asCx-2.5, ryY-1.7, 5.0, 3.4, "#2563eb", 0.24, "#eff6ff") + txt("R.Y", asCx, ryY, 1.82, "#1d4ed8", "middle");
+      s += txt("→PLC", asCx+2.7, ryY, 1.78, "#1d4ed8", "start");
+      s += line(asCx, ryY-1.7, asCx, loadCy+6.1, "#2563eb", 0.23) + line(asCx, loadCy+6.1, cx+2.7, loadCy+6.1, "#2563eb", 0.23);
+      s += termC2(cx, pyBox, "#16a34a", 1.22) + termC2(asCx, pyBox, "#2563eb", 1.02);
+      s += rect(cx-2.7, loadCy+4.4, 5.4, 3.3, "#2563eb", 0.24, "#eff6ff") + txt("CS", cx, loadCy+6.05, 1.85, "#1d4ed8", "middle");
+      s += circ(cx, loadCy, 4.4, "#16a34a", 0.32, "#f0fdf4") + txt("M", cx, loadCy, 2.0, "#166534", "middle", "bold");
     } else if (cm.includes("排水泵")) {
-      const msY = yBrkBot - 5.5, ecx = cx + 4.8, elTop = loadCy + 3.6;
-      s += line(cx, yBrkBot, cx, msY + 1.5, "#0f172a", 0.22);
-      s += rect(cx-2.2, msY-1.5, 4.4, 3.0, "#2563eb", 0.22, "#eff6ff") + txt("MS", cx, msY, 1.75, "#1d4ed8", "middle");
-      s += line(cx, msY-1.5, cx, loadCy+3.4, "#0f172a", 0.22);
-      s += line(cx-2.2, msY, cx-4.0, msY, "#2563eb", 0.2) + line(cx-4.0, msY, cx-4.9, msY-2.1, "#2563eb", 0.2) + line(cx-4.0, msY, cx-3.1, msY-2.1, "#2563eb", 0.2);
-      s += txt("CS", cx-4.0, msY+1.5, 1.62, "#1d4ed8", "middle");
-      s += line(cx+2.2, msY, ecx, msY, "#2563eb", 0.2) + line(ecx, msY, ecx, msY-1.8, "#2563eb", 0.2);
-      s += rect(ecx-2.0, msY-4.6, 4.0, 2.8, "#2563eb", 0.21, "#eff6ff") + txt("61F", ecx, msY-3.2, 1.7, "#1d4ed8", "middle");
-      s += rect(ecx+2.2, msY-4.6, 3.0, 2.8, "#2563eb", 0.21, "#eff6ff") + txt("BZ", ecx+3.7, msY-3.2, 1.62, "#1d4ed8", "middle");
-      s += line(ecx, msY-4.6, ecx, elTop, "#2563eb", 0.2) + line(ecx-1.8, elTop, ecx+1.8, elTop, "#2563eb", 0.22);
-      [-1.5, -0.5, 0.5, 1.5].forEach((dxE, idxE) => s += line(ecx+dxE, elTop, ecx+dxE, elTop - (1.8 + idxE*0.8), "#2563eb", 0.21));
-      s += termC2(cx, pyBox, "#16a34a", 0.85) + termC2(ecx, pyBox, "#2563eb", 0.72);
-      s += circ(cx, loadCy, 3.4, "#16a34a", 0.28, "#f0fdf4") + txt("P", cx, loadCy, 2.0, "#166534", "middle", "bold");
+      const msY = yBrkBot - 6.5, ecx = cx + 5.4, elTop = loadCy + 4.8;
+      s += line(cx, yBrkBot, cx, msY + 1.9, "#0f172a", 0.24);
+      s += rect(cx-2.9, msY-1.9, 5.8, 3.8, "#2563eb", 0.26, "#eff6ff") + txt("MS", cx, msY, 1.9, "#1d4ed8", "middle", "bold");
+      s += line(cx, msY-1.9, cx, loadCy+4.4, "#0f172a", 0.24);
+      s += line(cx-2.9, msY, cx-4.8, msY, "#2563eb", 0.23) + line(cx-4.8, msY, cx-6.0, msY-2.8, "#2563eb", 0.23) + line(cx-4.8, msY, cx-3.6, msY-2.8, "#2563eb", 0.23);
+      s += txt("CS", cx-4.8, msY+2.0, 1.8, "#1d4ed8", "middle");
+      s += line(cx+2.9, msY, ecx, msY, "#2563eb", 0.23) + line(ecx, msY, ecx, msY-2.2, "#2563eb", 0.23);
+      s += rect(ecx-2.5, msY-5.8, 5.0, 3.6, "#2563eb", 0.25, "#eff6ff") + txt("61F", ecx, msY-4.0, 1.86, "#1d4ed8", "middle");
+      s += rect(ecx+2.8, msY-5.8, 4.2, 3.6, "#2563eb", 0.25, "#eff6ff") + txt("BZ", ecx+4.9, msY-4.0, 1.82, "#1d4ed8", "middle");
+      s += line(ecx, msY-5.8, ecx, elTop, "#2563eb", 0.23) + line(ecx-2.4, elTop, ecx+2.4, elTop, "#2563eb", 0.25);
+      [-2.1, -0.7, 0.7, 2.1].forEach((dxE, idxE) => s += line(ecx+dxE, elTop, ecx+dxE, elTop - (2.4 + idxE*1.0), "#2563eb", 0.24));
+      s += termC2(cx, pyBox, "#16a34a", 1.22) + termC2(ecx, pyBox, "#2563eb", 1.02);
+      s += circ(cx, loadCy, 4.4, "#16a34a", 0.32, "#f0fdf4") + txt("P", cx, loadCy, 2.0, "#166534", "middle", "bold");
     } else if (cm.includes("高燈")) {
-      const msY = yBrkBot - 5.0, scx = cx + 5.2;
-      s += line(cx, yBrkBot, cx, msY + 1.5, "#0f172a", 0.22);
-      s += rect(cx-2.2, msY-1.5, 4.4, 3.0, "#2563eb", 0.22, "#eff6ff") + txt("MS", cx, msY, 1.75, "#1d4ed8", "middle");
-      s += line(cx, msY-1.5, cx, msY-4.0, "#0f172a", 0.22);
-      s += rect(cx-2.4, msY-7.0, 4.8, 3.0, "#0284c7", 0.22, "#f0f9ff") + txt("SPD", cx, msY-5.5, 1.75, "#0369a1", "middle");
-      s += line(cx, msY-7.0, cx, loadCy+3.4, "#0f172a", 0.22);
-      s += line(cx+2.2, msY, scx, msY, "#2563eb", 0.2) + line(scx, msY, scx, msY-2.0, "#2563eb", 0.2);
-      s += txt("CS", scx+1.3, msY-0.9, 1.62, "#1d4ed8", "start");
-      s += line(scx, msY-2.0, scx-1.6, msY-4.8, "#2563eb", 0.2) + line(scx, msY-2.0, scx+1.8, msY-4.8, "#2563eb", 0.2);
-      s += txt("PLC", scx+2.3, msY-5.2, 1.6, "#1d4ed8", "start");
-      s += line(scx-1.6, msY-4.8, scx-2.4, msY-7.8, "#2563eb", 0.2) + line(scx-1.6, msY-4.8, scx+0.6, msY-7.8, "#2563eb", 0.2);
-      s += circ(scx-2.4, msY-9.3, 1.45, "#2563eb", 0.21, "#fff") + txt("T", scx-2.4, msY-9.3, 1.65, "#1d4ed8", "middle");
-      s += circ(scx+0.6, msY-9.3, 1.45, "#2563eb", 0.21, "#fff") + txt("LS", scx+0.6, msY-9.3, 1.62, "#1d4ed8", "middle");
-      s += termC2(cx, pyBox, "#16a34a", 0.85);
-      s += circ(cx, loadCy, 3.4, "#16a34a", 0.28, "#f0fdf4") + txt("L", cx, loadCy, 2.0, "#166534", "middle", "bold");
+      const msY = yBrkBot - 6.0, scx = cx + 6.2;
+      s += line(cx, yBrkBot, cx, msY + 1.9, "#0f172a", 0.24);
+      s += rect(cx-2.9, msY-1.9, 5.8, 3.8, "#2563eb", 0.26, "#eff6ff") + txt("MS", cx, msY, 1.9, "#1d4ed8", "middle", "bold");
+      s += line(cx, msY-1.9, cx, msY-4.8, "#0f172a", 0.24);
+      s += rect(cx-3.1, msY-8.6, 6.2, 3.8, "#0284c7", 0.26, "#f0f9ff") + txt("SPD", cx, msY-6.7, 1.88, "#0369a1", "middle", "bold");
+      s += line(cx, msY-8.6, cx, loadCy+4.4, "#0f172a", 0.24);
+      s += line(cx+2.9, msY, scx, msY, "#2563eb", 0.23) + line(scx, msY, scx, msY-2.4, "#2563eb", 0.23);
+      s += txt("CS", scx+1.5, msY-1.1, 1.8, "#1d4ed8", "start");
+      s += line(scx, msY-2.4, scx-2.0, msY-5.8, "#2563eb", 0.23) + line(scx, msY-2.4, scx+2.2, msY-5.8, "#2563eb", 0.23);
+      s += txt("PLC", scx+2.8, msY-6.3, 1.8, "#1d4ed8", "start");
+      s += line(scx-2.0, msY-5.8, scx-3.2, msY-9.4, "#2563eb", 0.23) + line(scx-2.0, msY-5.8, scx+1.1, msY-9.4, "#2563eb", 0.23);
+      s += circ(scx-3.2, msY-11.4, 2.0, "#2563eb", 0.25, "#fff") + txt("T", scx-3.2, msY-11.4, 1.84, "#1d4ed8", "middle");
+      s += circ(scx+1.1, msY-11.4, 2.0, "#2563eb", 0.25, "#fff") + txt("LS", scx+1.1, msY-11.4, 1.82, "#1d4ed8", "middle");
+      s += termC2(cx, pyBox, "#16a34a", 1.22);
+      s += circ(cx, loadCy, 4.4, "#16a34a", 0.32, "#f0fdf4") + txt("L", cx, loadCy, 2.0, "#166534", "middle", "bold");
     } else if (cm.includes("電磁接觸器(MC)")) {
-      const mcY = yBrkBot - 5.2;
-      s += line(cx, yBrkBot, cx, mcY + 1.5, "#0f172a", 0.22);
-      s += rect(cx-2.2, mcY-1.5, 4.4, 3.0, "#2563eb", 0.22, "#eff6ff") + txt("MC", cx, mcY, 1.75, "#1d4ed8", "middle");
-      s += line(cx+2.2, mcY, cx+4.2, mcY, "#2563eb", 0.2) + rect(cx+4.2, mcY-1.4, 3.2, 2.8, "#2563eb", 0.21, "#eff6ff") + txt("T", cx+5.8, mcY, 1.72, "#1d4ed8", "middle");
-      s += line(cx, mcY-1.5, cx, loadCy+3.4, "#0f172a", 0.22) + termC2(cx, pyBox, "#16a34a", 0.85);
-      s += circ(cx, loadCy, 3.4, "#16a34a", 0.28, "#f0fdf4") + txt("M", cx, loadCy, 2.0, "#166534", "middle", "bold");
+      const mcY = yBrkBot - 5.8;
+      s += line(cx, yBrkBot, cx, mcY + 1.9, "#0f172a", 0.24);
+      s += rect(cx-2.9, mcY-1.9, 5.8, 3.8, "#2563eb", 0.26, "#eff6ff") + txt("MC", cx, mcY, 1.9, "#1d4ed8", "middle", "bold");
+      s += line(cx+2.9, mcY, cx+5.0, mcY, "#2563eb", 0.23) + rect(cx+5.0, mcY-1.8, 4.4, 3.6, "#2563eb", 0.25, "#eff6ff") + txt("T", cx+7.2, mcY, 1.88, "#1d4ed8", "middle");
+      s += line(cx, mcY-1.9, cx, loadCy+4.4, "#0f172a", 0.24) + termC2(cx, pyBox, "#16a34a", 1.22);
+      s += circ(cx, loadCy, 4.4, "#16a34a", 0.32, "#f0fdf4") + txt("M", cx, loadCy, 2.0, "#166534", "middle", "bold");
     } else if (cm.includes("動力分盤")) {
-      s += line(cx, yBrkBot, cx, loadCy + 2.0, "#0f172a", 0.24) + termC2(cx, pyBox, "#16a34a", 0.85) + symPDP(cx, loadCy + 2.0);
+      s += line(cx, yBrkBot, cx, loadCy + 2.4, "#0f172a", 0.26) + termC2(cx, pyBox, "#16a34a", 1.22) + symPDP(cx, loadCy + 2.4);
     } else if (cm.includes("照明分盤")) {
-      s += line(cx, yBrkBot, cx, loadCy + 2.0, "#0f172a", 0.24) + termC2(cx, pyBox, "#16a34a", 0.85) + symLDP(cx, loadCy + 2.0);
+      s += line(cx, yBrkBot, cx, loadCy + 2.4, "#0f172a", 0.26) + termC2(cx, pyBox, "#16a34a", 1.22) + symLDP(cx, loadCy + 2.4);
     } else if (cm.includes("電熱器") || cm.includes("烘手機")) {
-      s += line(cx, yBrkBot, cx, loadCy + 2.0, "#0f172a", 0.22) + termC2(cx, pyBox, "#16a34a", 0.85) + symHeater(cx, loadCy + 2.0);
+      s += line(cx, yBrkBot, cx, loadCy + 2.4, "#0f172a", 0.24) + termC2(cx, pyBox, "#16a34a", 1.22) + symHeater(cx, loadCy + 2.4);
     } else {
-      s += line(cx, yBrkBot, cx, loadCy + 3.4, "#0f172a", 0.22);
+      s += line(cx, yBrkBot, cx, loadCy + 4.4, "#0f172a", 0.24);
       if (/PLC|手動|時控|光控/.test(cm)) {
         const tg = (cm.includes("PLC") && cm.includes("手動")) ? "CS/PLC" : (cm.includes("PLC") ? "PLC" : (cm.includes("時控") ? "T" : (cm.includes("光控") ? "LS" : "CS")));
-        const bw = tg.length > 3 ? 8.2 : 5.4;
-        s += rect(cx-bw/2, pyBox+2.4, bw, 2.8, "#2563eb", 0.21, "#eff6ff") + txt(tg, cx, pyBox+3.8, 1.72, "#1d4ed8", "middle");
+        const bw = tg.length > 3 ? 9.6 : 6.4;
+        s += rect(cx-bw/2, pyBox+3.0, bw, 3.8, "#2563eb", 0.25, "#eff6ff") + txt(tg, cx, pyBox+4.9, 1.86, "#1d4ed8", "middle");
       }
-      s += termC2(cx, pyBox, "#16a34a", 0.85);
+      s += termC2(cx, pyBox, "#16a34a", 1.22);
       const sh = /泵|閥|馬達|主機/.test(r.desc) ? "M" : (/照明|燈/.test(r.desc) ? "L" : "S");
-      s += circ(cx, loadCy, 3.4, "#16a34a", 0.28, "#f0fdf4") + txt(sh, cx, loadCy, 2.0, "#166534", "middle", "bold");
+      s += circ(cx, loadCy, 4.4, "#16a34a", 0.32, "#f0fdf4") + txt(sh, cx, loadCy, 2.0, "#166534", "middle", "bold");
     }
     const lblName = r.subId ? `"${r.subId}"` : r.desc.slice(0,5);
-    s += txt(lblName, cx, pyField + 4.3, 1.85, "#0f172a", "middle", r.subId ? "bold" : "normal");
-    s += txt(`${r.kva.toFixed(2)}kVA`, cx, pyField + 0.9, 1.8, "#0284c7", "middle", "bold");
+    s += txt(lblName, cx, pyField + 4.3, 1.88, "#0f172a", "middle", r.subId ? "bold" : "normal");
+    s += txt(`${r.kva.toFixed(2)}kVA`, cx, pyField + 0.9, 1.84, "#0284c7", "middle", "bold");
     return s;
   };
 
@@ -1849,9 +1864,9 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
   if (isDedicatedSubView) {
     const sp = activeSubObj.sp, spRows = activeSubObj.rows, spSm = activeSubObj.sm;
     o.push(txt(`"${sp.id}" ${sp.title} (${sp.sysPh} ${sp.sysV}V)`, 212, 281, 4.0, "#0f172a", "middle", "bold"));
-    const px = 16, pw = 384;
+    const px = 16, pw = 388;
     const pyField = separateTbl ? (y0 + 10) : (y0 + 57);
-    const pyBox = pyField + 24;
+    const pyBox = pyField + 25;
     const phBox = 268 - pyBox;
     o.push(rect(px, pyBox, pw, phBox, "#16a34a", 0.34, "none", "4.5,1.2,0.8,1.2"));
     o.push(gndBar(px + pw, pyBox + 6, "14"));
@@ -1860,27 +1875,27 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     o.push(txt(`接自上游主盤 "${proj.panelName}" 第 ${sp.upNo} 迴路  ${spSm.feederCableLbl}  壓降 ${spSm.mainVd}%`, inX + 5, pyBox+phBox+2.5, 2.0, "#0f4c81", "start", "bold"));
     let yNfb = pyBox + phBox - 10;
     if (sp.hasTr) {
-      const ty1 = pyBox + phBox - 8, ty2 = ty1 - 4.4;
+      const ty1 = pyBox + phBox - 8, ty2 = ty1 - 5.0;
       const z1 = [], z2 = [];
-      for (let k=0;k<=8;k++) { const zx = inX - 4.8 + k*1.2; z1.push([zx, k%2===0?ty1:ty1-1.5]); z2.push([zx, k%2===0?ty2:ty2+1.5]); }
-      o.push(poly(z1,"#16a34a",0.30), poly(z2,"#16a34a",0.30));
-      o.push(txt(`降壓變壓器 3φTR ${spSm.trKva}kVA (${sp.trSpec})`, inX + 7, ty1 - 2.2, 2.0, "#0284c7", "start", "bold"));
-      yNfb = pyBox + phBox - 17;
+      for (let k=0;k<=8;k++) { const zx = inX - 5.4 + k*1.35; z1.push([zx, k%2===0?ty1:ty1-1.8]); z2.push([zx, k%2===0?ty2:ty2+1.8]); }
+      o.push(poly(z1,"#16a34a",0.32), poly(z2,"#16a34a",0.32));
+      o.push(txt(`降壓變壓器 3φTR ${spSm.trKva}kVA (${sp.trSpec})`, inX + 7.5, ty1 - 2.5, 2.0, "#0284c7", "start", "bold"));
+      yNfb = pyBox + phBox - 17.5;
       o.push(line(inX, ty2, inX, yNfb, "#0f172a", 0.28));
     }
-    const mb = vBreaker(inX, yNfb, 3, spSm.mainAt, spSm.mainAf, spSm.mainIcu, false, 4.7);
-    const busY = pyBox + phBox - 34;
+    const mb = vBreaker(inX, yNfb, 3, spSm.mainAt, spSm.mainAf, spSm.mainIcu, false, 8.0);
+    const busY = pyBox + phBox - 36;
     o.push(mb.svg, line(inX, mb.yBot, inX, busY, "#0f172a", 0.3));
-    o.push(line(px+10, busY, px+pw-10, busY, "#dc2626", 0.75), circ(inX, busY, 0.45, "#dc2626", 0.2, "#dc2626"));
+    o.push(line(px+10, busY, px+pw-10, busY, "#dc2626", 0.78), circ(inX, busY, 0.50, "#dc2626", 0.2, "#dc2626"));
     o.push(txt(`"${sp.id}" CU BUS ${spSm.busSpec}  合計 ${spSm.totalDemand}kVA (${spSm.mainAmp}A / 不平衡 ${spSm.imb}%)`, px+12, busY+2.5, 1.95, "#0f172a", "start", "bold"));
     const step = Math.min((pw - 52) / Math.max(spRows.length, 1), 35);
     const drawnCols = [];
     spRows.forEach((sr, i) => {
       const cx = px + 26 + i*step; if (cx > px+pw-24) return;
       drawnCols.push({ cx, r: sr });
-      o.push(circ(cx,busY,0.38,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-4.5,"#0f172a",0.22));
-      o.push(txt(sr.no, cx+1.0, busY-2.2, 1.9, "#0f172a", "start", "bold"));
-      const vb = vBreaker(cx, busY-4.5, sr.poles, sr.spare?15:sr.at, sr.spare?100:sr.af, "15kA", !sr.spare && sr.bk==="ELCB", 4.4);
+      o.push(circ(cx,busY,0.42,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-4.5,"#0f172a",0.24));
+      o.push(txt(sr.no, cx+1.0, busY-2.2, 1.92, "#0f172a", "start", "bold"));
+      const vb = vBreaker(cx, busY-4.5, sr.poles, sr.spare?15:sr.at, sr.spare?100:sr.af, "15kA", !sr.spare && sr.bk==="ELCB", 7.2);
       o.push(vb.svg);
       if (!sr.spare) o.push(drawFeederWithBoundary(cx, vb.yBot, pyBox, pyField, sr));
     });
@@ -1893,15 +1908,15 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
   }
 
   const hasLeftCol = proj.showWhBox || proj.showSiteTable;
-  if (proj.showWhBox) o.push(drawWhPanel(16, 174));
-  if (proj.showSiteTable) o.push(drawSiteTable(14, separateTbl ? 96 : (y0 + 3), 80));
+  if (proj.showWhBox) o.push(drawWhPanel(14, 170));
+  if (proj.showSiteTable) o.push(drawSiteTable(14, separateTbl ? 96 : (y0 + 3), 76));
 
   if (proj.mode === "lcp") {
     const titleX = proj.hasAts ? 285 : (hasLeftCol ? 245 : 212);
     o.push(txt(`"${proj.panelName}" 遠端監控站電力單線圖`, titleX, 282.5, 4.0, "#0f172a", "middle", "bold"));
 
-    const px = hasLeftCol ? 102 : 16;
-    const pw = hasLeftCol ? 300 : 386;
+    const px = hasLeftCol ? 98 : 16;
+    const pw = hasLeftCol ? 306 : 388;
     const pyField = separateTbl ? (y0 + 10) : (y0 + 57);
     const pyBox = pyField + 25;
     const phBox = 274 - pyBox;
@@ -1911,87 +1926,87 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     o.push(txt(`"${proj.panelName}" ${proj.sysPh}+1(E) ${proj.sysV}V CU BUS ${sm.busSpec}`, px+6, pyBox+phBox-4.5, 1.95, "#0f172a", "start", "bold"));
     o.push(txt(`SC:${sm.scUnit}×${sm.scSteps}kVAR | 接地排50×6mm | 備用端子:${sm.spareTerm}點`, px+pw-6, pyBox+phBox-4.5, 1.85, "#0284c7", "end", "bold"));
 
-    const incX = px + 110;
-    let yAfterSw = pyBox + phBox - 17.5;
+    const incX = px + 114;
+    let yAfterSw = pyBox + phBox - 19.5;
     if (proj.hasAts) {
-      const ats = drawDualSourceATS(incX, pyBox + phBox - 2.0);
+      const ats = drawDualSourceATS(incX, pyBox + phBox - 3.0);
       o.push(ats.svg); yAfterSw = ats.yOut;
     } else {
-      o.push(line(incX,pyBox+phBox+6,incX,pyBox+phBox-8,"#0f172a",0.3));
-      o.push(rect(incX-7.0,pyBox+phBox-17.5,14,9.5,"#16a34a",0.28,"#f0fdf4"));
-      o.push(circ(incX+2.2,pyBox+phBox-11,0.55,"#16a34a",0.25,"#fff"), circ(incX-2.8,pyBox+phBox-11,0.55,"#16a34a",0.25,"#fff"), circ(incX,pyBox+phBox-15.5,0.55,"#16a34a",0.25,"#fff"));
-      o.push(line(incX,pyBox+phBox-14.9,incX+2.0,pyBox+phBox-11.5,"#16a34a",0.3));
-      o.push(txt(`閘刀切換 KS 3P ${sm.ksAmp}A`, incX-8.5, pyBox+phBox-14, 1.9, "#0f172a", "end"));
+      o.push(line(incX,pyBox+phBox+6,incX,pyBox+phBox-7,"#0f172a",0.3));
+      o.push(rect(incX-9.2,pyBox+phBox-19.5,18.4,12.5,"#16a34a",0.32,"#f0fdf4"));
+      o.push(circ(incX+3.0,pyBox+phBox-10.6,0.80,"#16a34a",0.28,"#fff"), circ(incX-3.6,pyBox+phBox-10.6,0.80,"#16a34a",0.28,"#fff"), circ(incX,pyBox+phBox-16.8,0.80,"#16a34a",0.28,"#fff"));
+      o.push(line(incX,pyBox+phBox-16.0,incX+2.7,pyBox+phBox-11.3,"#16a34a",0.34));
+      o.push(txt(`閘刀切換 KS 3P ${sm.ksAmp}A`, incX-10.5, pyBox+phBox-14.5, 1.92, "#0f172a", "end"));
       if (proj.hasGen) {
-        o.push(line(px+10,pyBox+phBox-11,incX-3.4,pyBox+phBox-11,"#2563eb",0.25));
-        o.push(txt(`備用發電機 ${sm.dgKw}kW (停電時操作)`, px+52, pyBox+phBox-8.3, 1.88, "#1d4ed8", "middle"));
+        o.push(line(px+10,pyBox+phBox-10.6,incX-4.4,pyBox+phBox-10.6,"#2563eb",0.26));
+        o.push(txt(`備用發電機 ${sm.dgKw}kW (停電時操作)`, px+52, pyBox+phBox-7.8, 1.88, "#1d4ed8", "middle"));
       }
     }
 
-    const mainNfbTop = yAfterSw - 7.5, busY = yAfterSw - 35.0;
+    const mainNfbTop = yAfterSw - 9.0, busY = yAfterSw - 39.0;
     o.push(line(incX, yAfterSw, incX, mainNfbTop, "#0f172a", 0.3));
-    const mb = vBreaker(incX, mainNfbTop, 3, sm.mainAt, sm.mainAf, sm.mainIcu, false, 4.8);
+    const mb = vBreaker(incX, mainNfbTop, 3, sm.mainAt, sm.mainAf, sm.mainIcu, false, 8.0);
     o.push(mb.svg, line(incX, mb.yBot, incX, busY, "#0f172a", 0.3));
 
     const mainFeeders = rows.filter(r => +r.v !== 110);
     const subFeeders = rows.filter(r => +r.v === 110);
-    const subZoneW = (subFeeders.length && proj.hasUps) ? Math.max(subFeeders.length * 14.0 + 8, 56) : 0;
-    const stepX = Math.min((pw - 42 - subZoneW) / Math.max(mainFeeders.length, 1), 21.5);
-    const startX = px + 24;
+    const subZoneW = (subFeeders.length && proj.hasUps) ? Math.max(subFeeders.length * 13.8 + 10, 62) : 0;
+    const stepX = Math.min((pw - 36 - subZoneW) / Math.max(mainFeeders.length, 1), 22.5);
+    const startX = px + 21;
     let scCx = null;
     mainFeeders.forEach((r, idx) => { if ((r.ctrl||"").includes("電容器組")) scCx = startX + idx * stepX; });
 
-    o.push(drawPrimaryAndMetering(incX, yAfterSw - 2.0, busY + 8.0, scCx, proj.hasAts));
-    o.push(line(px+8,busY,px+pw-8,busY,"#dc2626",0.75), circ(incX,busY,0.5,"#dc2626",0.2,"#dc2626"));
+    o.push(drawPrimaryAndMetering(incX, yAfterSw - 3.0, busY + 9.5, scCx, proj.hasAts));
+    o.push(line(px+6,busY,px+pw-6,busY,"#dc2626",0.78), circ(incX,busY,0.52,"#dc2626",0.2,"#dc2626"));
 
     const drawnCols = [];
     mainFeeders.forEach((r, i) => {
       const cx = startX + i * stepX;
-      if (cx > px + pw - 25) return;
+      if (cx > px + pw - 22) return;
       drawnCols.push({ cx, r });
-      o.push(circ(cx,busY,0.38,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-4.5,"#0f172a",0.22));
-      o.push(txt(r.no, cx+1.0, busY-2.3, 1.88, "#0f172a", "start", "bold"));
-      const vb = vBreaker(cx, busY-4.5, r.poles, r.spare?15:r.at, r.spare?100:r.af, "15kA", !r.spare && r.bk==="ELCB", 4.4);
+      o.push(circ(cx,busY,0.42,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-4.0,"#0f172a",0.24));
+      o.push(txt(r.no, cx+1.0, busY-2.1, 1.9, "#0f172a", "start", "bold"));
+      const vb = vBreaker(cx, busY-4.0, r.poles, r.spare?15:r.at, r.spare?100:r.af, "15kA", !r.spare && r.bk==="ELCB", 7.0);
       o.push(vb.svg);
       if (!r.spare) o.push(drawFeederWithBoundary(cx, vb.yBot, pyBox, pyField, r));
     });
 
     if (subFeeders.length && proj.hasUps) {
-      const subW = Math.max(subFeeders.length * 13.8, 42);
-      const subX0 = px + pw - subW - 24;
+      const subW = Math.max(subFeeders.length * 13.6, 46);
+      const subX0 = px + pw - subW - 23;
       const trCx = subX0 + subW * 0.45;
-      o.push(circ(trCx,busY,0.38,"#dc2626",0.2,"#dc2626"), line(trCx,busY,trCx,busY-4.5,"#0f172a",0.24));
-      const tb1 = vBreaker(trCx, busY-4.5, 2, sm.trNfbAt, 100, "15kA", false, 4.1);
-      o.push(tb1.svg, line(trCx, tb1.yBot, trCx, tb1.yBot-4.8, "#0f172a", 0.24));
-      const ty1 = tb1.yBot - 4.8, ty2 = ty1 - 4.0;
+      o.push(circ(trCx,busY,0.42,"#dc2626",0.2,"#dc2626"), line(trCx,busY,trCx,busY-4.0,"#0f172a",0.25));
+      const tb1 = vBreaker(trCx, busY-4.0, 2, sm.trNfbAt, 100, "15kA", false, 6.2);
+      o.push(tb1.svg, line(trCx, tb1.yBot, trCx, tb1.yBot-4.6, "#0f172a", 0.25));
+      const ty1 = tb1.yBot - 4.6, ty2 = ty1 - 4.7;
       const z1 = [], z2 = [];
-      for (let k=0;k<=8;k++) { const zx = trCx - 4.6 + k*1.15; z1.push([zx, k%2===0?ty1:ty1-1.4]); z2.push([zx, k%2===0?ty2:ty2+1.4]); }
-      o.push(poly(z1,"#16a34a",0.28), poly(z2,"#16a34a",0.28));
-      o.push(txt(`1φTR ${sm.trKva}kVA`, trCx-5.4, ty1-2.0, 1.85, "#0f172a", "end"));
-      o.push(line(trCx, ty2, trCx, ty2-3.4, "#0f172a", 0.24));
-      const tb2 = vBreaker(trCx, ty2-3.4, 2, sm.trNfbAt, 100, "15kA", false, 4.1);
-      o.push(tb2.svg, line(trCx, tb2.yBot, trCx, tb2.yBot-3.4, "#0f172a", 0.24));
-      o.push(rect(trCx-8.5, tb2.yBot-7.1, 17.0, 3.7, "#2563eb", 0.24, "#eff6ff"), txt(`UPS ${sm.upsKva}kVA`, trCx, tb2.yBot-5.25, 1.82, "#1d4ed8", "middle", "bold"));
-      const sBusY = tb2.yBot - 10.4;
-      o.push(line(trCx, tb2.yBot-7.1, trCx, sBusY, "#0f172a", 0.24), line(subX0, sBusY, subX0+subW, sBusY, "#dc2626", 0.6));
-      o.push(txt("1φ2W+1(E) 110V", subX0+subW, sBusY+2.0, 1.8, "#0f172a", "end"));
+      for (let k=0;k<=8;k++) { const zx = trCx - 5.16 + k*1.29; z1.push([zx, k%2===0?ty1:ty1-1.7]); z2.push([zx, k%2===0?ty2:ty2+1.7]); }
+      o.push(poly(z1,"#16a34a",0.30), poly(z2,"#16a34a",0.30));
+      o.push(txt(`1φTR ${sm.trKva}kVA`, trCx-6.0, ty1-2.3, 1.9, "#0f172a", "end"));
+      o.push(line(trCx, ty2, trCx, ty2-3.4, "#0f172a", 0.25));
+      const tb2 = vBreaker(trCx, ty2-3.4, 2, sm.trNfbAt, 100, "15kA", false, 6.2);
+      o.push(tb2.svg, line(trCx, tb2.yBot, trCx, tb2.yBot-3.2, "#0f172a", 0.25));
+      o.push(rect(trCx-10.0, tb2.yBot-7.8, 20.0, 4.6, "#2563eb", 0.27, "#eff6ff"), txt(`UPS ${sm.upsKva}kVA`, trCx, tb2.yBot-5.5, 1.88, "#1d4ed8", "middle", "bold"));
+      const sBusY = tb2.yBot - 11.2;
+      o.push(line(trCx, tb2.yBot-7.8, trCx, sBusY, "#0f172a", 0.25), line(subX0, sBusY, subX0+subW, sBusY, "#dc2626", 0.65));
+      o.push(txt("1φ2W+1(E) 110V", subX0+subW, sBusY+2.0, 1.85, "#0f172a", "end"));
       subFeeders.forEach((sr, j) => {
-        const scx = subX0 + 4.0 + j * 13.8;
+        const scx = subX0 + 3.8 + j * 13.6;
         drawnCols.push({ cx: scx, r: sr });
-        o.push(circ(scx,sBusY,0.3,"#dc2626",0.2,"#dc2626"), line(scx,sBusY,scx,sBusY-3.0,"#0f172a",0.2));
-        o.push(txt(sr.no, scx+0.8, sBusY-1.6, 1.75, "#0f172a", "start"));
-        const sb = vBreaker(scx, sBusY-3.0, 2, sr.at, sr.af, "15kA", sr.bk==="ELCB", 3.5);
+        o.push(circ(scx,sBusY,0.36,"#dc2626",0.2,"#dc2626"), line(scx,sBusY,scx,sBusY-3.0,"#0f172a",0.22));
+        o.push(txt(sr.no, scx+0.8, sBusY-1.6, 1.82, "#0f172a", "start"));
+        const sb = vBreaker(scx, sBusY-3.0, 2, sr.at, sr.af, "15kA", sr.bk==="ELCB", 5.6);
         o.push(sb.svg);
         if ((sr.ctrl||"").includes("110V插座")) {
           o.push(drawFeederWithBoundary(scx, sb.yBot, pyBox, pyField, sr));
         } else {
-          o.push(line(scx, sb.yBot, scx, pyField+7.0, "#0f172a", 0.2), termC2(scx, pyBox, "#16a34a", 0.72));
-          o.push(txt(sr.desc.slice(0,4), scx, pyField+4.3, 1.8, "#0f172a", "middle"), txt(sr.kva.toFixed(2), scx, pyField+0.9, 1.8, "#0284c7", "middle"));
+          o.push(line(scx, sb.yBot, scx, pyField+7.2, "#0f172a", 0.22), termC2(scx, pyBox, "#16a34a", 1.10));
+          o.push(txt(sr.desc.slice(0,4), scx, pyField+4.3, 1.85, "#0f172a", "middle"), txt(sr.kva.toFixed(2), scx, pyField+0.9, 1.82, "#0284c7", "middle"));
         }
       });
     }
     if (!separateTbl) {
-      o.push(drawV1AlignedTable(Math.max(14, px - 4), y0 + 2.0, Math.min(px + pw + 8, 410), 52, drawnCols, sm, proj));
+      o.push(drawV1AlignedTable(Math.max(14, px - 6), y0 + 2.0, Math.min(px + pw + 8, 410), 52, drawnCols, sm, proj));
     }
   } else {
     const inlineSub = (proj.subLayoutMode === "same_sheet" && calcSubs.length)
@@ -2001,20 +2016,20 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     const titleX = proj.hasAts ? 287 : 212;
     o.push(txt(`${proj.panelName} 建築電氣單線系統圖 (${proj.sysPh} ${proj.sysV}V)`, titleX, 283, 4.0, "#0f172a", "middle", "bold"));
 
-    const px = hasLeftCol ? 102 : 16;
-    const pw = hasLeftCol ? 300 : 384;
+    const px = hasLeftCol ? 98 : 16;
+    const pw = hasLeftCol ? 306 : 388;
     let pyField, pyBox, phBox, spYField = 0, spYBox = 0, spHBox = 0;
     if (inlineSub) {
-      pyField = separateTbl ? 132.0 : 159.0;
-      pyBox = pyField + 16.0;
-      phBox = 266.0 - pyBox;
-      spYField = separateTbl ? 44.0 : 88.5;
-      spYBox = spYField + 16.0;
-      spHBox = (pyField - 12.0) - spYBox;
+      pyField = separateTbl ? 132.0 : 158.0;
+      pyBox = pyField + 18.0;
+      phBox = 267.5 - pyBox;
+      spYField = separateTbl ? 44.0 : 87.5;
+      spYBox = spYField + 18.0;
+      spHBox = (pyField - 10.0) - spYBox;
     } else {
       pyField = separateTbl ? (y0 + 10) : (y0 + 57);
-      pyBox = pyField + 22.0;
-      phBox = 266.0 - pyBox;
+      pyBox = pyField + 23.0;
+      phBox = 267.5 - pyBox;
     }
 
     o.push(rect(px, pyBox, pw, phBox, "#16a34a", 0.35, "none", "4.5,1.2,0.8,1.2"));
@@ -2023,34 +2038,34 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
     const inX = px + 115;
     let yAfterSw = pyBox + phBox - 18;
     if (proj.hasAts) {
-      const ats = drawDualSourceATS(inX, pyBox + phBox + 1.0);
+      const ats = drawDualSourceATS(inX, pyBox + phBox + 2.0);
       o.push(ats.svg); yAfterSw = ats.yOut;
     } else {
       o.push(line(inX, pyBox+phBox+6, inX, yAfterSw, "#0f172a", 0.3));
       o.push(txt(`幹線 ${sm.mainCableLbl}  壓降 ${sm.mainVd}%`, inX+4, pyBox+phBox-4, 1.9, "#0f172a", "start"));
     }
 
-    const mainNfbTop = yAfterSw - 7.0, busY = yAfterSw - 34.0;
+    const mainNfbTop = yAfterSw - 8.2, busY = yAfterSw - 35.0;
     o.push(line(inX, yAfterSw, inX, mainNfbTop, "#0f172a", 0.3));
-    const mb = vBreaker(inX, mainNfbTop, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 4.6);
+    const mb = vBreaker(inX, mainNfbTop, sm.atsPoles, sm.mainAt, sm.mainAf, sm.mainIcu, false, 7.6);
     o.push(mb.svg, line(inX, mb.yBot, inX, busY, "#0f172a", 0.3));
 
-    const step = Math.min((pw - 52) / Math.max(rows.length, 1), 33);
-    const startX = px + 26;
+    const step = Math.min((pw - 48) / Math.max(rows.length, 1), 34);
+    const startX = px + 24;
     let scCx = null;
     rows.forEach((r, idx) => { if ((r.ctrl||"").includes("電容器組")) scCx = startX + idx * step; });
 
-    o.push(drawPrimaryAndMetering(inX, yAfterSw - 2.0, busY + 7.5, scCx, true));
-    o.push(line(px+10, busY, px+pw-10, busY, "#dc2626", 0.75), circ(inX, busY, 0.45, "#dc2626", 0.2, "#dc2626"));
-    o.push(txt(`CU BUS ${sm.busSpec} 總負載 ${sm.totalDemand}kVA (${sm.mainAmp}A)`, px+10, busY+2.3, 1.9, "#0f172a", "start", "bold"));
+    o.push(drawPrimaryAndMetering(inX, yAfterSw - 2.2, busY + 8.6, scCx, true));
+    o.push(line(px+8, busY, px+pw-8, busY, "#dc2626", 0.78), circ(inX, busY, 0.50, "#dc2626", 0.2, "#dc2626"));
+    o.push(txt(`CU BUS ${sm.busSpec} 總負載 ${sm.totalDemand}kVA (${sm.mainAmp}A)`, px+10, busY+2.3, 1.92, "#0f172a", "start", "bold"));
 
     const drawnCols = [];
     rows.forEach((r, i) => {
-      const cx = startX + i * step; if (cx > px + pw - 24) return;
+      const cx = startX + i * step; if (cx > px + pw - 22) return;
       drawnCols.push({ cx, r });
-      o.push(circ(cx,busY,0.36,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-4.0,"#0f172a",0.22));
-      o.push(txt(r.no, cx+1.0, busY-2.1, 1.88, "#0f172a", "start", "bold"));
-      const vb = vBreaker(cx, busY-4.0, r.poles, r.spare?15:r.at, r.spare?100:r.af, r.icu||"15kA", !r.spare && r.bk==="ELCB", 4.3);
+      o.push(circ(cx,busY,0.40,"#dc2626",0.2,"#dc2626"), line(cx,busY,cx,busY-3.8,"#0f172a",0.24));
+      o.push(txt(r.no, cx+1.0, busY-2.0, 1.9, "#0f172a", "start", "bold"));
+      const vb = vBreaker(cx, busY-3.8, r.poles, r.spare?15:r.at, r.spare?100:r.af, r.icu||"15kA", !r.spare && r.bk==="ELCB", 7.0);
       o.push(vb.svg);
       if (!r.spare) o.push(drawFeederWithBoundary(cx, vb.yBot, pyBox, pyField, r));
     });
@@ -2061,34 +2076,34 @@ function renderSVG(calcData, dxfRec = null, targetPage = "auto") {
       o.push(gndBar(px + pw, spYBox + 5, "14"));
       o.push(txt(`需用分電盤 "${sp.id}" (${sp.loc}) — 接自 "${proj.panelName}" 第 ${sp.upNo} 迴路 ${spSm.feederCableLbl} 壓降 ${spSm.mainVd}%`, px+8, spYBox+spHBox+2.2, 1.9, "#0f4c81", "start", "bold"));
       const spInX = px + 96;
-      o.push(line(spInX, spYBox+spHBox+4.8, spInX, spYBox+spHBox-3.0, "#0f172a", 0.26));
-      let ySpNfb = spYBox + spHBox - 3.5;
+      o.push(line(spInX, spYBox+spHBox+5.0, spInX, spYBox+spHBox-2.5, "#0f172a", 0.26));
+      let ySpNfb = spYBox + spHBox - 3.2;
       if (sp.hasTr) {
-        const ty1 = spYBox + spHBox - 3.0, ty2 = ty1 - 3.4;
+        const ty1 = spYBox + spHBox - 2.5, ty2 = ty1 - 4.1;
         const z1 = [], z2 = [];
-        for (let k=0;k<=8;k++) { const zx = spInX - 4.0 + k*1.0; z1.push([zx, k%2===0?ty1:ty1-1.2]); z2.push([zx, k%2===0?ty2:ty2+1.2]); }
-        o.push(poly(z1,"#16a34a",0.26), poly(z2,"#16a34a",0.26));
-        o.push(txt(`3φTR ${spSm.trKva}kVA (${sp.trSpec})`, spInX+5.5, ty1-1.8, 1.82, "#0284c7", "start", "bold"));
-        ySpNfb = spYBox + spHBox - 8.5;
+        for (let k=0;k<=8;k++) { const zx = spInX - 4.56 + k*1.14; z1.push([zx, k%2===0?ty1:ty1-1.5]); z2.push([zx, k%2===0?ty2:ty2+1.5]); }
+        o.push(poly(z1,"#16a34a",0.28), poly(z2,"#16a34a",0.28));
+        o.push(txt(`3φTR ${spSm.trKva}kVA (${sp.trSpec})`, spInX+6.5, ty1-2.0, 1.86, "#0284c7", "start", "bold"));
+        ySpNfb = spYBox + spHBox - 8.2;
       }
-      const smb = vBreaker(spInX, ySpNfb, 3, spSm.mainAt, spSm.mainAf, spSm.mainIcu, false, 3.9);
-      const spBusY = spYBox + spHBox - 17.5;
+      const smb = vBreaker(spInX, ySpNfb, 3, spSm.mainAt, spSm.mainAf, spSm.mainIcu, false, 5.8);
+      const spBusY = spYBox + spHBox - 19.2;
       o.push(smb.svg, line(spInX, smb.yBot, spInX, spBusY, "#0f172a", 0.26));
-      o.push(line(px+10, spBusY, px+pw-10, spBusY, "#dc2626", 0.7), circ(spInX, spBusY, 0.4, "#dc2626", 0.2, "#dc2626"));
-      o.push(txt(`"${sp.id}" CU BUS ${spSm.busSpec} (${sp.sysPh} ${sp.sysV}V) 合計 ${spSm.totalDemand}kVA / ${spSm.mainAmp}A (不平衡 ${spSm.imb}%)`, px+10, spBusY+2.0, 1.82, "#0f172a", "start"));
-      const spStep = Math.min((pw - 48) / Math.max(spRows.length, 1), 33);
+      o.push(line(px+8, spBusY, px+pw-8, spBusY, "#dc2626", 0.72), circ(spInX, spBusY, 0.42, "#dc2626", 0.2, "#dc2626"));
+      o.push(txt(`"${sp.id}" CU BUS ${spSm.busSpec} (${sp.sysPh} ${sp.sysV}V) 合計 ${spSm.totalDemand}kVA / ${spSm.mainAmp}A (不平衡 ${spSm.imb}%)`, px+10, spBusY+2.0, 1.85, "#0f172a", "start"));
+      const spStep = Math.min((pw - 48) / Math.max(spRows.length, 1), 34);
       spRows.forEach((sr, j) => {
-        const scx = px + 26 + j * spStep; if (scx > px + pw - 22) return;
-        o.push(circ(scx,spBusY,0.32,"#dc2626",0.2,"#dc2626"), line(scx,spBusY,scx,spBusY-3.0,"#0f172a",0.2));
-        o.push(txt(sr.no, scx+0.8, spBusY-1.7, 1.8, "#0f172a", "start", "bold"));
-        const svb = vBreaker(scx, spBusY-3.0, sr.poles, sr.spare?15:sr.at, sr.spare?100:sr.af, "15kA", !sr.spare && sr.bk==="ELCB", 3.8);
+        const scx = px + 24 + j * spStep; if (scx > px + pw - 22) return;
+        o.push(circ(scx,spBusY,0.36,"#dc2626",0.2,"#dc2626"), line(scx,spBusY,scx,spBusY-2.6,"#0f172a",0.22));
+        o.push(txt(sr.no, scx+0.8, spBusY-1.5, 1.84, "#0f172a", "start", "bold"));
+        const svb = vBreaker(scx, spBusY-2.6, sr.poles, sr.spare?15:sr.at, sr.spare?100:sr.af, "15kA", !sr.spare && sr.bk==="ELCB", 5.8);
         o.push(svb.svg);
         if (!sr.spare) o.push(drawFeederWithBoundary(scx, svb.yBot, spYBox, spYField, sr));
       });
     }
 
     if (!separateTbl) {
-      o.push(drawV1AlignedTable(Math.max(14, px - 4), y0 + 2.0, Math.min(px + pw + 8, 410), 52, drawnCols, sm, proj));
+      o.push(drawV1AlignedTable(Math.max(14, px - 6), y0 + 2.0, Math.min(px + pw + 8, 410), inlineSub ? 50.5 : 52, drawnCols, sm, proj));
     }
   }
   if (!dxfRec) document.getElementById("sldSvg").innerHTML = o.join("");
@@ -2275,8 +2290,8 @@ function downloadLSP() {
     ? (calcSubs.find(x => x.sp.id === selectedInlineSubId) || calcSubs[0])
     : null;
   const hasLeft = proj.showWhBox || proj.showSiteTable;
-  const px = hasLeft ? 102.0 : 16.0, pw = hasLeft ? 300.0 : 384.0, incX = px + 112.0;
-  const pyBox = inlineSub ? 175.0 : 122.0, pyField = inlineSub ? 159.0 : 97.0, busY = inlineSub ? 220.0 : 216.0;
+  const px = hasLeft ? 98.0 : 16.0, pw = hasLeft ? 306.0 : 388.0, incX = px + 114.0;
+  const pyBox = inlineSub ? 176.0 : 116.0, pyField = inlineSub ? 158.0 : 91.0, busY = inlineSub ? 216.5 : 215.5;
 
   const L = [
     `;;; AutoCAD LT 2025 A3 單線圖純標準 AutoLISP 自動繪製腳本 (${proj.panelName})`,
@@ -2287,8 +2302,10 @@ function downloadLSP() {
     `(defun sld:ci (cx cy r l) (entmake (list (cons 0 "CIRCLE")(cons 8 l)(cons 10 (list cx cy 0.0))(cons 40 r))))`,
     `(defun sld:ar (cx cy r a1 a2 l) (entmake (list (cons 0 "ARC")(cons 8 l)(cons 10 (list cx cy 0.0))(cons 40 r)(cons 50 (* pi (/ a1 180.0)))(cons 51 (* pi (/ a2 180.0))))))`,
     `(defun sld:tx (s x y h l) (entmake (list (cons 0 "TEXT")(cons 8 l)(cons 7 "MSJH")(cons 40 h)(cons 1 s)(cons 10 (list x y 0.0)))))`,
-    `(defun sld:tm (cx cy) (sld:ci cx cy 0.85 "SYMBOL")(sld:ln (- cx 0.6) (- cy 0.6) (+ cx 0.6) (+ cy 0.6) "SYMBOL"))`,
-    `(defun sld:vb (cx yt lb ise) (sld:ci cx (- yt 0.35) 0.35 "SYMBOL")(sld:ci cx (- yt 3.15) 0.35 "SYMBOL")(sld:ar (- cx 0.35) (- yt 1.75) 1.52 297.0 63.0 "SYMBOL")(if ise (progn (sld:ln (+ cx 0.7) (- yt 4.1) (- cx 1.1) (- yt 4.1) "CONTROL")(sld:ln (- cx 1.1) (- yt 4.1) (+ cx 0.7) (- yt 4.6) "CONTROL")(sld:ln (+ cx 0.7) (- yt 4.6) (- cx 1.1) (- yt 5.1) "CONTROL")(sld:ln (- cx 1.1) (- yt 5.1) (+ cx 1.8) (- yt 5.1) "CONTROL")(sld:ln (+ cx 1.8) (- yt 5.1) (+ cx 1.8) (- yt 1.75) "CONTROL")(sld:ln (+ cx 1.8) (- yt 1.75) (+ cx 1.1) (- yt 1.75) "CONTROL")))(sld:tx lb (+ cx 2.1) (- yt 2.0) 2.0 "TEXT"))`,
+    `(defun sld:tm (cx cy) (sld:ci cx cy 1.22 "SYMBOL")(sld:ln (- cx 0.88) (- cy 0.88) (+ cx 0.88) (+ cy 0.88) "SYMBOL"))`,
+    `(defun sld:pt (x0 y0) (sld:ln x0 (- y0 1.26) (+ x0 1.26) (- y0 0.63) "SYMBOL")(sld:ln (+ x0 1.26) (- y0 0.63) x0 y0 "SYMBOL")(sld:ln x0 y0 (+ x0 1.26) (+ y0 0.63) "SYMBOL")(sld:ln (+ x0 1.26) (+ y0 0.63) x0 (+ y0 1.26) "SYMBOL")(sld:ln (+ x0 2.94) (- y0 1.26) (+ x0 1.68) (- y0 0.63) "SYMBOL")(sld:ln (+ x0 1.68) (- y0 0.63) (+ x0 2.94) y0 "SYMBOL")(sld:ln (+ x0 2.94) y0 (+ x0 1.68) (+ y0 0.63) "SYMBOL")(sld:ln (+ x0 1.68) (+ y0 0.63) (+ x0 2.94) (+ y0 1.26) "SYMBOL"))`,
+    `(defun sld:hnfb (xl cy lb) (sld:ci (+ xl 0.50) cy 0.50 "SYMBOL")(sld:ci (+ xl 4.40) cy 0.50 "SYMBOL")(sld:ar (+ xl 2.45) (- cy 0.50) 2.12 27.3 152.7 "SYMBOL")(sld:tx lb (+ xl 0.4) (+ cy 2.6) 2.0 "TEXT"))`,
+    `(defun sld:vb (cx yt lb ise) (sld:ci cx (- yt 0.53) 0.53 "SYMBOL")(sld:ci cx (- yt 4.73) 0.53 "SYMBOL")(sld:ar (- cx 0.53) (- yt 2.63) 2.28 297.0 63.0 "SYMBOL")(if ise (progn (sld:ln cx (- yt 5.25) cx (- yt 8.4) "SYMBOL")(sld:ln (+ cx 1.05) (- yt 6.13) (- cx 1.75) (- yt 6.13) "CONTROL")(sld:ln (- cx 1.75) (- yt 6.13) (+ cx 1.05) (- yt 6.83) "CONTROL")(sld:ln (+ cx 1.05) (- yt 6.83) (- cx 1.75) (- yt 7.53) "CONTROL")(sld:ln (- cx 1.75) (- yt 7.53) (+ cx 2.8) (- yt 7.53) "CONTROL")(sld:ln (+ cx 2.8) (- yt 7.53) (+ cx 2.8) (- yt 2.63) "CONTROL")(sld:ln (+ cx 2.8) (- yt 2.63) (+ cx 1.75) (- yt 2.63) "CONTROL")))(sld:tx lb (+ cx 3.1) (- yt 2.6) 2.0 "TEXT"))`,
     `(defun C:DRAWSLD ( / oc oo)`,
     `  (setq oc (getvar "CMDECHO") oo (getvar "OSMODE"))(setvar "CMDECHO" 0)(setvar "OSMODE" 0)`,
     `  (if (/= (getvar "TILEMODE") 0) (setvar "TILEMODE" 0))`,
@@ -2300,19 +2317,22 @@ function downloadLSP() {
     L.push(`  (sld:tx "${es(proj.orgName)}" 16.0 22.0 4.0 "TITLE")(sld:tx "${es(proj.drawingTitle)}" 256.0 22.0 4.0 "TITLE")`);
   }
   if (proj.showWhBox) {
-    L.push(`  (sld:rc 16.0 174.0 46.0 74.0 "PANEL_BOX")(sld:tx "${es(proj.meterBox)} 台電配電盤" 20.0 254.0 4.0 "TITLE")`);
-    L.push(`  (sld:vb 39.0 238.0 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)(sld:rc 33.5 210.0 11.0 6.0 "SYMBOL")(sld:tx "${es(proj.whMeterLbl)}" 36.5 212.0 2.0 "TEXT")(sld:vb 39.0 200.0 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)`);
+    L.push(`  (sld:rc 14.0 170.0 52.0 80.0 "PANEL_BOX")(sld:tx "${es(proj.meterBox)} 台電配電盤" 18.0 256.0 4.0 "TITLE")`);
+    L.push(`  (sld:vb 40.0 241.0 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)(sld:rc 32.5 206.5 15.0 8.0 "SYMBOL")(sld:tx "${es(proj.whMeterLbl)}" 37.0 209.5 2.0 "TEXT")(sld:vb 40.0 197.5 "${sm.whPoles} ${sm.whAt}/${sm.whAf}" nil)`);
   }
   L.push(`  (sld:tx "${es(proj.panelName)} 單線系統圖 (${es(proj.sysPh)} ${proj.sysV}V)" 225.0 282.5 4.0 "TITLE")`);
-  L.push(`  (sld:rc ${px.toFixed(1)} ${pyBox.toFixed(1)} ${pw.toFixed(1)} ${(268-pyBox).toFixed(1)} "PANEL_BOX")`);
-  L.push(`  (sld:ln ${(px+8).toFixed(1)} ${busY.toFixed(1)} ${(px+pw-8).toFixed(1)} ${busY.toFixed(1)} "BUSBAR")`);
-  const step = Math.min((pw-48)/Math.max(rows.length,1), proj.mode==="building"?33:20);
+  L.push(`  (sld:rc ${px.toFixed(1)} ${pyBox.toFixed(1)} ${pw.toFixed(1)} ${(274-pyBox).toFixed(1)} "PANEL_BOX")`);
+  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+38).toFixed(1)} ${incX.toFixed(1)} ${busY.toFixed(1)} "FEEDER")(sld:vb ${incX.toFixed(1)} ${(busY+30).toFixed(1)} "${sm.atsPoles} ${sm.mainAt}/${sm.mainAf}" nil)`);
+  L.push(`  (sld:ln ${incX.toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+9.2).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:hnfb ${(incX+9.2).toFixed(1)} ${(busY+33.8).toFixed(1)} "3 15/100")(sld:ln ${(incX+14.1).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+24.5).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")(sld:pt ${(incX+24.5).toFixed(1)} ${(busY+33.8).toFixed(1)})(sld:tx "1φPT×3 500VA" ${(incX+22.0).toFixed(1)} ${(busY+36.4).toFixed(1)} 2.0 "CONTROL")(sld:ln ${(incX+27.44).toFixed(1)} ${(busY+33.8).toFixed(1)} ${(incX+38.8).toFixed(1)} ${(busY+33.8).toFixed(1)} "CONTROL")`);
+  L.push(`  (sld:ln ${(px+6).toFixed(1)} ${busY.toFixed(1)} ${(px+pw-6).toFixed(1)} ${busY.toFixed(1)} "BUSBAR")`);
+  const step = Math.min((pw-44)/Math.max(rows.length,1), proj.mode==="building"?34:21);
   rows.forEach((r,i)=>{
-    const cx = (px + 24 + i*step).toFixed(2); if (+cx > px+pw-20) return;
-    L.push(`  (sld:ln ${cx} ${busY.toFixed(1)} ${cx} ${(busY-4.5).toFixed(1)} "FEEDER")(sld:vb ${cx} ${(busY-4.5).toFixed(1)} "${es(r.spare?"備用":r.poles+" "+r.at+"/"+r.af)}" ${!r.spare && r.bk==="ELCB" ? "T" : "nil"})`);
+    const cx = (px + 21 + i*step).toFixed(2); if (+cx > px+pw-20) return;
+    L.push(`  (sld:ln ${cx} ${busY.toFixed(1)} ${cx} ${(busY-4.0).toFixed(1)} "FEEDER")(sld:vb ${cx} ${(busY-4.0).toFixed(1)} "${es(r.spare?"備用":r.poles+" "+r.at+"/"+r.af)}" ${!r.spare && r.bk==="ELCB" ? "T" : "nil"})`);
     if (!r.spare && !(r.ctrl||"").includes("插座") && !(r.ctrl||"").includes("電容器")) {
-      L.push(`  (sld:ln ${cx} ${(busY-9).toFixed(1)} ${cx} ${(pyField+12.5).toFixed(1)} "FEEDER")(sld:tm ${cx} ${pyBox.toFixed(1)})(sld:ci ${cx} ${(pyField+10.5).toFixed(1)} 3.2 "SYMBOL")`);
-      L.push(`  (sld:tx "${es(r.subId?r.subId:r.desc.slice(0,4))}" ${(+cx-3).toFixed(2)} ${(pyField+3.5).toFixed(1)} 2.0 "TEXT")`);
+      const yBot = (!r.spare && r.bk==="ELCB") ? (busY-12.4) : (busY-9.3);
+      L.push(`  (sld:ln ${cx} ${yBot.toFixed(1)} ${cx} ${(pyField+15.8).toFixed(1)} "FEEDER")(sld:tm ${cx} ${pyBox.toFixed(1)})(sld:ci ${cx} ${(pyField+11.4).toFixed(1)} 4.4 "SYMBOL")`);
+      L.push(`  (sld:tx "${es(r.subId?r.subId:r.desc.slice(0,4))}" ${(+cx-3.2).toFixed(2)} ${(pyField+4.0).toFixed(1)} 2.0 "TEXT")`);
     }
   });
   L.push(`  (command "_.ZOOM" "_EXTENTS")(setvar "OSMODE" oo)(setvar "CMDECHO" oc)(princ "\\n[OK] A3 單線圖繪製完成！\\n")(princ))`);

@@ -66,68 +66,66 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         "                 (cons 10 (list x y 0.0))(cons 11 (list x y 0.0))",
         "                 (cons 72 align)(cons 73 (if (= align 4) 2 0)))))",
         "",
-        ";; 盤體出線端子 c2 (⊘)",
+        ";; 盤體出線端子 c2 (⊘ 放大)",
         "(defun sld:term (cx cy)",
-        "  (sld:circle cx cy 0.9 \"SYMBOL\")",
-        "  (sld:line (- cx 0.65) (- cy 0.65) (+ cx 0.65) (+ cy 0.65) \"SYMBOL\"))",
+        "  (sld:circle cx cy 1.22 \"SYMBOL\")",
+        "  (sld:line (- cx 0.88) (- cy 0.88) (+ cx 0.88) (+ cy 0.88) \"SYMBOL\"))",
         "",
-        ";; 接地排 E8054 [o o] + 接地符號",
+        ";; 接地排 E8054 [o o] + 接地符號 (放大)",
         "(defun sld:gndbar (xr ypos)",
-        "  (sld:rect (- xr 7.5) (- ypos 1.2) 6.0 2.4 \"GROUND\")",
-        "  (sld:circle (- xr 6.0) ypos 0.55 \"GROUND\")",
-        "  (sld:circle (- xr 3.2) ypos 0.55 \"GROUND\")",
-        "  (sld:line (- xr 1.5) ypos (+ xr 3.5) ypos \"GROUND\")",
-        "  (sld:line (+ xr 3.5) ypos (+ xr 3.5) (- ypos 1.8) \"GROUND\")",
-        "  (sld:line (+ xr 1.7) (- ypos 1.8) (+ xr 5.3) (- ypos 1.8) \"GROUND\")",
-        "  (sld:line (+ xr 2.3) (- ypos 2.6) (+ xr 4.7) (- ypos 2.6) \"GROUND\"))",
+        "  (sld:rect (- xr 8.6) (- ypos 1.5) 7.0 3.0 \"GROUND\")",
+        "  (sld:circle (- xr 6.8) ypos 0.70 \"GROUND\")",
+        "  (sld:circle (- xr 3.4) ypos 0.70 \"GROUND\")",
+        "  (sld:line (- xr 1.6) ypos (+ xr 4.0) ypos \"GROUND\")",
+        "  (sld:line (+ xr 4.0) ypos (+ xr 4.0) (- ypos 2.0) \"GROUND\")",
+        "  (sld:line (+ xr 2.0) (- ypos 2.0) (+ xr 6.0) (- ypos 2.0) \"GROUND\")",
+        "  (sld:line (+ xr 2.7) (- ypos 2.9) (+ xr 5.3) (- ypos 2.9) \"GROUND\"))",
         "",
         ";; 需用分電盤符號: 動力分盤 PDP (⊠) / 照明分盤 LDP (◢) / 電熱器 ([H])",
         "(defun sld:pdp (cx ytop)",
-        "  (sld:rect (- cx 3.2) (- ytop 4.0) 6.4 4.0 \"SYMBOL\")",
-        "  (sld:line (- cx 3.2) ytop (+ cx 3.2) (- ytop 4.0) \"SYMBOL\")",
-        "  (sld:line (- cx 3.2) (- ytop 4.0) (+ cx 3.2) ytop \"SYMBOL\"))",
+        "  (sld:rect (- cx 4.0) (- ytop 4.8) 8.0 4.8 \"SYMBOL\")",
+        "  (sld:line (- cx 4.0) ytop (+ cx 4.0) (- ytop 4.8) \"SYMBOL\")",
+        "  (sld:line (- cx 4.0) (- ytop 4.8) (+ cx 4.0) ytop \"SYMBOL\"))",
         "",
         "(defun sld:ldp (cx ytop)",
-        "  (sld:rect (- cx 3.2) (- ytop 4.0) 6.4 4.0 \"SYMBOL\")",
-        "  (sld:line (- cx 3.2) (- ytop 4.0) (+ cx 3.2) ytop \"SYMBOL\")",
-        "  (sld:line (- cx 1.6) (- ytop 4.0) (+ cx 3.2) (- ytop 1.0) \"SYMBOL\")",
-        "  (sld:line cx (- ytop 4.0) (+ cx 3.2) (- ytop 2.0) \"SYMBOL\"))",
+        "  (sld:rect (- cx 4.0) (- ytop 4.8) 8.0 4.8 \"SYMBOL\")",
+        "  (sld:line (- cx 4.0) (- ytop 4.8) (+ cx 4.0) ytop \"SYMBOL\")",
+        "  (sld:line (- cx 2.0) (- ytop 4.8) (+ cx 4.0) (- ytop 1.2) \"SYMBOL\")",
+        "  (sld:line cx (- ytop 4.8) (+ cx 4.0) (- ytop 2.4) \"SYMBOL\"))",
         "",
         "(defun sld:heater (cx ytop)",
-        "  (sld:rect (- cx 2.1) (- ytop 4.2) 4.2 4.2 \"SYMBOL\")",
-        "  (sld:text \"H\" cx (- ytop 2.1) 2.0 \"TEXT\" 4))",
+        "  (sld:rect (- cx 2.7) (- ytop 4.8) 5.4 4.8 \"SYMBOL\")",
+        "  (sld:text \"H\" cx (- ytop 2.4) 2.0 \"TEXT\" 4))",
         "",
-        ";; 母圖 E8015 / E8016 垂直斷路器 (NFB / ELCB)",
+        ";; 母圖 E8015 / E8016 垂直斷路器 (NFB / ELCB 放大)",
         "(defun sld:vbreaker (cx ytop lbl is-elcb)",
-        "  (sld:circle cx (- ytop 0.4) 0.4 \"SYMBOL\")",
-        "  (sld:circle cx (- ytop 3.4) 0.4 \"SYMBOL\")",
-        "  (sld:arc (- cx 0.4) (- ytop 1.9) 1.65 297.0 63.0 \"SYMBOL\")",
+        "  (sld:circle cx (- ytop 0.53) 0.53 \"SYMBOL\")",
+        "  (sld:circle cx (- ytop 4.73) 0.53 \"SYMBOL\")",
+        "  (sld:arc (- cx 0.53) (- ytop 2.63) 2.28 297.0 63.0 \"SYMBOL\")",
         "  (if is-elcb",
         "    (progn",
-        "      (sld:line (+ cx 0.8) (- ytop 4.3) (- cx 1.2) (- ytop 4.3) \"CONTROL\")",
-        "      (sld:line (- cx 1.2) (- ytop 4.3) (+ cx 0.8) (- ytop 4.9) \"CONTROL\")",
-        "      (sld:line (+ cx 0.8) (- ytop 4.9) (- cx 1.2) (- ytop 5.5) \"CONTROL\")",
-        "      (sld:line (- cx 1.2) (- ytop 5.5) (+ cx 2.0) (- ytop 5.5) \"CONTROL\")",
-        "      (sld:line (+ cx 2.0) (- ytop 5.5) (+ cx 2.0) (- ytop 1.9) \"CONTROL\")",
-        "      (sld:line (+ cx 2.0) (- ytop 1.9) (+ cx 1.25) (- ytop 1.9) \"CONTROL\")",
-        "      (sld:line cx (- ytop 3.8) cx (- ytop 6.0) \"SYMBOL\")))",
-        "  (sld:text lbl (+ cx 2.4) (- ytop 1.9) 2.0 \"TEXT\" 0))",
+        "      (sld:line (+ cx 1.05) (- ytop 6.13) (- cx 1.75) (- ytop 6.13) \"CONTROL\")",
+        "      (sld:line (- cx 1.75) (- ytop 6.13) (+ cx 1.05) (- ytop 6.83) \"CONTROL\")",
+        "      (sld:line (+ cx 1.05) (- ytop 6.83) (- cx 1.75) (- ytop 7.53) \"CONTROL\")",
+        "      (sld:line (- cx 1.75) (- ytop 7.53) (+ cx 2.8) (- ytop 7.53) \"CONTROL\")",
+        "      (sld:line (+ cx 2.8) (- ytop 7.53) (+ cx 2.8) (- ytop 2.63) \"CONTROL\")",
+        "      (sld:line (+ cx 2.8) (- ytop 2.63) (+ cx 1.75) (- ytop 2.63) \"CONTROL\")",
+        "      (sld:line cx (- ytop 5.25) cx (- ytop 8.4) \"SYMBOL\")))",
+        "  (sld:text lbl (+ cx 3.1) (- ytop 2.6) 2.0 \"TEXT\" 0))",
         "",
-        ";; 母圖 E8015 水平斷路器 ○⌒○",
+        ";; 母圖 E8015 水平斷路器 ○⌒○ (放大)",
         "(defun sld:hnfb (xl cy lbl)",
-        "  (sld:circle (+ xl 0.35) cy 0.35 \"SYMBOL\")",
-        "  (sld:circle (+ xl 2.95) cy 0.35 \"SYMBOL\")",
-        "  (sld:arc (+ xl 1.65) (- cy 0.35) 1.40 27.0 153.0 \"SYMBOL\")",
-        "  (sld:text lbl (+ xl 1.65) (+ cy 2.0) 2.0 \"TEXT\" 4))",
+        "  (sld:circle (+ xl 0.50) cy 0.50 \"SYMBOL\")",
+        "  (sld:circle (+ xl 4.40) cy 0.50 \"SYMBOL\")",
+        "  (sld:arc (+ xl 2.45) (- cy 0.50) 2.12 27.0 153.0 \"SYMBOL\")",
+        "  (sld:text lbl (+ xl 2.45) (+ cy 2.8) 2.0 \"TEXT\" 4))",
         "",
-        ";; 雙繞組對向鋸齒 1φPTx3 (E8022_H)",
-        "(defun sld:pt-double (x0 y0)",
-        "  (sld:line x0 y0 (+ x0 1.6) (- y0 1.8) \"SYMBOL\")(sld:line (+ x0 1.6) (- y0 1.8) (+ x0 3.2) y0 \"SYMBOL\")",
-        "  (sld:line (+ x0 3.2) y0 (+ x0 4.8) (- y0 1.8) \"SYMBOL\")(sld:line (+ x0 4.8) (- y0 1.8) (+ x0 6.4) y0 \"SYMBOL\")",
-        "  (sld:line (+ x0 6.4) y0 (+ x0 8.0) (- y0 1.8) \"SYMBOL\")(sld:line (+ x0 8.0) (- y0 1.8) (+ x0 9.6) y0 \"SYMBOL\")",
-        "  (sld:line x0 (- y0 4.6) (+ x0 1.6) (- y0 2.8) \"SYMBOL\")(sld:line (+ x0 1.6) (- y0 2.8) (+ x0 3.2) (- y0 4.6) \"SYMBOL\")",
-        "  (sld:line (+ x0 3.2) (- y0 4.6) (+ x0 4.8) (- y0 2.8) \"SYMBOL\")(sld:line (+ x0 4.8) (- y0 2.8) (+ x0 6.4) (- y0 4.6) \"SYMBOL\")",
-        "  (sld:line (+ x0 6.4) (- y0 4.6) (+ x0 8.0) (- y0 2.8) \"SYMBOL\")(sld:line (+ x0 8.0) (- y0 2.8) (+ x0 9.6) (- y0 4.6) \"SYMBOL\"))",
+        ";; 母圖 E8022 / CNS #28 標準比壓器 1φPTx3 (左右對向鋸齒 > < 串接於水平線上)",
+        "(defun sld:pt-e8022 (x0 y0)",
+        "  (sld:line x0 (- y0 1.26) (+ x0 1.26) (- y0 0.63) \"SYMBOL\")(sld:line (+ x0 1.26) (- y0 0.63) x0 y0 \"SYMBOL\")",
+        "  (sld:line x0 y0 (+ x0 1.26) (+ y0 0.63) \"SYMBOL\")(sld:line (+ x0 1.26) (+ y0 0.63) x0 (+ y0 1.26) \"SYMBOL\")",
+        "  (sld:line (+ x0 2.94) (- y0 1.26) (+ x0 1.68) (- y0 0.63) \"SYMBOL\")(sld:line (+ x0 1.68) (- y0 0.63) (+ x0 2.94) y0 \"SYMBOL\")",
+        "  (sld:line (+ x0 2.94) y0 (+ x0 1.68) (+ y0 0.63) \"SYMBOL\")(sld:line (+ x0 1.68) (+ y0 0.63) (+ x0 2.94) (+ y0 1.26) \"SYMBOL\"))",
         "",
         "(defun C:DRAWSLD ( / old-cmdecho old-osmode)",
         "  (setq old-cmdecho (getvar \"CMDECHO\") old-osmode (getvar \"OSMODE\"))",
@@ -152,13 +150,13 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
         ]
 
     y_base = 8.0 + (26.0 if tb == "v1_approved" else (24.0 if tb == "nantai_arch" else 0.0))
-    py_box = 175.0 if same_sp else 124.0
-    py_field = 159.0 if same_sp else 99.0
-    ph_box = 268.0 - py_box
-    bus_y = 220.0 if same_sp else 216.0
-    inc_x = 140.0 if proj.get("mode") == "building" else 212.0
-    px_box = 16.0 if proj.get("mode") == "building" else 102.0
-    pw_box = 384.0 if proj.get("mode") == "building" else 302.0
+    py_box = 176.0 if same_sp else 116.0
+    py_field = 158.0 if same_sp else 91.0
+    ph_box = 270.0 - py_box
+    bus_y = 216.5 if same_sp else 215.5
+    inc_x = 131.0 if proj.get("mode") == "building" else 212.0
+    px_box = 16.0 if proj.get("mode") == "building" else 98.0
+    pw_box = 388.0 if proj.get("mode") == "building" else 306.0
 
     lines += [
         f"  (sld:text \"{_esc(proj['panel_name'])} 單線系統圖 ({_esc(proj['system_phase'])} {proj['system_voltage']}V)\" 275.0 283.0 4.0 \"TITLE\" 4)",
@@ -167,60 +165,60 @@ def generate_lisp(data: Dict, output_path: str | Path) -> Path:
     ]
 
     if proj.get("has_ats"):
-        nx, ex = inc_x - 14.0, inc_x + 14.0
+        nx, ex = inc_x - 15.0, inc_x + 15.0
         lines += [
             "  ;; 雙迴路一次側 ATS (左: 台電市電 N.C / 右: 緊急發電機 G N.O + M/E連鎖)",
             f"  (sld:line {nx:.1f} 279.0 {nx:.1f} 272.0 \"FEEDER\")",
             f"  (sld:vbreaker {nx:.1f} 272.0 \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']}\" nil)",
-            f"  (sld:line {nx:.1f} 268.2 {nx:.1f} 264.0 \"FEEDER\")",
-            f"  (sld:circle {ex:.1f} 278.5 3.0 \"SYMBOL\")(sld:text \"G\" {ex:.1f} 278.5 2.0 \"TITLE\" 4)",
-            f"  (sld:text \"發電機 {sm['dg_kw']}kW (FR耐燃)\" {ex + 4.0:.1f} 278.5 2.0 \"CONTROL\" 0)",
-            f"  (sld:line {ex:.1f} 275.5 {ex:.1f} 272.0 \"FEEDER\")",
+            f"  (sld:line {nx:.1f} 266.8 {nx:.1f} 263.5 \"FEEDER\")",
+            f"  (sld:circle {ex:.1f} 278.5 3.6 \"SYMBOL\")(sld:text \"G\" {ex:.1f} 278.5 2.0 \"TITLE\" 4)",
+            f"  (sld:text \"發電機 {sm['dg_kw']}kW (FR耐燃)\" {ex + 4.5:.1f} 278.5 2.0 \"CONTROL\" 0)",
+            f"  (sld:line {ex:.1f} 274.9 {ex:.1f} 272.0 \"FEEDER\")",
             f"  (sld:vbreaker {ex:.1f} 272.0 \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']}\" nil)",
-            f"  (sld:line {ex:.1f} 268.2 {ex:.1f} 264.0 \"FEEDER\")",
-            f"  (sld:rect {inc_x - 22.0:.1f} 255.0 44.0 11.5 \"CONTROL\")",
-            f"  (sld:circle {nx:.1f} 263.5 0.6 \"SYMBOL\")(sld:text \"N.C\" {nx - 3.5:.1f} 263.5 2.0 \"TEXT\" 4)",
-            f"  (sld:circle {ex:.1f} 263.5 0.6 \"SYMBOL\")(sld:text \"N.O\" {ex + 3.5:.1f} 263.5 2.0 \"CONTROL\" 4)",
-            f"  (sld:circle {inc_x:.1f} 257.4 0.6 \"SYMBOL\")(sld:line {inc_x:.1f} 258.0 {nx + 0.5:.1f} 263.0 \"SYMBOL\")",
-            f"  (sld:text \"ATS {sm['ats_poles']}P M/E連鎖\" {inc_x:.1f} 262.0 2.0 \"CONTROL\" 4)",
-            f"  (sld:line {inc_x:.1f} 256.8 {inc_x:.1f} {bus_y:.1f} \"FEEDER\")",
+            f"  (sld:line {ex:.1f} 266.8 {ex:.1f} 263.5 \"FEEDER\")",
+            f"  (sld:rect {inc_x - 24.0:.1f} 253.5 48.0 13.0 \"CONTROL\")",
+            f"  (sld:circle {nx:.1f} 262.9 0.85 \"SYMBOL\")(sld:text \"N.C\" {nx - 3.8:.1f} 262.9 2.0 \"TEXT\" 4)",
+            f"  (sld:circle {ex:.1f} 262.9 0.85 \"SYMBOL\")(sld:text \"N.O\" {ex + 3.8:.1f} 262.9 2.0 \"CONTROL\" 4)",
+            f"  (sld:circle {inc_x:.1f} 256.3 0.85 \"SYMBOL\")(sld:line {inc_x:.1f} 257.1 {nx + 0.6:.1f} 262.2 \"SYMBOL\")",
+            f"  (sld:text \"ATS {sm['ats_poles']}P M/E連鎖\" {inc_x:.1f} 261.5 2.0 \"CONTROL\" 4)",
+            f"  (sld:line {inc_x:.1f} 255.4 {inc_x:.1f} {bus_y:.1f} \"FEEDER\")",
         ]
     else:
         lines += [
             f"  (sld:line {inc_x:.1f} 276.0 {inc_x:.1f} {bus_y:.1f} \"FEEDER\")",
-            f"  (sld:rect {inc_x - 7.0:.1f} 256.0 14.0 9.0 \"SYMBOL\")(sld:text \"KS 3P {sm['ks_amp']}A\" {inc_x - 16.0:.1f} 260.0 2.0 \"TEXT\" 4)",
+            f"  (sld:rect {inc_x - 9.2:.1f} 254.5 18.4 12.5 \"SYMBOL\")(sld:text \"KS 3P {sm['ks_amp']}A\" {inc_x - 20.0:.1f} 260.5 2.0 \"TEXT\" 4)",
         ]
 
-    pt_x = inc_x + 26.5
-    x_sec = pt_x + 21.0
-    apfr_cx = inc_x + 26.5
+    pt_x = inc_x + 24.5
+    x_sec = inc_x + 38.8
+    apfr_cx = inc_x + 24.4
     pm_cx = x_sec
-    ct_y = bus_y + 7.5
-    pt_y = bus_y + 29.0
+    ct_y = bus_y + 9.0
+    pt_y = bus_y + 33.8
 
     lines += [
-        f"  (sld:vbreaker {inc_x:.1f} {bus_y + 26.0:.1f} \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']} {sm['main_nfb_icu']}\" nil)",
-        f"  (sld:line {inc_x:.1f} {pt_y:.1f} {inc_x + 9.5:.1f} {pt_y:.1f} \"CONTROL\")",
-        f"  (sld:hnfb {inc_x + 9.5:.1f} {pt_y:.1f} \"3 15/100\")",
-        f"  (sld:line {inc_x + 12.8:.1f} {pt_y:.1f} {pt_x:.1f} {pt_y:.1f} \"CONTROL\")",
-        f"  (sld:pt-double {pt_x:.1f} {pt_y:.1f})",
-        f"  (sld:text \"1φPTx3 500VA\" {pt_x + 4.8:.1f} {pt_y + 2.6:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {pt_x + 9.6:.1f} {pt_y - 4.6:.1f} {x_sec:.1f} {pt_y - 4.6:.1f} \"CONTROL\")",
+        f"  (sld:vbreaker {inc_x:.1f} {bus_y + 29.0:.1f} \"{sm['ats_poles']} {sm['main_nfb_at']}/{sm['main_nfb_af']} {sm['main_nfb_icu']}\" nil)",
+        f"  (sld:line {inc_x:.1f} {pt_y:.1f} {inc_x + 9.2:.1f} {pt_y:.1f} \"CONTROL\")",
+        f"  (sld:hnfb {inc_x + 9.2:.1f} {pt_y:.1f} \"3 15/100\")",
+        f"  (sld:line {inc_x + 14.1:.1f} {pt_y:.1f} {pt_x:.1f} {pt_y:.1f} \"CONTROL\")",
+        f"  (sld:pt-e8022 {pt_x:.1f} {pt_y:.1f})",
+        f"  (sld:text \"1φPTx3 500VA\" {pt_x + 1.47:.1f} {pt_y + 3.2:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {pt_x + 2.94:.1f} {pt_y:.1f} {x_sec:.1f} {pt_y:.1f} \"CONTROL\")",
         "  ;; PT 二次側經 3-2A 接 VS/VM 並直連 APFR 與 PM",
-        f"  (sld:line {x_sec:.1f} {ct_y + 28.0:.1f} {x_sec:.1f} {ct_y + 2.1:.1f} \"CONTROL\")",
-        f"  (sld:rect {x_sec - 0.7:.1f} {ct_y + 5.1:.1f} 1.4 2.8 \"SYMBOL\")(sld:text \"3-2A\" {x_sec - 4.2:.1f} {ct_y + 6.5:.1f} 2.0 \"TEXT\" 4)",
-        f"  (sld:line {x_sec:.1f} {ct_y + 3.6:.1f} {apfr_cx:.1f} {ct_y + 3.6:.1f} \"CONTROL\")(sld:line {apfr_cx:.1f} {ct_y + 3.6:.1f} {apfr_cx:.1f} {ct_y + 1.7:.1f} \"CONTROL\")",
-        f"  (sld:line {x_sec:.1f} {ct_y + 3.6:.1f} {x_sec + 6.8:.1f} {ct_y + 3.6:.1f} \"CONTROL\")(sld:line {x_sec + 6.8:.1f} {ct_y + 3.6:.1f} {x_sec + 6.8:.1f} {ct_y + 4.9:.1f} \"CONTROL\")",
-        f"  (sld:rect {x_sec + 4.6:.1f} {ct_y + 4.9:.1f} 4.4 3.2 \"CONTROL\")(sld:text \"VS\" {x_sec + 6.8:.1f} {ct_y + 6.5:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {x_sec + 9.0:.1f} {ct_y + 6.5:.1f} {x_sec + 11.2:.1f} {ct_y + 6.5:.1f} \"CONTROL\")(sld:circle {x_sec + 13.0:.1f} {ct_y + 6.5:.1f} 1.8 \"CONTROL\")(sld:text \"VM\" {x_sec + 13.0:.1f} {ct_y + 6.5:.1f} 2.0 \"CONTROL\" 4)",
-        "  ;; CTx3 + AS + AM + APFR + PM",
-        f"  (sld:line {inc_x + 1.5:.1f} {ct_y + 1.2:.1f} {inc_x - 1.5:.1f} {ct_y + 0.4:.1f} \"SYMBOL\")(sld:line {inc_x - 1.5:.1f} {ct_y + 0.4:.1f} {inc_x + 1.5:.1f} {ct_y - 0.4:.1f} \"SYMBOL\")",
-        f"  (sld:text \"CTx3 {sm['ct_ratio']}\" {inc_x - 11.0:.1f} {ct_y:.1f} 2.0 \"TEXT\" 4)",
-        f"  (sld:line {inc_x + 1.8:.1f} {ct_y:.1f} {inc_x + 8.2:.1f} {ct_y:.1f} \"CONTROL\")(sld:rect {inc_x + 8.2:.1f} {ct_y - 1.7:.1f} 4.6 3.4 \"CONTROL\")(sld:text \"AS\" {inc_x + 10.5:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:circle {inc_x + 16.2:.1f} {ct_y - 4.2:.1f} 1.9 \"CONTROL\")(sld:text \"AM\" {inc_x + 16.2:.1f} {ct_y - 4.2:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {inc_x + 12.8:.1f} {ct_y:.1f} {apfr_cx - 4.3:.1f} {ct_y:.1f} \"CONTROL\")(sld:rect {apfr_cx - 4.3:.1f} {ct_y - 1.7:.1f} 8.6 3.4 \"CONTROL\")(sld:text \"APFR\" {apfr_cx:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {apfr_cx + 4.3:.1f} {ct_y:.1f} {pm_cx - 2.1:.1f} {ct_y:.1f} \"CONTROL\")(sld:circle {pm_cx:.1f} {ct_y:.1f} 2.1 \"CONTROL\")(sld:text \"PM\" {pm_cx:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
-        f"  (sld:line {px_box + 8.0:.1f} {bus_y:.1f} {px_box + pw_box - 8.0:.1f} {bus_y:.1f} \"BUSBAR\")",
+        f"  (sld:line {x_sec:.1f} {pt_y + 11.0:.1f} {x_sec:.1f} {ct_y + 2.9:.1f} \"CONTROL\")",
+        f"  (sld:rect {x_sec - 1.1:.1f} {ct_y + 5.4:.1f} 2.2 4.2 \"SYMBOL\")(sld:text \"3-2A\" {x_sec - 4.8:.1f} {ct_y + 7.5:.1f} 2.0 \"TEXT\" 4)",
+        f"  (sld:line {x_sec:.1f} {ct_y + 4.1:.1f} {apfr_cx:.1f} {ct_y + 4.1:.1f} \"CONTROL\")(sld:line {apfr_cx:.1f} {ct_y + 4.1:.1f} {apfr_cx:.1f} {ct_y + 2.2:.1f} \"CONTROL\")",
+        f"  (sld:line {x_sec:.1f} {ct_y + 4.1:.1f} {x_sec + 7.2:.1f} {ct_y + 4.1:.1f} \"CONTROL\")(sld:line {x_sec + 7.2:.1f} {ct_y + 4.1:.1f} {x_sec + 7.2:.1f} {ct_y + 5.3:.1f} \"CONTROL\")",
+        f"  (sld:rect {x_sec + 4.4:.1f} {ct_y + 5.3:.1f} 5.6 4.4 \"CONTROL\")(sld:text \"VS\" {x_sec + 7.2:.1f} {ct_y + 7.5:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {x_sec + 10.0:.1f} {ct_y + 7.5:.1f} {x_sec + 12.4:.1f} {ct_y + 7.5:.1f} \"CONTROL\")(sld:circle {x_sec + 14.9:.1f} {ct_y + 7.5:.1f} 2.5 \"CONTROL\")(sld:text \"VM\" {x_sec + 14.9:.1f} {ct_y + 7.5:.1f} 2.0 \"CONTROL\" 4)",
+        "  ;; CTx3 + AS + AM + APFR + PM (放大)",
+        f"  (sld:line {inc_x + 2.3:.1f} {ct_y + 2.3:.1f} {inc_x - 2.3:.1f} {ct_y + 1.15:.1f} \"SYMBOL\")(sld:line {inc_x - 2.3:.1f} {ct_y + 1.15:.1f} {inc_x + 2.3:.1f} {ct_y:.1f} \"SYMBOL\")(sld:line {inc_x + 2.3:.1f} {ct_y:.1f} {inc_x - 2.3:.1f} {ct_y - 1.15:.1f} \"SYMBOL\")(sld:line {inc_x - 2.3:.1f} {ct_y - 1.15:.1f} {inc_x + 2.3:.1f} {ct_y - 2.3:.1f} \"SYMBOL\")",
+        f"  (sld:text \"CTx3 {sm['ct_ratio']}\" {inc_x - 11.5:.1f} {ct_y:.1f} 2.0 \"TEXT\" 4)",
+        f"  (sld:line {inc_x + 2.3:.1f} {ct_y:.1f} {inc_x + 7.6:.1f} {ct_y:.1f} \"CONTROL\")(sld:rect {inc_x + 7.6:.1f} {ct_y - 2.2:.1f} 6.0 4.4 \"CONTROL\")(sld:text \"AS\" {inc_x + 10.6:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:circle {inc_x + 16.9:.1f} {ct_y - 5.1:.1f} 2.5 \"CONTROL\")(sld:text \"AM\" {inc_x + 16.9:.1f} {ct_y - 5.1:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {inc_x + 13.6:.1f} {ct_y:.1f} {apfr_cx - 5.2:.1f} {ct_y:.1f} \"CONTROL\")(sld:rect {apfr_cx - 5.2:.1f} {ct_y - 2.2:.1f} 10.4 4.4 \"CONTROL\")(sld:text \"APFR\" {apfr_cx:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {apfr_cx + 5.2:.1f} {ct_y:.1f} {pm_cx - 2.9:.1f} {ct_y:.1f} \"CONTROL\")(sld:circle {pm_cx:.1f} {ct_y:.1f} 2.9 \"CONTROL\")(sld:text \"PM\" {pm_cx:.1f} {ct_y:.1f} 2.0 \"CONTROL\" 4)",
+        f"  (sld:line {px_box + 6.0:.1f} {bus_y:.1f} {px_box + pw_box - 6.0:.1f} {bus_y:.1f} \"BUSBAR\")",
     ]
 
     aux_rows = []
