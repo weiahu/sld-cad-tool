@@ -1,0 +1,768 @@
+{
+  "metadata": {
+    "manufacturer": "太平洋電線電纜股份有限公司 (PEWC)",
+    "source_file": "太平洋_數位電纜.pdf",
+    "category": "建築物電信與數位弱電電纜"
+  },
+  "cable_series": {
+    "indoor_trunk_cable": {
+      "name": "屋內電纜",
+      "application": "用於建築物內主幹線電信配線（電話配線或局內設備間配線）",
+      "structure": [
+        "電纜芯集合（軟銅線導體 + 聚乙烯 PE 絕緣）",
+        "粗捲：延伸 PE 帶",
+        "包帶：聚酯帶",
+        "地線：鍍錫軟銅絞線",
+        "遮蔽：鋁箔聚酯帶",
+        "剝離繩：耐隆絲繩",
+        "被覆體：聚氯乙烯 (PVC) 被覆（可設計具耐燃或低煙無毒性能）"
+      ],
+      "electrical_properties": {
+        "conductor_resistance_ohm_per_km": {
+          "0.4mm": {
+            "nom": 139.0,
+            "max": 147.5
+          },
+          "0.5mm": {
+            "nom": 88.7,
+            "max": 93.5
+          }
+        },
+        "dielectric_strength": "各芯線與大地間 D.C. 500V / 1min 無異狀",
+        "min_insulation_resistance_mohm_km": 5000,
+        "capacitance_nf_per_km": {
+          "30P_and_below": 60,
+          "50P_and_above": 55
+        },
+        "near_end_crosstalk_40khz": "200~600P (>=300m): 次小值>=58dB(每簇容許一最小值>=50dB), 簇最小平均>=62dB, 總平均>=66dB; <=100P (>=300m): 最小值>=58.5dB, 總平均>=66dB",
+        "far_end_crosstalk_160khz": "m - 1.28*S >= 55 dB/km, 個別最小值 >= 38 dB/km"
+      },
+      "specifications": [
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 6,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 4,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 7,
+          "approx_outer_area_mm2": 38.48,
+          "approx_weight_kg_per_km": 52,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 10,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 5,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 8,
+          "approx_outer_area_mm2": 50.27,
+          "approx_weight_kg_per_km": 69,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 20,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 6,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 9,
+          "approx_outer_area_mm2": 63.62,
+          "approx_weight_kg_per_km": 109,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 30,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 7,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 10,
+          "approx_outer_area_mm2": 78.54,
+          "approx_weight_kg_per_km": 143,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 50,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 10,
+          "pvc_sheath_thickness_mm": 1.4,
+          "approx_outer_dia_mm": 13,
+          "approx_outer_area_mm2": 132.73,
+          "approx_weight_kg_per_km": 218,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 100,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 14,
+          "pvc_sheath_thickness_mm": 1.6,
+          "approx_outer_dia_mm": 17,
+          "approx_outer_area_mm2": 226.98,
+          "approx_weight_kg_per_km": 397,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 200,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 18,
+          "pvc_sheath_thickness_mm": 1.9,
+          "approx_outer_dia_mm": 22,
+          "approx_outer_area_mm2": 380.13,
+          "approx_weight_kg_per_km": 746,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 300,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 23,
+          "pvc_sheath_thickness_mm": 2.0,
+          "approx_outer_dia_mm": 27,
+          "approx_outer_area_mm2": 572.56,
+          "approx_weight_kg_per_km": 1076,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 400,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 26,
+          "pvc_sheath_thickness_mm": 2.3,
+          "approx_outer_dia_mm": 31,
+          "approx_outer_area_mm2": 754.77,
+          "approx_weight_kg_per_km": 1427,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.4,
+          "pairs": 600,
+          "insulation_thickness_mm": 0.13,
+          "approx_core_dia_mm": 31,
+          "pvc_sheath_thickness_mm": 2.4,
+          "approx_outer_dia_mm": 36,
+          "approx_outer_area_mm2": 1017.88,
+          "approx_weight_kg_per_km": 2061,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 6,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 5,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 8,
+          "approx_outer_area_mm2": 50.27,
+          "approx_weight_kg_per_km": 67,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 10,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 6,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 9,
+          "approx_outer_area_mm2": 63.62,
+          "approx_weight_kg_per_km": 90,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 20,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 7,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 10,
+          "approx_outer_area_mm2": 78.54,
+          "approx_weight_kg_per_km": 146,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 30,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 9,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 12,
+          "approx_outer_area_mm2": 113.1,
+          "approx_weight_kg_per_km": 198,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 50,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 12,
+          "pvc_sheath_thickness_mm": 1.4,
+          "approx_outer_dia_mm": 15,
+          "approx_outer_area_mm2": 176.71,
+          "approx_weight_kg_per_km": 309,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 100,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 16,
+          "pvc_sheath_thickness_mm": 1.6,
+          "approx_outer_dia_mm": 20,
+          "approx_outer_area_mm2": 314.16,
+          "approx_weight_kg_per_km": 565,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 200,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 22,
+          "pvc_sheath_thickness_mm": 2.0,
+          "approx_outer_dia_mm": 26,
+          "approx_outer_area_mm2": 530.93,
+          "approx_weight_kg_per_km": 1087,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 300,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 27,
+          "pvc_sheath_thickness_mm": 2.1,
+          "approx_outer_dia_mm": 31,
+          "approx_outer_area_mm2": 754.77,
+          "approx_weight_kg_per_km": 1577,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 400,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 31,
+          "pvc_sheath_thickness_mm": 2.4,
+          "approx_outer_dia_mm": 36,
+          "approx_outer_area_mm2": 1017.88,
+          "approx_weight_kg_per_km": 2092,
+          "standard_length_m": 500
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 600,
+          "insulation_thickness_mm": 0.15,
+          "approx_core_dia_mm": 38,
+          "pvc_sheath_thickness_mm": 2.5,
+          "approx_outer_dia_mm": 43,
+          "approx_outer_area_mm2": 1452.2,
+          "approx_weight_kg_per_km": 3044,
+          "standard_length_m": 500
+        }
+      ]
+    },
+    "digital_cable": {
+      "name": "數位電纜",
+      "application": "適用於建築物內電信用插座間配線，做為數位及類比信號傳輸用",
+      "structure": [
+        "電纜芯集合（軟銅線導體 + 聚乙烯 PE 絕緣）",
+        "包帶：聚酯帶",
+        "遮蔽：鍍錫軟銅絞線 + 鋁箔聚酯帶",
+        "被覆體：剝離繩 + 聚氯乙烯 (PVC) 被覆（具耐燃）"
+      ],
+      "electrical_properties": {
+        "conductor_resistance_ohm_per_km": {
+          "0.5mm": {
+            "nom": 88.7,
+            "max": 93.5
+          },
+          "0.65mm": {
+            "nom": 52.5,
+            "max": 56.5
+          }
+        },
+        "dielectric_strength": "A.C. 350V (R.M.S) / 1min 無異狀",
+        "min_insulation_resistance_mohm_km": 5000,
+        "max_capacitance_nf_per_km": 50,
+        "near_end_crosstalk_96khz": "長度 300m 以上，個別最小值 >= 58 dB (1對除外)",
+        "far_end_crosstalk_96khz": "個別最小值 >= 45 dB/km (1對除外)"
+      },
+      "specifications": [
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 1,
+          "approx_core_dia_mm": 3.1,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 4.4,
+          "approx_outer_area_mm2": 15.21
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 2,
+          "approx_core_dia_mm": 3.9,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 5.2,
+          "approx_outer_area_mm2": 21.24
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 3,
+          "approx_core_dia_mm": 4.3,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 5.6,
+          "approx_outer_area_mm2": 24.63
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 4,
+          "approx_core_dia_mm": 5.1,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 6.4,
+          "approx_outer_area_mm2": 32.17
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 5,
+          "approx_core_dia_mm": 5.7,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 7.0,
+          "approx_outer_area_mm2": 38.48
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 6,
+          "approx_core_dia_mm": 6.3,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 7.6,
+          "approx_outer_area_mm2": 45.36
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 7,
+          "approx_core_dia_mm": 6.7,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 8.0,
+          "approx_outer_area_mm2": 50.27
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 8,
+          "approx_core_dia_mm": 7.1,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 8.3,
+          "approx_outer_area_mm2": 54.11
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 1,
+          "approx_core_dia_mm": 4.0,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 5.3,
+          "approx_outer_area_mm2": 22.06
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 2,
+          "approx_core_dia_mm": 5.0,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 6.3,
+          "approx_outer_area_mm2": 31.17
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 3,
+          "approx_core_dia_mm": 5.6,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 6.9,
+          "approx_outer_area_mm2": 37.39
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 4,
+          "approx_core_dia_mm": 6.6,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 7.9,
+          "approx_outer_area_mm2": 49.02
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 5,
+          "approx_core_dia_mm": 7.4,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 8.7,
+          "approx_outer_area_mm2": 59.45
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 6,
+          "approx_core_dia_mm": 8.1,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 9.5,
+          "approx_outer_area_mm2": 70.88
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 7,
+          "approx_core_dia_mm": 8.6,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 9.9,
+          "approx_outer_area_mm2": 76.98
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 8,
+          "approx_core_dia_mm": 9.2,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 10.4,
+          "approx_outer_area_mm2": 84.95
+        }
+      ]
+    },
+    "drop_wire": {
+      "name": "引進線",
+      "application": "適用於地下配線終端箱或用戶保安器與電話機間之引進（懸空跨距不得超出 2 公尺）",
+      "structure": [
+        "電纜芯集合（軟銅線導體 + 聚乙烯 PE 絕緣）",
+        "被覆體：聚氯乙烯 (PVC) 被覆（具耐燃）"
+      ],
+      "electrical_properties": {
+        "conductor_resistance_ohm_per_km": {
+          "0.5mm": {
+            "nom": 88.7,
+            "max": 93.5
+          },
+          "0.65mm": {
+            "nom": 52.5,
+            "max": 56.5
+          }
+        },
+        "dielectric_strength": "A.C. 2000V (R.M.S) / 1min 無異狀",
+        "min_insulation_resistance_mohm_km": 2000,
+        "max_capacitance_nf_per_km": 50
+      },
+      "specifications": [
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 1,
+          "approx_core_dia_mm": 2.0,
+          "pvc_sheath_thickness_mm": 0.5,
+          "approx_outer_dia_mm": 3.0,
+          "approx_outer_area_mm2": 7.07
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 2,
+          "approx_core_dia_mm": 2.4,
+          "pvc_sheath_thickness_mm": 0.5,
+          "approx_outer_dia_mm": 3.4,
+          "approx_outer_area_mm2": 9.08
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 1,
+          "approx_core_dia_mm": 2.9,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 4.1,
+          "approx_outer_area_mm2": 13.2
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 2,
+          "approx_core_dia_mm": 3.5,
+          "pvc_sheath_thickness_mm": 0.6,
+          "approx_outer_dia_mm": 4.7,
+          "approx_outer_area_mm2": 17.35
+        }
+      ]
+    },
+    "unshielded_telephone_cable": {
+      "name": "無遮蔽電纜",
+      "application": "適用於屋內電話之配線",
+      "structure": [
+        "電纜芯集合（軟銅線導體 + 聚氯乙烯 PVC 絕緣）",
+        "剝離繩：耐隆絲繩",
+        "被覆體：聚氯乙烯 (PVC) 被覆（具耐燃）"
+      ],
+      "electrical_properties": {
+        "conductor_resistance_ohm_per_km": {
+          "0.5mm": {
+            "nom": 88.7,
+            "max": 93.5
+          },
+          "0.65mm": {
+            "nom": 52.5,
+            "max": 56.5
+          }
+        },
+        "dielectric_strength": "A.C. 350V (R.M.S) / 1min 無異狀",
+        "min_insulation_resistance_mohm_km": 50,
+        "max_capacitance_nf_per_km": 150
+      },
+      "specifications": [
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 2,
+          "approx_core_dia_mm": 2.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 4.5,
+          "approx_outer_area_mm2": 15.9
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 3,
+          "approx_core_dia_mm": 3.1,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 5.4,
+          "approx_outer_area_mm2": 22.9
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 5,
+          "approx_core_dia_mm": 4.1,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 6.4,
+          "approx_outer_area_mm2": 32.17
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 7,
+          "approx_core_dia_mm": 5.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 7.5,
+          "approx_outer_area_mm2": 44.18
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 10,
+          "approx_core_dia_mm": 5.4,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 7.7,
+          "approx_outer_area_mm2": 46.57
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 15,
+          "approx_core_dia_mm": 6.9,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 9.2,
+          "approx_outer_area_mm2": 66.48
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 20,
+          "approx_core_dia_mm": 8.1,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 10.4,
+          "approx_outer_area_mm2": 84.95
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 25,
+          "approx_core_dia_mm": 8.8,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 11.1,
+          "approx_outer_area_mm2": 96.77
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 30,
+          "approx_core_dia_mm": 9.5,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 11.8,
+          "approx_outer_area_mm2": 109.36
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 40,
+          "approx_core_dia_mm": 11.6,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 13.6,
+          "approx_outer_area_mm2": 145.27
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 50,
+          "approx_core_dia_mm": 12.5,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 14.5,
+          "approx_outer_area_mm2": 165.13
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 75,
+          "approx_core_dia_mm": 15.1,
+          "pvc_sheath_thickness_mm": 1.1,
+          "approx_outer_dia_mm": 17.3,
+          "approx_outer_area_mm2": 235.06
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 100,
+          "approx_core_dia_mm": 16.8,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 19.4,
+          "approx_outer_area_mm2": 295.59
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 150,
+          "approx_core_dia_mm": 21.2,
+          "pvc_sheath_thickness_mm": 1.5,
+          "approx_outer_dia_mm": 24.2,
+          "approx_outer_area_mm2": 459.96
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 200,
+          "approx_core_dia_mm": 24.5,
+          "pvc_sheath_thickness_mm": 1.6,
+          "approx_outer_dia_mm": 27.7,
+          "approx_outer_area_mm2": 602.63
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 300,
+          "approx_core_dia_mm": 30.0,
+          "pvc_sheath_thickness_mm": 1.8,
+          "approx_outer_dia_mm": 33.6,
+          "approx_outer_area_mm2": 886.68
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 400,
+          "approx_core_dia_mm": 32.3,
+          "pvc_sheath_thickness_mm": 1.8,
+          "approx_outer_dia_mm": 35.9,
+          "approx_outer_area_mm2": 1012.23
+        },
+        {
+          "conductor_dia_mm": 0.5,
+          "pairs": 600,
+          "approx_core_dia_mm": 42.3,
+          "pvc_sheath_thickness_mm": 2.0,
+          "approx_outer_dia_mm": 46.3,
+          "approx_outer_area_mm2": 1683.65
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 2,
+          "approx_core_dia_mm": 3.6,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 5.9,
+          "approx_outer_area_mm2": 27.34
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 3,
+          "approx_core_dia_mm": 4.0,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 6.3,
+          "approx_outer_area_mm2": 31.17
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 5,
+          "approx_core_dia_mm": 5.3,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 7.6,
+          "approx_outer_area_mm2": 45.36
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 7,
+          "approx_core_dia_mm": 6.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 8.5,
+          "approx_outer_area_mm2": 56.75
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 10,
+          "approx_core_dia_mm": 7.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 9.5,
+          "approx_outer_area_mm2": 70.88
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 15,
+          "approx_core_dia_mm": 8.7,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 11.0,
+          "approx_outer_area_mm2": 95.03
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 20,
+          "approx_core_dia_mm": 10.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 12.2,
+          "approx_outer_area_mm2": 116.9
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 25,
+          "approx_core_dia_mm": 11.3,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 13.3,
+          "approx_outer_area_mm2": 138.93
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 30,
+          "approx_core_dia_mm": 12.3,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 14.3,
+          "approx_outer_area_mm2": 160.61
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 40,
+          "approx_core_dia_mm": 14.2,
+          "pvc_sheath_thickness_mm": 1.0,
+          "approx_outer_dia_mm": 16.2,
+          "approx_outer_area_mm2": 206.12
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 50,
+          "approx_core_dia_mm": 15.9,
+          "pvc_sheath_thickness_mm": 1.2,
+          "approx_outer_dia_mm": 18.3,
+          "approx_outer_area_mm2": 263.02
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 75,
+          "approx_core_dia_mm": 19.2,
+          "pvc_sheath_thickness_mm": 1.3,
+          "approx_outer_dia_mm": 21.8,
+          "approx_outer_area_mm2": 373.25
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 100,
+          "approx_core_dia_mm": 22.5,
+          "pvc_sheath_thickness_mm": 1.5,
+          "approx_outer_dia_mm": 25.5,
+          "approx_outer_area_mm2": 510.71
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 150,
+          "approx_core_dia_mm": 27.1,
+          "pvc_sheath_thickness_mm": 1.7,
+          "approx_outer_dia_mm": 30.5,
+          "approx_outer_area_mm2": 730.62
+        },
+        {
+          "conductor_dia_mm": 0.65,
+          "pairs": 200,
+          "approx_core_dia_mm": 31.4,
+          "pvc_sheath_thickness_mm": 1.8,
+          "approx_outer_dia_mm": 35.0,
+          "approx_outer_area_mm2": 962.11
+        }
+      ]
+    }
+  }
+}

@@ -265,7 +265,7 @@
     </div>
 
     <div class="card">
-      <h2>4. 電源切換 (雙迴路 ATS / KS) 與容量參數</h2>
+      <h2>4. 電源切換 (ATS / KS) 與《用戶用電設備裝置規則》參數</h2>
       <div class="grid-3">
         <div><label>現有 PF</label><input id="pfCurrent" type="number" step="0.01" min="0.5" max="0.98" value="0.85" oninput="updateAndRender()" /></div>
         <div><label>目標 PF</label><input id="pfTarget" type="number" step="0.01" min="0.8" max="0.99" value="0.95" oninput="updateAndRender()" /></div>
@@ -274,11 +274,26 @@
         <div><label>幹線距離(m)</label><input id="feederDist" type="number" value="36.45" oninput="updateAndRender()" /></div>
         <div><label>壓降上限(%)</label><input id="vdLimit" type="number" step="0.5" value="2.0" oninput="updateAndRender()" /></div>
       </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div>
+          <label>環境周溫 °C (表二五～七)</label>
+          <input id="ambientTemp" type="number" min="10" max="55" step="1" value="35" oninput="updateAndRender()" />
+        </div>
+        <div>
+          <label>法規溫度基準 (第23/25條)</label>
+          <select id="termTempLimit" onchange="updateAndRender()">
+            <option value="75" selected>端子限制 75°C (表二五～三)</option>
+            <option value="90">XLPE/FR 全額 90°C (表二五～四)</option>
+            <option value="60">PVC管耐溫 60°C (表二五～五)</option>
+          </select>
+        </div>
+      </div>
       <div class="chk-grid" style="margin-top:6px;">
         <label class="chk"><input type="checkbox" id="hasAts" onchange="updateAndRender()" /><strong>ATS 自動切換 (雙迴路一次側)</strong></label>
         <label class="chk"><input type="checkbox" id="hasGen" checked onchange="updateAndRender()" />備用發電機 D/G</label>
         <label class="chk"><input type="checkbox" id="hasUps" checked onchange="updateAndRender()" />1φTR + UPS 110V副排</label>
         <label class="chk"><input type="checkbox" id="useTrMax" onchange="updateAndRender()" />110V小計以TR容量計</label>
+        <label class="chk" style="grid-column:span 2;"><input type="checkbox" id="hasHarmonics" onchange="updateAndRender()" />3φ4W / 1φ3W 中性線含諧波計入載流導線折減 (第25條第6款)</label>
       </div>
     </div>
 
@@ -333,7 +348,7 @@
           <thead>
             <tr>
               <th>迴路</th><th>負載名稱</th><th>功率</th><th>單位</th><th>數</th><th>電壓</th><th>相線</th>
-              <th>距離(m)</th><th>斷路器</th><th>控制說明 / 圖例 (中文下拉)</th><th>kVA</th><th>電流(A)</th><th>相位</th><th>建議線徑/管徑</th><th>壓降%</th><th class="no-print">刪</th>
+              <th>距離(m)</th><th>斷路器</th><th>線種/管</th><th>控制說明 / 圖例 (中文下拉)</th><th>kVA</th><th>電流(A)</th><th>相位</th><th>建議線徑/管徑 (懸停看占積率)</th><th>壓降%</th><th class="no-print">刪</th>
             </tr>
           </thead>
           <tbody id="circuitBody"></tbody>
@@ -344,9 +359,9 @@
 </main>
 
 <script>
-const STD_AT = [15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,400,500,600,800,1000];
-const STD_AF = [50,100,100,100,100,100,100,100,225,225,225,225,225,250,400,400,600,600,800,1000];
-const STD_CT = [15,20,30,40,50,75,100,150,200,250,300,400,500,600,800,1000];
+const STD_AT = [15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,400,500,600,800,1000,1200,1600];
+const STD_AF = [50,100,100,100,100,100,100,100,225,225,225,225,225,250,400,400,600,600,800,1000,1200,1600];
+const STD_CT = [15,20,30,40,50,75,100,150,200,250,300,400,500,600,800,1000,1200,1600];
 const CTRL_OPTIONS = [
   "電動閥門(PLC+手動CS+分路CT/AS)",
   "排水泵(液位61F+手動CS+PLC)",
@@ -366,17 +381,58 @@ const CTRL_OPTIONS = [
   "電容器組(APFR自動功因投入)",
   "無(一般迴路/分盤/備用)"
 ];
-const CABLE_TABLE = [
-  [18,"2.0","2.0",16,16,9.24,0.16],[25,"3.5","2.0",20,16,5.20,0.15],
-  [36,"5.5","3.5",28,22,3.33,0.14],[50,"8","8",41,28,2.31,0.13],
-  [68,"14","8",41,28,1.32,0.12],[90,"22","8",41,36,0.84,0.115],
-  [115,"30","14",52,36,0.62,0.11],[138,"38","14",52,42,0.49,0.105],
-  [165,"50","14",52,42,0.387,0.10],[195,"60","22",65,54,0.312,0.098],
-  [235,"80","22",65,54,0.233,0.095],[280,"100","30",80,70,0.183,0.093],
-  [325,"125","38",80,70,0.148,0.091],[370,"150","38",100,82,0.124,0.090],
-  [440,"200","50",100,82,0.094,0.088],[510,"250","60",100,104,0.075,0.086]
+
+// 太平洋電線電纜 (PEWC) 完成外徑表 (mm) 與 20°C 導體直流電阻 (Ω/km)
+const PEWC_SPEC = {
+  IV_1C: {2:3.4, 3.5:4.0, 5.5:5.0, 8:6.0, 14:7.6, 22:9.2, 30:10.5, 38:11.5, 50:13.0, 60:13.0, 80:15.0, 100:16.0, 125:18.0, 150:19.0, 200:21.5, 250:24.0, 325:27.0, 400:29.5, 500:33.0},
+  CV_1C: {2:4.4, 3.5:5.0, 5.5:5.6, 8:6.6, 14:8.6, 22:9.8, 30:11.0, 38:12.5, 50:14.0, 60:15.0, 80:16.0, 100:18.5, 125:21.0, 150:24.0, 200:26.0, 250:28.0, 325:32.0, 400:35.0, 500:37.0},
+  CV_2C: {2:9.8, 3.5:11.0, 5.5:12.5, 8:16.0, 14:18.5, 22:21.0, 30:24.0, 38:27.0, 50:28.0, 60:31.0, 80:32.0, 100:37.0, 125:39.0, 150:47.0, 200:51.0, 250:56.0},
+  CV_3C: {2:10.0, 3.5:12.0, 5.5:13.0, 8:17.0, 14:19.5, 22:23.0, 30:25.0, 38:27.0, 50:29.0, 60:33.0, 80:34.0, 100:40.0, 125:43.0, 150:50.0, 200:54.0, 250:60.0},
+  CV_4C: {2:11.5, 3.5:13.0, 5.5:15.0, 8:19.0, 14:23.0, 22:26.0, 30:28.0, 38:30.0, 50:32.0, 60:37.0, 80:38.0, 100:46.0},
+  VV_2C: {2:10.5, 3.5:11.5, 5.5:13.5, 8:15.5, 14:19.0, 22:23.0, 30:24.0, 38:27.0, 50:29.0, 60:31.0, 80:34.0, 100:37.0},
+  VV_3C: {2:11.0, 3.5:12.5, 5.5:14.5, 8:16.5, 14:20.0, 22:24.0, 30:26.0, 38:29.0, 50:31.0, 60:33.0, 80:36.0, 100:40.0},
+  VV_4C: {2:12.0, 3.5:13.5, 5.5:16.0, 8:18.0, 14:22.0, 22:27.0, 30:29.0, 38:32.0, 50:35.0, 60:36.0, 80:40.0, 100:44.0},
+  FR_1C: {2:7.2, 3.5:7.8, 5.5:8.8, 8:9.2, 14:10.5, 22:12.0, 30:13.0, 38:14.0, 50:16.0, 60:16.5, 80:18.0, 100:20.0, 125:22.0, 150:23.0, 200:27.0, 250:29.0, 325:32.0, 400:34.5, 500:38.5},
+  FR_2C: {2:12.0, 3.5:13.0, 5.5:15.0, 8:16.0, 14:18.5, 22:21.5, 30:23.5, 38:25.0, 50:29.0, 60:31.0, 80:34.0, 100:39.0, 125:43.0, 150:45.0, 200:53.0, 250:57.0, 325:63.0},
+  FR_3C: {2:13.0, 3.5:14.0, 5.5:16.0, 8:17.0, 14:19.5, 22:23.0, 30:25.5, 38:27.5, 50:31.5, 60:33.5, 80:37.0, 100:42.0, 125:46.0, 150:49.0, 200:57.0, 250:60.5, 325:67.0},
+  FR_4C: {2:14.0, 3.5:15.5, 5.5:17.5, 8:18.5, 14:22.0, 22:25.5, 30:28.0, 38:30.5, 50:35.0, 60:37.0, 80:41.0, 100:47.0, 125:51.0, 150:54.0, 200:63.0, 250:68.0, 325:75.0},
+  R20_1C: {2:9.24, 3.5:5.20, 5.5:3.33, 8:2.31, 14:1.30, 22:0.824, 30:0.623, 38:0.487, 50:0.378, 60:0.303, 80:0.229, 100:0.180, 125:0.144, 150:0.118, 200:0.0922, 250:0.0722, 325:0.0565, 400:0.0454, 500:0.0373},
+  R20_MC: {2:9.42, 3.5:5.30, 5.5:3.40, 8:2.36, 14:1.33, 22:0.840, 30:0.635, 38:0.497, 50:0.386, 60:0.309, 80:0.234, 100:0.184, 125:0.147, 150:0.120, 200:0.0940, 250:0.0736, 325:0.0576},
+  X_KM: {2:0.15, 3.5:0.14, 5.5:0.13, 8:0.12, 14:0.115, 22:0.11, 30:0.105, 38:0.10, 50:0.098, 60:0.095, 80:0.093, 100:0.091, 125:0.090, 150:0.088, 200:0.086, 250:0.085, 325:0.084, 400:0.083, 500:0.082}
+};
+
+// 南亞 CNS 1302 硬質 UPVC 管 + 《用戶用電設備裝置規則》表三四三～四 / 表三二八～六 (RSG) 容許截面積
+const CNS1302_PVC = [
+  {code:16, id:18, area:254.47, off40:101}, {code:20, id:22, area:380.13, off40:152},
+  {code:28, id:28, area:615.75, off40:246}, {code:35, id:35, area:962.11, off40:384},
+  {code:41, id:41, area:1320.25, off40:502}, {code:52, id:52, area:2123.72, off40:816},
+  {code:65, id:67, area:3525.65, off40:1410}, {code:80, id:78, area:4778.36, off40:1892},
+  {code:100, id:100, area:7853.98, off40:3141}, {code:125, id:125, area:12271.85, off40:4908},
+  {code:150, id:148, area:17203.36, off40:6881}, {code:200, id:194, area:29559.25, off40:11823.7}
 ];
-const BUSBAR_TABLE = [[100,"12×2×1"],[160,"20×3×1"],[250,"20×5×1"],[400,"30×5×1"],[630,"40×5×1"],[800,"50×5×1"],[1000,"60×6×1"]];
+const RSG_CONDUITS = [
+  {code:16, area:210.0, off40:84}, {code:22, area:375.0, off40:150}, {code:28, area:627.5, off40:251},
+  {code:36, area:1067.5, off40:427}, {code:42, area:1435.0, off40:574}, {code:54, area:2297.5, off40:919},
+  {code:70, area:3800.0, off40:1520}, {code:82, area:5315.0, off40:2126}, {code:92, area:6890.0, off40:2756},
+  {code:104, area:8885.0, off40:3554}
+];
+
+// 《用戶用電設備裝置規則》(115.11.04) 表二五～二/三/四/五 [<=3條, 4條]、表二五～七周溫係數、表九三～二設備接地線
+const TW_CODE_AMP = {
+  T25_2_M60: {2:[18,16], 3.5:[19,17], 5.5:[28,25], 8:[36,32], 14:[52,47], 22:[65,59], 30:[81,73], 38:[94,85], 50:[108,97], 60:[125,113], 80:[145,131], 100:[173,156], 125:[195,176], 150:[220,198], 200:[251,226], 250:[292,263], 325:[330,297], 400:[373,335.7], 500:[409,368.1]},
+  T25_3_M75: {2:[23,21], 3.5:[24,22], 5.5:[34,31], 8:[46,41], 14:[63,57], 22:[82,74], 30:[101,91], 38:[115,104], 50:[134,121], 60:[155,140], 80:[182,164], 100:[210,189], 125:[239,215], 150:[270,243], 200:[311,280], 250:[359,323], 325:[409,368], 400:[461,414.9], 500:[505,454.5]},
+  T25_4_M90: {2:[28,25], 3.5:[30,27], 5.5:[39,35], 8:[51,46], 14:[74,67], 22:[93,84], 30:[116,104], 38:[130,117], 50:[155,140], 60:[176,158], 80:[208,187], 100:[241,217], 125:[276,248], 150:[308,277], 200:[358,322], 250:[412,371], 325:[469,422], 400:[530,477], 500:[579,521.1]},
+  T25_5_PVC60: {2:[18,16], 3.5:[19,16], 5.5:[25,23], 8:[33,30], 14:[50,40], 22:[60,55], 30:[75,65], 38:[85,75], 50:[100,90], 60:[115,105], 80:[140,125], 100:[160,150], 125:[185,165], 150:[215,190], 200:[251,225], 250:[292,263], 325:[330,297], 400:[373,335.7], 500:[409,368.1]}
+};
+const TW_TEMP_FACTOR = [
+  [-50,10,{60:1.41,75:1.27,90:1.21}], [11,15,{60:1.34,75:1.22,90:1.17}], [16,20,{60:1.26,75:1.17,90:1.13}],
+  [21,25,{60:1.18,75:1.12,90:1.09}], [26,30,{60:1.10,75:1.06,90:1.04}], [31,35,{60:1.00,75:1.00,90:1.00}],
+  [36,40,{60:0.89,75:0.94,90:0.95}], [41,45,{60:0.77,75:0.87,90:0.90}], [46,50,{60:0.63,75:0.79,90:0.85}],
+  [51,55,{60:0.45,75:0.71,90:0.80}]
+];
+const TW_EGC_93_2 = [[20,2.0],[30,3.5],[60,5.5],[100,8],[200,14],[400,22],[600,38],[800,50],[1000,60],[1200,80],[1600,100]];
+
+const BUSBAR_TABLE = [[100,"12×2×1"],[160,"20×3×1"],[250,"20×5×1"],[400,"30×5×1"],[630,"40×5×1"],[800,"50×5×1"],[1000,"60×6×1"],[1600,"60×6×2"]];
 const SC_UNITS = [2.5,5,10,15,20,25,30,50];
 const TR_OPTS = [1,2,3,5,7.5,10,15,20,25,30,50,75,100,150,200,300];
 const UPS_OPTS = [1,1.5,2,2.4,3,5,7.5,10,15,20,30];
@@ -455,6 +511,7 @@ function roundStd(v, arr) { return arr.find(x => x >= v) ?? arr[arr.length - 1];
 function normUnit(u) { const l = (u || "kVA").toLowerCase(); return l === "kw" ? "kW" : (l === "hp" ? "HP" : "kVA"); }
 function toKva(val, unit, pf) { const u = (unit || "kVA").toLowerCase(); return u === "kw" ? val / Math.max(pf, 0.5) : val; }
 function calcAmp(kva, v, ph) { return (kva <= 0 || v <= 0) ? 0 : (is3P(ph) ? (kva * 1000) / (Math.sqrt(3) * v) : (kva * 1000) / v); }
+function fmtArea(a) { return (a === 2 || a === 3.5 || a === 5.5) ? a.toFixed(1) : String(Math.round(a)); }
 function pickNfb(amp, isMotor) {
   const target = Math.max(amp * (isMotor ? 1.25 : 1.15), 15);
   for (let i = 0; i < STD_AT.length; i++) {
@@ -463,16 +520,118 @@ function pickNfb(amp, isMotor) {
       return { af, at, icu: af <= 100 ? "15kA" : (af <= 250 ? "25kA" : "35kA") };
     }
   }
-  return { af: 1000, at: 1000, icu: "50kA" };
-}
-function pickCable(designA, ct) {
-  const row = CABLE_TABLE.find(r => r[0] >= designA) || CABLE_TABLE[CABLE_TABLE.length - 1];
-  return { cond: row[1], gnd: row[2], d: ct === "RSG" ? row[4] : row[3], r: row[5], x: row[6] };
+  return { af: 1600, at: 1600, icu: "50kA" };
 }
 function calcVd(amp, v, ph, dist, r, x, pf) {
   if (amp <= 0 || dist <= 0 || v <= 0) return 0;
   const sinP = Math.sqrt(Math.max(0, 1 - pf * pf));
   return (((is3P(ph) ? Math.sqrt(3) : 2.0) * amp * (r * pf + x * sinP) * (dist / 1000)) / v) * 100;
+}
+function getTempFactor(ambC, effTemp) {
+  const c = Math.min(Math.max(ambC, -20), 55);
+  const row = TW_TEMP_FACTOR.find(r => c >= r[0] && c <= r[1]) || TW_TEMP_FACTOR[5];
+  return row[2][effTemp] || 1.0;
+}
+function pickEgcMm2(at) {
+  const row = TW_EGC_93_2.find(r => at <= r[0]) || TW_EGC_93_2[TW_EGC_93_2.length - 1];
+  return row[1];
+}
+function sizeConduit(items, condType) {
+  const totCnt = items.reduce((s, x) => s + x.cnt, 0);
+  const totArea = items.reduce((s, x) => s + Math.PI * Math.pow(x.od / 2, 2) * x.cnt, 0);
+  const maxOd = Math.max(...items.map(x => x.od));
+  const fillLim = totCnt === 1 ? 0.53 : (totCnt === 2 ? 0.31 : 0.40);
+  const table = condType === "RSG" ? RSG_CONDUITS : CNS1302_PVC;
+  for (const c of table) {
+    if (c.id && c.id <= maxOd) continue;
+    const allow = Math.abs(fillLim - 0.40) < 1e-6 ? Math.min(c.area * 0.40, c.off40) : c.area * fillLim;
+    if (totArea <= allow) {
+      return { code: c.code, fillPct: +((totArea / c.area) * 100).toFixed(1), totArea: +totArea.toFixed(1), allow: +allow.toFixed(1) };
+    }
+  }
+  const last = table[table.length - 1];
+  return { code: last.code, fillPct: +((totArea / last.area) * 100).toFixed(1), totArea: +totArea.toFixed(1), allow: +last.off40.toFixed(1) };
+}
+
+function selectCodeCable({ loadA, designA, at, v, ph, dist, pf, vdLim, cableType, condType, preferMc, allowCtrl2, isMotor, ambC, termLim, hasHarm }) {
+  const ctUp = String(cableType || "XLPE").toUpperCase();
+  const cdUp = String(condType || "PVC").toUpperCase();
+  const dbCt = (ctUp === "PVC" || ctUp === "IV") ? "IV" : ((ctUp === "VV" || ctUp === "CVV") ? "VV" : (ctUp === "FR" ? "FR" : "CV"));
+  const nWires = ph.includes("4W") ? 4 : ((is3P(ph) || ph.includes("3W")) ? 3 : 2);
+  const use4Col = hasHarm && (ph.includes("4W") || (ph.includes("3W") && !is3P(ph)));
+
+  let effTemp = 75, ampTbl = TW_CODE_AMP.T25_3_M75, tblName = "表二五～三(75°C)";
+  if (dbCt === "IV" || dbCt === "VV") {
+    effTemp = 60;
+    if (cdUp === "PVC") { ampTbl = TW_CODE_AMP.T25_5_PVC60; tblName = "表二五～五(PVC管60°C)"; }
+    else { ampTbl = TW_CODE_AMP.T25_2_M60; tblName = "表二五～二(金屬管60°C)"; }
+  } else if (termLim <= 60 && cdUp === "PVC") {
+    effTemp = 60; ampTbl = TW_CODE_AMP.T25_5_PVC60; tblName = "表二五～五(PVC管60°C)";
+  } else if (termLim >= 90) {
+    effTemp = 90; ampTbl = TW_CODE_AMP.T25_4_M90; tblName = "表二五～四(90°C)";
+  }
+
+  const kt = getTempFactor(ambC, effTemp);
+  const egcArea = pickEgcMm2(at);
+  const egcStr = fmtArea(egcArea);
+  const egcOd = PEWC_SPEC.IV_1C[egcArea] || 7.6;
+
+  const baseAreas = [3.5, 5.5, 8, 14, 22, 30, 38, 50, 60, 80, 100, 125, 150, 200, 250, 325, 400, 500];
+  const candAreas = (allowCtrl2 && at <= 15) ? [2, ...baseAreas] : baseAreas;
+  const smallCaps = { 2: 15, 3.5: 20, 5.5: 30 };
+
+  let chosen = null, fallback = null;
+  for (let pSets = 1; pSets <= 6; pSets++) {
+    for (const area of candAreas) {
+      if (pSets > 1 && area < 50) continue;
+      if (pSets === 1 && smallCaps[area] && at > smallCaps[area]) continue;
+
+      let useMc = false, od = null;
+      if (preferMc && pSets === 1 && dbCt !== "IV") {
+        const mcMap = PEWC_SPEC[`${dbCt}_${nWires}C`];
+        if (mcMap && mcMap[area]) { useMc = true; od = mcMap[area]; }
+      }
+      if (!useMc) {
+        const scMap = PEWC_SPEC[`${dbCt === "VV" ? "CV" : dbCt}_1C`];
+        if (!scMap || !scMap[area]) continue;
+        od = scMap[area];
+      }
+
+      const rawAmp = ampTbl[area][use4Col ? 1 : 0];
+      const totAmp = +(rawAmp * kt * pSets).toFixed(1);
+      if (totAmp < designA) continue;
+      if (!isMotor && at > totAmp) {
+        if (area < 325 || at > 800) continue;
+        const prevAt = [...STD_AT].reverse().find(b => b < at) || 0;
+        if (totAmp <= prevAt) continue;
+      }
+
+      const r20 = (useMc ? PEWC_SPEC.R20_MC[area] : null) || PEWC_SPEC.R20_1C[area];
+      const rEff = r20 * (1 + 0.00393 * (effTemp - 20));
+      const xKm = PEWC_SPEC.X_KM[area];
+      const vd = +calcVd(loadA, v, ph, dist, rEff / pSets, xKm / pSets, pf).toFixed(2);
+      const cand = { pSets, area, useMc, od, totAmp, rEff, xKm, vd };
+      fallback = cand;
+      if (vd <= vdLim || dist <= 0) { chosen = cand; break; }
+    }
+    if (chosen) break;
+  }
+  if (!chosen) chosen = fallback;
+
+  const { pSets, area, useMc, od, totAmp, rEff, xKm, vd } = chosen;
+  const condStr = fmtArea(area);
+  const items = useMc
+    ? [{ od, cnt: 1 }, { od: egcOd, cnt: 1 }]
+    : [{ od, cnt: nWires }, { od: egcOd, cnt: 1 }];
+  const cRes = sizeConduit(items, cdUp);
+  const coresPrefix = useMc ? `${nWires}C` : `${nWires}-1C`;
+  const pPre = pSets > 1 ? `${pSets}×` : "";
+  const cableLbl = `${pPre}(${coresPrefix} ${ctUp} ${condStr}, E${egcStr}) ${cdUp} φ${cRes.code}`;
+  const tip = `${tblName}×周溫${ambC}°C(${kt})=${totAmp}A｜太平洋外徑:${coresPrefix}=${od}mm+E=${egcOd}mm｜總面積${cRes.totArea}/${cRes.allow}mm²(占積率${cRes.fillPct}%)`;
+  return {
+    cond: condStr, pSets, gnd: egcStr, d: cRes.code, fillPct: cRes.fillPct,
+    ampacity: totAmp, tblName, cableLbl, tip, r: rEff / pSets, x: xKm / pSets, vd
+  };
 }
 function inferChineseCtrl(name, v) {
   if (/照明分盤|插座分盤|LDP|\d+R\b/i.test(name)) return "需用分電盤(照明分盤 LDP ◢)";
@@ -522,6 +681,9 @@ function getProj() {
     scRatedV: +document.getElementById("scRatedV").value || 280,
     feederDist: +document.getElementById("feederDist").value || 20,
     vdLimit: +document.getElementById("vdLimit").value || 2.0,
+    ambientTemp: +document.getElementById("ambientTemp").value || 35,
+    termTempLimit: +document.getElementById("termTempLimit").value || 75,
+    hasHarmonics: document.getElementById("hasHarmonics").checked,
     hasGen: document.getElementById("hasGen").checked,
     hasAts: document.getElementById("hasAts").checked,
     hasUps: document.getElementById("hasUps").checked,
@@ -534,13 +696,13 @@ function getProj() {
   };
 }
 
-function calcCircuitList(list, sysPh, pf1) {
+function calcCircuitList(list, sysPh, pf1, proj) {
   const phase = { A: 0, B: 0, C: 0 };
   let totalConn = 0, sub110 = 0, ctrlPts = 0, activeCnt = 0;
   const rows = list.map(c => {
     const cm = CTRL_OPTIONS.includes(c.ctrl) ? c.ctrl : inferChineseCtrl(c.desc, c.v);
     if (c.spare || !c.val || c.val <= 0) {
-      return { ...c, ctrl:"無(一般迴路/分盤/備用)", kva:0, amp:0, la:0, lb:0, lc:0, ptag:"-", poles:is3P(c.ph)?3:(sysPh.includes("4W")&&+c.v===110?1:2), af:100, at:15, icu:"15kA", cableLbl:"備用 (SPARE)", vd:0, vdOk:true };
+      return { ...c, ctrl:"無(一般迴路/分盤/備用)", kva:0, amp:0, la:0, lb:0, lc:0, ptag:"-", poles:is3P(c.ph)?3:(sysPh.includes("4W")&&+c.v===110?1:2), af:100, at:15, icu:"15kA", ampacity:0, fillPct:0, cableLbl:"備用 (SPARE)", cableTip:"備用迴路", vd:0, vdOk:true };
     }
     activeCnt++;
     const isCap = cm.includes("電容器組");
@@ -561,14 +723,23 @@ function calcCircuitList(list, sysPh, pf1) {
       else { lc = kva; ptag = sysPh.includes("4W") ? "CN" : "CA"; }
     }
     if (!isCap) { phase.A += la; phase.B += lb; phase.C += lc; }
-    const isMotor = c.unit.toLowerCase() === "hp" || /泵|閥|馬達|主機/.test(c.desc);
+    const isMotor = c.unit.toLowerCase() === "hp" || /泵|閥|馬達|主機|風扇|排風|送風/.test(c.desc);
+    const isSubFeeder = !!c.subId || cm.includes("需用分電盤");
+    const allowCtrl2 = String(c.no).includes("-") || cm.includes("PLC監控信號");
     const nfb = pickNfb(isCap ? amp * 1.35 : amp, isMotor);
-    const cb = pickCable(Math.max(amp * (isCap ? 1.35 : (isMotor ? 1.25 : 1.0)), nfb.at * 0.8), c.cond || "PVC");
-    const vd = +calcVd(amp, +c.v, c.ph, +c.dist || 0, cb.r, cb.x, pf1).toFixed(2);
-    const cores = c.ph.includes("4W") ? "4C" : (is3P(c.ph) ? "3C" : "2C");
-    const poles = is3P(c.ph) ? 3 : (sysPh.includes("4W") && (+c.v === 110 || +c.v === 220) ? 2 : 2);
-    const cableLbl = `(${cores} ${c.cable || "XLPE"} ${cb.cond}, E${cb.gnd}) ${c.cond || "PVC"} φ${cb.d}`;
-    return { ...c, ctrl:cm, kva, amp, la:+la.toFixed(3), lb:+lb.toFixed(3), lc:+lc.toFixed(3), ptag, poles, ...nfb, condMm:cb.cond, cableLbl, vd, vdOk: vd <= 3.0 };
+    const designA = amp * (isCap ? 1.35 : (isMotor ? 1.25 : 1.15));
+    const cb = selectCodeCable({
+      loadA: amp, designA, at: nfb.at, v: +c.v, ph: c.ph, dist: +c.dist || 0, pf: pf1, vdLim: 3.0,
+      cableType: c.cable || "XLPE", condType: c.cond || "PVC",
+      preferMc: !isSubFeeder, allowCtrl2, isMotor,
+      ambC: proj.ambientTemp, termLim: proj.termTempLimit, hasHarm: proj.hasHarmonics
+    });
+    const poles = is3P(c.ph) ? 3 : (sysPh.includes("4W") && +c.v <= 120 ? 1 : 2);
+    return {
+      ...c, ctrl:cm, kva, amp, la:+la.toFixed(3), lb:+lb.toFixed(3), lc:+lc.toFixed(3),
+      ptag, poles, ...nfb, condMm:cb.cond, ampacity:cb.ampacity, fillPct:cb.fillPct,
+      cableLbl:cb.cableLbl, cableTip:cb.tip, vd:cb.vd, vdOk: cb.vd <= 3.0
+    };
   });
   return { rows, phase, totalConn, sub110, ctrlPts, activeCnt };
 }
@@ -578,16 +749,20 @@ function calculateAll() {
 
   // 1) Calculate all Sub-Distribution Panels first & roll up their total kVA into linked Main Panel circuits!
   const calcSubs = subPanels.map(sp => {
-    const res = calcCircuitList(sp.circuits, sp.sysPh, proj.pf1);
+    const res = calcCircuitList(sp.circuits, sp.sysPh, proj.pf1, proj);
     const totalDemand = +res.totalConn.toFixed(2);
     const mainAmp = +calcAmp(totalDemand, +sp.sysV, sp.sysPh).toFixed(2);
     const mainNfb = pickNfb(mainAmp, false);
     const trKva = sp.hasTr ? roundStd(Math.max(totalDemand * 1.15, 5), TR_OPTS) : 0;
     const upAmp = +calcAmp(totalDemand, proj.sysV, proj.sysPh).toFixed(2);
-    const upCb = pickCable(Math.max(upAmp * 1.15, 20), "PVC");
-    const upVd = +calcVd(upAmp, proj.sysV, proj.sysPh, +sp.dist || 20, upCb.r, upCb.x, proj.pf1).toFixed(2);
-    const cores = proj.sysPh.includes("4W") ? "4-1C" : "3-1C";
-    const feederCableLbl = `(${cores} XLPE ${upCb.cond}, E${upCb.gnd}) PVC φ${upCb.d}`;
+    const upNfb = pickNfb(upAmp, false);
+    const upCb = selectCodeCable({
+      loadA: upAmp, designA: upAmp * 1.15, at: upNfb.at, v: proj.sysV, ph: proj.sysPh, dist: +sp.dist || 20,
+      pf: proj.pf1, vdLim: proj.vdLimit, cableType: "XLPE", condType: "PVC",
+      preferMc: false, allowCtrl2: false, isMotor: false,
+      ambC: proj.ambientTemp, termLim: proj.termTempLimit, hasHarm: proj.hasHarmonics
+    });
+    const feederCableLbl = upCb.cableLbl;
     const busSpec = (BUSBAR_TABLE.find(b => b[0] >= mainNfb.at) || BUSBAR_TABLE[BUSBAR_TABLE.length-1])[1];
     const avg = (res.phase.A + res.phase.B + res.phase.C) / 3 || 1;
     const imb = +((Math.max(Math.abs(res.phase.A-avg), Math.abs(res.phase.B-avg), Math.abs(res.phase.C-avg)) / avg) * 100).toFixed(2);
@@ -611,7 +786,9 @@ function calculateAll() {
       sm: {
         totalConn: totalDemand, totalDemand, mainAmp,
         mainAf: mainNfb.af, mainAt: mainNfb.at, mainIcu: mainNfb.icu,
-        trKva, feederCableLbl, mainCableLbl: feederCableLbl, mainVd: upVd, mainVdOk: upVd <= proj.vdLimit,
+        trKva, feederCableLbl, mainCableLbl: feederCableLbl,
+        mainAmpacity: upCb.ampacity, mainFill: upCb.fillPct,
+        mainVd: upCb.vd, mainVdOk: upCb.vd <= proj.vdLimit,
         busSpec, pA:+res.phase.A.toFixed(2), pB:+res.phase.B.toFixed(2), pC:+res.phase.C.toFixed(2),
         imb, imbOk: imb <= 15, ctRatio: "-"
       }
@@ -624,7 +801,7 @@ function calculateAll() {
     (proj.auxInd ? 0.01 : 0) + (proj.auxFan ? 0.19 : 0) + (proj.auxCtrl ? 0.50 : 0)
   ).toFixed(3);
 
-  const mRes = calcCircuitList(circuits, proj.sysPh, proj.pf1);
+  const mRes = calcCircuitList(circuits, proj.sysPh, proj.pf1, proj);
   const trKva = proj.hasUps ? roundStd(Math.max(mRes.sub110 * 1.25, 3), TR_OPTS) : 0;
   let adjConn = mRes.totalConn;
   if (proj.useTrMax && proj.hasUps && mRes.sub110 > 0) adjConn += Math.max(0, trKva - mRes.sub110);
@@ -635,12 +812,22 @@ function calculateAll() {
   const mainAmp = +calcAmp(totalDemand, proj.sysV, proj.sysPh).toFixed(2);
   const mainNfb = pickNfb(mainAmp, false);
   const atsPoles = proj.sysPh.includes("4W") ? 4 : 3;
-  const ksAmp = mainNfb.at <= 100 ? 100 : roundStd(mainNfb.at, [100,150,200,300,400,600,800]);
+  const ksAmp = mainNfb.at <= 100 ? 100 : roundStd(mainNfb.at, [100,150,200,300,400,600,800,1200,1600]);
   const ctPrimary = roundStd(Math.max(mainAmp * 1.25, mainNfb.at), STD_CT);
   const trNfbAt = trKva > 0 ? roundStd(Math.max((trKva * 1000 / 110) * 1.15, 30), STD_AT) : 30;
-  const mainCb = pickCable(Math.max(mainAmp * 1.1, mainNfb.at), "PVC");
-  const emgCb = pickCable(Math.max(mainAmp * 1.1, mainNfb.at), "RSG");
-  const mainVd = +calcVd(mainAmp, proj.sysV, proj.sysPh, proj.feederDist, mainCb.r, mainCb.x, proj.pf1).toFixed(2);
+  const mainCb = selectCodeCable({
+    loadA: mainAmp, designA: mainAmp * 1.15, at: mainNfb.at, v: proj.sysV, ph: proj.sysPh, dist: proj.feederDist,
+    pf: proj.pf1, vdLim: proj.vdLimit, cableType: "XLPE", condType: "PVC",
+    preferMc: false, allowCtrl2: false, isMotor: false,
+    ambC: proj.ambientTemp, termLim: proj.termTempLimit, hasHarm: proj.hasHarmonics
+  });
+  const emgCb = selectCodeCable({
+    loadA: mainAmp, designA: mainAmp * 1.15, at: mainNfb.at, v: proj.sysV, ph: proj.sysPh, dist: proj.feederDist,
+    pf: proj.pf1, vdLim: proj.vdLimit, cableType: "FR", condType: "RSG",
+    preferMc: false, allowCtrl2: false, isMotor: false,
+    ambC: proj.ambientTemp, termLim: proj.termTempLimit, hasHarm: proj.hasHarmonics
+  });
+  const mainVd = mainCb.vd;
   const busSpec = (BUSBAR_TABLE.find(b => b[0] >= mainNfb.at) || BUSBAR_TABLE[BUSBAR_TABLE.length-1])[1];
   const avg = (mRes.phase.A + mRes.phase.B + mRes.phase.C) / 3 || 1;
   const imb = +((Math.max(Math.abs(mRes.phase.A-avg), Math.abs(mRes.phase.B-avg), Math.abs(mRes.phase.C-avg)) / avg) * 100).toFixed(2);
@@ -652,8 +839,10 @@ function calculateAll() {
   const upsKva = proj.hasUps ? roundStd(Math.max(1.5, mRes.sub110 * 0.5), UPS_OPTS) : 0;
   const dgKw = (proj.hasGen || proj.hasAts) ? roundStd(Math.max(totalDemand * proj.pf1 * 1.25, 10), DG_OPTS) : 0;
   const cPrefix = proj.sysPh.includes("3W") ? "3-1C" : "4-1C";
-  const mainCableLbl = `(${cPrefix} XLPE ${mainCb.cond}, E${mainCb.gnd}) φ${mainCb.d}`;
-  const emgCableLbl = `(${cPrefix} FR ${emgCb.cond}, E${emgCb.gnd}) RSG φ${emgCb.d}`;
+  const mpPre = mainCb.pSets > 1 ? `${mainCb.pSets}×` : "";
+  const epPre = emgCb.pSets > 1 ? `${emgCb.pSets}×` : "";
+  const mainCableLbl = `${mpPre}(${cPrefix} XLPE ${mainCb.cond}, E${mainCb.gnd}) φ${mainCb.d}`;
+  const emgCableLbl = `${epPre}(${cPrefix} FR ${emgCb.cond}, E${emgCb.gnd}) RSG φ${emgCb.d}`;
 
   return {
     proj,
@@ -663,7 +852,8 @@ function calculateAll() {
       totalConn:+mRes.totalConn.toFixed(2), auxKva, totalDemand, mainAmp,
       mainAf:mainNfb.af, mainAt:mainNfb.at, mainIcu:mainNfb.icu, atsPoles,
       ksAmp, ctRatio:`${ctPrimary}/5A`, trNfbAt,
-      mainCableLbl, emgCableLbl, mainGnd:mainCb.gnd, mainVd, mainVdOk: mainVd <= proj.vdLimit,
+      mainCableLbl, emgCableLbl, mainGnd:mainCb.gnd, mainAmpacity:mainCb.ampacity, mainTbl:mainCb.tblName, mainFill:mainCb.fillPct,
+      mainVd, mainVdOk: mainVd <= proj.vdLimit,
       busSpec, pA:+mRes.phase.A.toFixed(2), pB:+mRes.phase.B.toFixed(2), pC:+mRes.phase.C.toFixed(2),
       imb, imbOk: imb <= 15, tanDiff, scSys, scRated, scUnit, scSteps:2,
       trKva, upsKva, dgKw, sub110:+mRes.sub110.toFixed(2), usedTerm, spareTerm
@@ -902,6 +1092,7 @@ function editField(i, key, val) {
   const list = getActiveList();
   if (key === "val" || key === "qty" || key === "v" || key === "dist") list[i][key] = +val;
   else if (key === "bk") { list[i][key] = val; list[i].spare = (val === "SPARE"); }
+  else if (key === "cableCond") { const [cb, cd] = val.split("|"); list[i].cable = cb; list[i].cond = cd; }
   else list[i][key] = val;
   updateAndRender();
 }
@@ -987,12 +1178,20 @@ function renderKPIs({ proj, sm, calcSubs }) {
     document.getElementById("val"+k).textContent = `${val} kVA`;
   });
   document.getElementById("specStrip").innerHTML =
-    `<strong>圖例與規範檢核：</strong>雙迴路一次側 <code>ATS(市電N.C+發電機N.O+M/E連鎖)</code>｜雙繞組鋸齒 <code>1φPT×3</code>→<code>3-2A</code>→<code>VS/VM 直連 APFR 與 PM</code>｜盤體虛線外框＋出線端子 <code>⊘(c2)</code>＋接地排 <code>E8054[o o]</code>｜需用分電盤 <code>⊠ PDP</code> / <code>◢ LDP</code>｜銅排 ${sm.busSpec} (R紅/S黑/T藍/N白)`;
+    `<strong>法規與圖例檢核（115.11.04 用戶用電設備裝置規則）：</strong><code>${esc(sm.mainTbl)}</code>｜周溫 <code>${proj.ambientTemp}°C</code>｜幹線容許 <code>${sm.mainAmpacity}A</code>｜管占積率 <code>${sm.mainFill}%</code>｜雙迴路 <code>ATS(市電N.C+發電機N.O+M/E連鎖)</code>｜<code>1φPT×3</code>→<code>VS/VM 直連 APFR 與 PM</code>｜接地排 <code>E8054[o o]</code>｜銅排 ${sm.busSpec}`;
   const ok = sm.mainVdOk && sm.imbOk;
   const b = document.getElementById("statusBadge");
   b.className = "badge " + (ok ? "badge-ok" : "badge-warn");
   b.textContent = ok ? "全項檢核 OK" : "有項目需檢核 (壓降/不平衡)";
 }
+
+const CABLE_COND_OPTS = [
+  ["XLPE|PVC", "XLPE/PVC管"],
+  ["PVC|PVC", "PVC線/PVC管"],
+  ["CVV|PVC", "CVV/PVC管"],
+  ["FR|RSG", "FR耐燃/RSG"],
+  ["XLPE|RSG", "XLPE/RSG"]
+];
 
 function renderTable({ proj, rows, calcSubs }) {
   let activeRows = rows;
@@ -1008,6 +1207,7 @@ function renderTable({ proj, rows, calcSubs }) {
   document.getElementById("circuitCount").textContent = `共 ${activeRows.length} 迴路`;
   document.getElementById("circuitBody").innerHTML = activeRows.map((r, i) => {
     const isLinked = activePanelKey === "MAIN" && !!r.subId;
+    const ccKey = `${r.cable || "XLPE"}|${r.cond || "PVC"}`;
     return `
     <tr class="${isLinked ? "sp-linked" : ""}">
       <td><input value="${esc(r.no)}" style="width:34px;" onchange="editField(${i},'no',this.value)" /></td>
@@ -1022,6 +1222,7 @@ function renderTable({ proj, rows, calcSubs }) {
       <td><select onchange="editField(${i},'ph',this.value)">${["1φ-2W","3φ-3W","3φ-4W"].map(p=>`<option ${r.ph===p?"selected":""}>${p}</option>`).join("")}</select></td>
       <td><input type="number" step="0.5" value="${r.dist}" style="width:45px;" onchange="editField(${i},'dist',this.value)" /></td>
       <td><select onchange="editField(${i},'bk',this.value)">${["ELCB","NFB","SPARE"].map(b=>`<option ${r.bk===b?"selected":""}>${b}</option>`).join("")}</select></td>
+      <td><select onchange="editField(${i},'cableCond',this.value)">${CABLE_COND_OPTS.map(([kv,lb])=>`<option value="${kv}" ${ccKey===kv?"selected":""}>${lb}</option>`).join("")}</select></td>
       <td>
         <select style="width:198px;text-align:left;" onchange="editField(${i},'ctrl',this.value)">
           ${CTRL_OPTIONS.map(opt=>`<option value="${opt}" ${r.ctrl===opt?"selected":""}>${opt}</option>`).join("")}
@@ -1030,7 +1231,7 @@ function renderTable({ proj, rows, calcSubs }) {
       <td><strong>${r.spare?"-":r.kva.toFixed(2)}</strong></td>
       <td>${r.spare?"-":r.amp.toFixed(1)}</td>
       <td style="color:#0284c7;font-weight:700;">${r.ptag}</td>
-      <td style="text-align:left;">${esc(r.cableLbl)}</td>
+      <td title="${esc(r.cableTip||'')}" style="text-align:left;cursor:help;">${esc(r.cableLbl)}</td>
       <td style="color:${r.vdOk?"#166534":"#991b1b"};font-weight:700;">${r.spare?"-":r.vd.toFixed(2)+"%"}</td>
       <td class="no-print"><button class="btn-danger" onclick="delCircuit(${i})">×</button></td>
     </tr>`;
@@ -1894,6 +2095,7 @@ function downloadLSP() {
 function downloadExcel() {
   const { proj, rows, calcSubs, sm } = lastCalc;
   const x = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const codeNote = `依據《用戶用電設備裝置規則》115.11.04版 (${sm.mainTbl} / 周溫${proj.ambientTemp}°C)`;
   const buildSheetXml = (sheetName, titleStr, listRows, sumObj, sysSpec, brkSpec, ctrlSpec, cableSpec, distVal, vdVal) => {
     const rXml = listRows.map(r => `<Row>
       <Cell><Data ss:Type="String">${x(r.no)}</Data></Cell>
@@ -1910,13 +2112,15 @@ function downloadExcel() {
       <Cell><Data ss:Type="String">${x(r.spare?"備用":r.bk+" "+r.poles+"P "+r.at+"AT")}</Data></Cell>
       <Cell><Data ss:Type="String">${x(r.spare?"備用":r.ctrl)}</Data></Cell>
       <Cell><Data ss:Type="String">${x(r.cableLbl)}</Data></Cell>
+      <Cell><Data ss:Type="Number">${r.spare?0:(r.ampacity||0)}</Data></Cell>
+      <Cell><Data ss:Type="Number">${r.spare?0:(r.fillPct||0)}</Data></Cell>
       <Cell><Data ss:Type="Number">${r.dist||0}</Data></Cell>
       <Cell><Data ss:Type="Number">${r.spare?0:r.vd}</Data></Cell>
     </Row>`).join("");
     const n = Math.max(listRows.length, 1);
     return `<Worksheet ss:Name="${x(sheetName.slice(0,31))}"><Table>
-      <Row><Cell><Data ss:Type="String">${x(titleStr)}</Data></Cell></Row>
-      <Row ss:StyleID="hdr">${["迴路","負載名稱","額定值","單位","數量","kVA","電流(A)","A相","B相","C相","電壓/相線","斷路器","控制說明","線徑/管徑","距離(m)","壓降%"].map(h=>`<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>
+      <Row><Cell><Data ss:Type="String">${x(titleStr + " — " + codeNote)}</Data></Cell></Row>
+      <Row ss:StyleID="hdr">${["迴路","負載名稱","額定值","單位","數量","kVA","電流(A)","A相","B相","C相","電壓/相線","斷路器","控制說明","線徑/管徑","容許安培(A)","管占積率%","距離(m)","壓降%"].map(h=>`<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>
       ${rXml}
       <Row ss:StyleID="tot">
         <Cell><Data ss:Type="String">合計</Data></Cell>
@@ -1931,6 +2135,8 @@ function downloadExcel() {
         <Cell><Data ss:Type="String">${x(brkSpec)}</Data></Cell>
         <Cell><Data ss:Type="String">${x(ctrlSpec)}</Data></Cell>
         <Cell><Data ss:Type="String">${x(cableSpec)}</Data></Cell>
+        <Cell><Data ss:Type="Number">${sumObj.mainAmpacity||0}</Data></Cell>
+        <Cell><Data ss:Type="Number">${sumObj.mainFill||0}</Data></Cell>
         <Cell><Data ss:Type="Number">${distVal}</Data></Cell>
         <Cell><Data ss:Type="Number">${vdVal}</Data></Cell>
       </Row>

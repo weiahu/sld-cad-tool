@@ -1,0 +1,2528 @@
+{
+  "metadata": {
+    "regulation_name": "用戶用電設備裝置規則（原名：屋內線路裝置規則）",
+    "authority": "經濟部",
+    "amendment_date": "民國 115 年 11 月 04 日 (2026-11-04)",
+    "source": "全國法規資料庫 (https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0030018)",
+    "reference_ambient_temp_lv_c": 35,
+    "reference_ambient_temp_mv_air_c": 35,
+    "reference_soil_temp_mv_underground_c": 20,
+    "legacy_table_mapping": {
+      "表二五～一": "舊第16條 表一六～一（導線絕緣物之最高容許溫度）",
+      "表二五～二": "舊第16條 表一六～三（金屬導線管配線 60°C）",
+      "表二五～三": "舊第16條 表一六～四（金屬導線管配線 75°C）",
+      "表二五～四": "舊第16條 表一六～六（金屬導線管配線 90°C）",
+      "表二五～五": "舊第16條 表一六～七（PVC 管配線 60°C）",
+      "表二五～六": "舊第16條 表一六～八（同一導線管或電纜多條載流導線修正係數）",
+      "表二五～七": "舊第16條 表一六～九（周圍溫度非 35°C 修正係數）",
+      "表九三～二": "舊第26條 表二六～二（設備接地導線線徑）",
+      "表三四三～一": "舊表二四四～一（非金屬導線管管徑之選定）"
+    }
+  },
+  "catalog_vs_code_clarification": {
+    "why_pewc_iv_catalog_differs": "太平洋『600V PVC電線 (IV)』型錄所列安全電流（如 2.0mm=35A、14mm²=88A、500mm²=842A）為 CNS 679 單條導線於自由空氣中散熱之參考值；實際配電工程穿入導線管槽時，必須依《用戶用電設備裝置規則》第 25 條查表（如 2.0mm 穿 PVC 管為 18A 且斷路器上限 15A；14mm² 穿 PVC 管為 50A、穿金屬管為 52A）。",
+    "cable_type_insulation_temp_mapping": {
+      "IV": {
+        "insulation": "PVC",
+        "max_temp_c": 60,
+        "table_metal_or_cable": "表二五～二",
+        "table_pvc_conduit": "表二五～五"
+      },
+      "VVF": {
+        "insulation": "PVC",
+        "max_temp_c": 60,
+        "table_metal_or_cable": "表二五～二",
+        "table_pvc_conduit": "表二五～五"
+      },
+      "VV": {
+        "insulation": "PVC",
+        "max_temp_c": 60,
+        "table_metal_or_cable": "表二五～二",
+        "table_pvc_conduit": "表二五～五"
+      },
+      "HIV_or_PE": {
+        "insulation": "耐熱PVC / PE",
+        "max_temp_c": 75,
+        "table_metal_or_cable": "表二五～三",
+        "table_pvc_conduit": "表二五～五 (若為耐溫90°C以上HDPE管得用表二五～三)"
+      },
+      "CV": {
+        "insulation": "XLPE (交連聚乙烯)",
+        "max_temp_c": 90,
+        "table_metal_or_cable": "表二五～四 (90°C；惟若斷路器/設備端子額定為75°C，依第23條第4款應以表二五～三 75°C 檢核)",
+        "table_pvc_conduit": "嚴格依第23條第4款及第25條第3款（CNS 1302 PVC管耐溫60°C限制）採表二五～五(60°C)；若穿耐溫90°C之HDPE管採表二五～三(75°C)；若採電纜露明/金屬管槽配線採表二五～四(90°C)"
+      },
+      "FR": {
+        "insulation": "耐燃層 + XLPE (90°C)",
+        "max_temp_c": 90,
+        "table_metal_or_cable": "表二五～四 (90°C；若端子限75°C則依表二五～三)",
+        "table_pvc_conduit": "同 CV 電纜（消防緊急電源依法規通常配金屬管/耐燃管槽或電纜架，適用表二五～四或表三六二系列）"
+      }
+    }
+  },
+  "design_rules": {
+    "voltage_drop_art7": {
+      "article": "第 7 條",
+      "feeder_max_pct": 3.0,
+      "branch_max_pct": 3.0,
+      "combined_max_pct": 5.0
+    },
+    "min_conductor_size_art19": {
+      "article": "第 19 條",
+      "min_solid_dia_mm": 2.0,
+      "min_stranded_area_mm2": 3.5,
+      "motor_branch_multiplier": 1.25
+    },
+    "parallel_conductors_art22": {
+      "article": "第 22 條",
+      "min_area_mm2_for_parallel": 50.0,
+      "note": "50mm² 以上始得並聯；各並聯導線長度、材質、截面積、絕緣及裝設法須相同；每管接地線均須依第93條完整配置不得縮小。"
+    },
+    "lowest_temperature_rating_art23_4": {
+      "article": "第 23 條第 4 款",
+      "rule": "與導線安培容量有關聯之溫度額定，應以其配電裝置及用電器具之接線端子、導線、導線管或用電器具之運轉溫度額定中最低者為準。"
+    },
+    "neher_mcgrath_formula_art25_4": {
+      "article": "第 25 條第 4 款",
+      "formula": "I = sqrt((Tc - Ta) / (Rdc * (1 + Yc) * Rca)) * 10^3",
+      "variables": {
+        "Tc": "導線絕緣物最高容許溫度 (°C)",
+        "Ta": "周圍溫度 (°C)",
+        "Rdc": "在 Tc 溫度下，導線長度 305mm 之直流電阻 (μΩ)",
+        "Yc": "集膚效應與近接效應引起之交流電阻成分",
+        "Rca": "導線與周圍溫度間之熱阻 (°C·305mm/W)"
+      }
+    },
+    "current_carrying_count_art25_6": {
+      "article": "第 25 條第 6 款",
+      "excluded_by_default": [
+        "被接地導線 (中性線 N)",
+        "設備接地導線 (E/G)",
+        "控制線",
+        "信號線"
+      ],
+      "harmonic_exception": "單相三線式 (1Φ3W) 或三相四線式 (3Φ4W) 電路被接地導線有諧波電流存在者，應視為載流導線計入。"
+    },
+    "mixed_route_short_segment_art25_8": {
+      "article": "第 25 條第 8 款",
+      "rule": "同一回路適用不同安培容量時取最低者；但較低安培容量區段合計長度 <= 3m 且 <= 全回路長度 10% 者，得適用較高安培容量。"
+    },
+    "continuous_load_art38_50": {
+      "articles": [
+        "第 38 條第 4 款",
+        "第 50 條第 2 款"
+      ],
+      "continuous_load_multiplier": 1.25,
+      "definition": "持續達 3 小時以上之最大電流負載為連續負載，導線安培容量及過電流保護裝置額定不得小於 (1.25 × 連續負載 + 1.0 × 非連續負載)。"
+    },
+    "overcurrent_protection_art79": {
+      "article": "第 79 條",
+      "standard_breaker_at_ratings": [
+        15,
+        20,
+        30,
+        40,
+        50,
+        60,
+        75,
+        100,
+        125,
+        150,
+        175,
+        200,
+        225,
+        250,
+        300,
+        350,
+        400,
+        500,
+        600,
+        700,
+        800,
+        1000,
+        1200,
+        1600,
+        2000,
+        2500,
+        3000,
+        4000,
+        5000,
+        6300
+      ],
+      "next_higher_rating_allowed_up_to_a": 800,
+      "small_wire_max_ocpd_a": {
+        "solid_2.0mm": 15,
+        "stranded_3.5mm2": 20,
+        "stranded_5.5mm2": 30
+      }
+    }
+  },
+  "lv_tables": {
+    "table_25_1_insulation_max_temp": [
+      {
+        "wire_type": "PVC導線 (IV / VV / VVF)",
+        "insulation": "聚氯乙烯 (PVC)",
+        "max_temp_c": 60
+      },
+      {
+        "wire_type": "RB導線",
+        "insulation": "橡膠 (Rubber)",
+        "max_temp_c": 60
+      },
+      {
+        "wire_type": "耐熱PVC導線 (HIV)",
+        "insulation": "耐熱聚氯乙烯 (HIV)",
+        "max_temp_c": 75
+      },
+      {
+        "wire_type": "PE導線",
+        "insulation": "聚乙烯 (PE)",
+        "max_temp_c": 75
+      },
+      {
+        "wire_type": "SBR導線",
+        "insulation": "苯乙烯丁二烯橡膠",
+        "max_temp_c": 75
+      },
+      {
+        "wire_type": "聚氯丁二烯橡膠導線",
+        "insulation": "聚氯丁二烯橡膠",
+        "max_temp_c": 75
+      },
+      {
+        "wire_type": "EP橡膠導線",
+        "insulation": "乙丙烯橡膠 (EPR)",
+        "max_temp_c": 90
+      },
+      {
+        "wire_type": "交連PE導線 (CV / XLPE / FR)",
+        "insulation": "交連聚乙烯 (XLPE)",
+        "max_temp_c": 90
+      },
+      {
+        "wire_type": "氯磺化聚乙烯橡膠導線",
+        "insulation": "氯磺化聚乙烯橡膠",
+        "max_temp_c": 90
+      }
+    ],
+    "table_25_2_metal_conduit_60c": {
+      "title": "表二五～二 金屬導線管配線之導線安培容量（絕緣物 60°C，周溫 35°C）",
+      "notes": [
+        "本表亦適用於金屬可撓導線管、金屬導線槽及電纜之配線。",
+        "電纜裝設於額定耐受溫度達 75°C 以上之 HDPE 管、非金屬可撓導線管、非金屬導線槽之配線，亦得適用本表規定。"
+      ],
+      "rows": [
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 1.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 13,
+            "4": 12,
+            "5_to_6": 11,
+            "7_to_9": 9
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.0,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 18,
+            "4": 16,
+            "5_to_6": 14,
+            "7_to_9": 12
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 27,
+            "4": 25,
+            "5_to_6": 22,
+            "7_to_9": 19
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 3.5,
+          "stranding": "7/0.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 19,
+            "4": 17,
+            "5_to_6": 15,
+            "7_to_9": 13
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 5.5,
+          "stranding": "7/1.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 28,
+            "4": 25,
+            "5_to_6": 22,
+            "7_to_9": 20
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 8,
+          "stranding": "7/1.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 36,
+            "4": 32,
+            "5_to_6": 29,
+            "7_to_9": 25
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 14,
+          "stranding": "7/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 52,
+            "4": 47,
+            "5_to_6": 42,
+            "7_to_9": 36
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 22,
+          "stranding": "7/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 65,
+            "4": 59,
+            "5_to_6": 52,
+            "7_to_9": 46
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 30,
+          "stranding": "7/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 81,
+            "4": 73,
+            "5_to_6": 65,
+            "7_to_9": 57
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 38,
+          "stranding": "7/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 94,
+            "4": 85,
+            "5_to_6": 75,
+            "7_to_9": 66
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 50,
+          "stranding": "19/1.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 108,
+            "4": 97,
+            "5_to_6": 86,
+            "7_to_9": 76
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 60,
+          "stranding": "19/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 125,
+            "4": 113,
+            "5_to_6": 100,
+            "7_to_9": 88
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 80,
+          "stranding": "19/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 145,
+            "4": 131,
+            "5_to_6": 116,
+            "7_to_9": 102
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 100,
+          "stranding": "19/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 173,
+            "4": 156,
+            "5_to_6": 138,
+            "7_to_9": 121
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 125,
+          "stranding": "19/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 195,
+            "4": 176,
+            "5_to_6": 156,
+            "7_to_9": 137
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 150,
+          "stranding": "37/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 220,
+            "4": 198,
+            "5_to_6": 176,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 200,
+          "stranding": "37/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 251,
+            "4": 226,
+            "5_to_6": 201,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 250,
+          "stranding": "61/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 292,
+            "4": 263,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 325,
+          "stranding": "61/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 330,
+            "4": 297,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 400,
+          "stranding": "61/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 373,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 500,
+          "stranding": "61/3.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 409,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        }
+      ]
+    },
+    "table_25_3_metal_conduit_75c": {
+      "title": "表二五～三 金屬導線管配線之導線安培容量（絕緣物 75°C，周溫 35°C）",
+      "notes": [
+        "本表亦適用於金屬可撓導線管、金屬導線槽及電纜之配線。",
+        "電纜裝設於額定耐受溫度達 90°C 以上之 HDPE 管、非金屬可撓導線管、非金屬導線槽之配線，亦得適用本表規定。"
+      ],
+      "rows": [
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 1.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 19,
+            "4": 17,
+            "5_to_6": 15,
+            "7_to_9": 13
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.0,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 23,
+            "4": 21,
+            "5_to_6": 18,
+            "7_to_9": 16
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 33,
+            "4": 30,
+            "5_to_6": 26,
+            "7_to_9": 23
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 3.5,
+          "stranding": "7/0.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 24,
+            "4": 22,
+            "5_to_6": 19,
+            "7_to_9": 17
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 5.5,
+          "stranding": "7/1.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 34,
+            "4": 31,
+            "5_to_6": 27,
+            "7_to_9": 24
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 8,
+          "stranding": "7/1.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 46,
+            "4": 41,
+            "5_to_6": 37,
+            "7_to_9": 32
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 14,
+          "stranding": "7/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 63,
+            "4": 57,
+            "5_to_6": 50,
+            "7_to_9": 44
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 22,
+          "stranding": "7/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 82,
+            "4": 74,
+            "5_to_6": 66,
+            "7_to_9": 57
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 30,
+          "stranding": "7/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 101,
+            "4": 91,
+            "5_to_6": 81,
+            "7_to_9": 71
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 38,
+          "stranding": "7/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 115,
+            "4": 104,
+            "5_to_6": 92,
+            "7_to_9": 81
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 50,
+          "stranding": "19/1.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 134,
+            "4": 121,
+            "5_to_6": 107,
+            "7_to_9": 94
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 60,
+          "stranding": "19/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 155,
+            "4": 140,
+            "5_to_6": 124,
+            "7_to_9": 109
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 80,
+          "stranding": "19/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 182,
+            "4": 164,
+            "5_to_6": 146,
+            "7_to_9": 127
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 100,
+          "stranding": "19/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 210,
+            "4": 189,
+            "5_to_6": 168,
+            "7_to_9": 147
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 125,
+          "stranding": "19/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 239,
+            "4": 215,
+            "5_to_6": 191,
+            "7_to_9": 167
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 150,
+          "stranding": "37/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 270,
+            "4": 243,
+            "5_to_6": 216,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 200,
+          "stranding": "37/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 311,
+            "4": 280,
+            "5_to_6": 249,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 250,
+          "stranding": "61/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 359,
+            "4": 323,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 325,
+          "stranding": "61/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 409,
+            "4": 368,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 400,
+          "stranding": "61/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 461,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 500,
+          "stranding": "61/3.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 505,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        }
+      ]
+    },
+    "table_25_4_metal_conduit_90c": {
+      "title": "表二五～四 金屬導線管配線之導線安培容量（絕緣物 90°C，周溫 35°C）",
+      "notes": [
+        "本表亦適用於金屬可撓導線管、金屬導線槽及電纜之配線。"
+      ],
+      "rows": [
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 1.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 24,
+            "4": 21,
+            "5_to_6": 19,
+            "7_to_9": 17
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.0,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 28,
+            "4": 25,
+            "5_to_6": 22,
+            "7_to_9": 20
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 39,
+            "4": 35,
+            "5_to_6": 31,
+            "7_to_9": 27
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 3.5,
+          "stranding": "7/0.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 30,
+            "4": 27,
+            "5_to_6": 24,
+            "7_to_9": 21
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 5.5,
+          "stranding": "7/1.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 39,
+            "4": 35,
+            "5_to_6": 31,
+            "7_to_9": 27
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 8,
+          "stranding": "7/1.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 51,
+            "4": 46,
+            "5_to_6": 41,
+            "7_to_9": 36
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 14,
+          "stranding": "7/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 74,
+            "4": 67,
+            "5_to_6": 59,
+            "7_to_9": 52
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 22,
+          "stranding": "7/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 93,
+            "4": 84,
+            "5_to_6": 74,
+            "7_to_9": 65
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 30,
+          "stranding": "7/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 116,
+            "4": 104,
+            "5_to_6": 93,
+            "7_to_9": 81
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 38,
+          "stranding": "7/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 130,
+            "4": 117,
+            "5_to_6": 104,
+            "7_to_9": 91
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 50,
+          "stranding": "19/1.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 155,
+            "4": 140,
+            "5_to_6": 124,
+            "7_to_9": 109
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 60,
+          "stranding": "19/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 176,
+            "4": 158,
+            "5_to_6": 141,
+            "7_to_9": 123
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 80,
+          "stranding": "19/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 208,
+            "4": 187,
+            "5_to_6": 166,
+            "7_to_9": 146
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 100,
+          "stranding": "19/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 241,
+            "4": 217,
+            "5_to_6": 193,
+            "7_to_9": 169
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 125,
+          "stranding": "19/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 276,
+            "4": 248,
+            "5_to_6": 221,
+            "7_to_9": 193
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 150,
+          "stranding": "37/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 308,
+            "4": 277,
+            "5_to_6": 246,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 200,
+          "stranding": "37/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 358,
+            "4": 322,
+            "5_to_6": 286,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 250,
+          "stranding": "61/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 412,
+            "4": 371,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 325,
+          "stranding": "61/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 469,
+            "4": 422,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 400,
+          "stranding": "61/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 530,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 500,
+          "stranding": "61/3.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 579,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        }
+      ]
+    },
+    "table_25_5_pvc_conduit_60c": {
+      "title": "表二五～五 PVC 管配線之導線安培容量（絕緣物 60°C，周溫 35°C）",
+      "notes": [
+        "本表亦適用於額定耐受溫度達 60°C 之 HDPE 管、非金屬可撓導線管及非金屬導線槽之配線。"
+      ],
+      "rows": [
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 1.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 13,
+            "4": 12,
+            "5_to_6": 10,
+            "7_to_9": 9
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.0,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 18,
+            "4": 16,
+            "5_to_6": 14,
+            "7_to_9": 12
+          }
+        },
+        {
+          "conductor_form": "solid",
+          "solid_dia_mm": 2.6,
+          "nominal_area_mm2": null,
+          "stranding": "1/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 24,
+            "4": 22,
+            "5_to_6": 19,
+            "7_to_9": 16
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 3.5,
+          "stranding": "7/0.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 19,
+            "4": 16,
+            "5_to_6": 14,
+            "7_to_9": 12
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 5.5,
+          "stranding": "7/1.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 25,
+            "4": 23,
+            "5_to_6": 20,
+            "7_to_9": 17
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 8,
+          "stranding": "7/1.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 33,
+            "4": 30,
+            "5_to_6": 25,
+            "7_to_9": 20
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 14,
+          "stranding": "7/1.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 50,
+            "4": 40,
+            "5_to_6": 35,
+            "7_to_9": 30
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 22,
+          "stranding": "7/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 60,
+            "4": 55,
+            "5_to_6": 50,
+            "7_to_9": 40
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 30,
+          "stranding": "7/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 75,
+            "4": 65,
+            "5_to_6": 55,
+            "7_to_9": 50
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 38,
+          "stranding": "7/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 85,
+            "4": 75,
+            "5_to_6": 65,
+            "7_to_9": 55
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 50,
+          "stranding": "19/1.8",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 100,
+            "4": 90,
+            "5_to_6": 80,
+            "7_to_9": 65
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 60,
+          "stranding": "19/2.0",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 115,
+            "4": 105,
+            "5_to_6": 90,
+            "7_to_9": 75
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 80,
+          "stranding": "19/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 140,
+            "4": 125,
+            "5_to_6": 105,
+            "7_to_9": 90
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 100,
+          "stranding": "19/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 160,
+            "4": 150,
+            "5_to_6": 125,
+            "7_to_9": 105
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 125,
+          "stranding": "19/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 185,
+            "4": 165,
+            "5_to_6": 140,
+            "7_to_9": 120
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 150,
+          "stranding": "37/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 215,
+            "4": 190,
+            "5_to_6": 165,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 200,
+          "stranding": "37/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 251,
+            "4": 225,
+            "5_to_6": 200,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 250,
+          "stranding": "61/2.3",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 292,
+            "4": 263,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 325,
+          "stranding": "61/2.6",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 330,
+            "4": 297,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 400,
+          "stranding": "61/2.9",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 373,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        },
+        {
+          "conductor_form": "stranded",
+          "solid_dia_mm": null,
+          "nominal_area_mm2": 500,
+          "stranding": "61/3.2",
+          "ampacity_by_current_carrying_conductors": {
+            "3_or_less": 409,
+            "4": null,
+            "5_to_6": null,
+            "7_to_9": null
+          }
+        }
+      ]
+    },
+    "table_25_6_multi_conductor_derating": [
+      {
+        "min_conductors": 1,
+        "max_conductors": 3,
+        "factor": 1.0
+      },
+      {
+        "min_conductors": 4,
+        "max_conductors": 4,
+        "factor": 0.9,
+        "note": "已查表二五～二至五之 4~9 條欄者免再乘本表"
+      },
+      {
+        "min_conductors": 5,
+        "max_conductors": 6,
+        "factor": 0.8,
+        "note": "已查表二五～二至五之 4~9 條欄者免再乘本表"
+      },
+      {
+        "min_conductors": 7,
+        "max_conductors": 9,
+        "factor": 0.7,
+        "note": "已查表二五～二至五之 4~9 條欄者免再乘本表"
+      },
+      {
+        "min_conductors": 10,
+        "max_conductors": 20,
+        "factor": 0.5
+      },
+      {
+        "min_conductors": 21,
+        "max_conductors": 30,
+        "factor": 0.45
+      },
+      {
+        "min_conductors": 31,
+        "max_conductors": 40,
+        "factor": 0.4
+      },
+      {
+        "min_conductors": 41,
+        "max_conductors": 9999,
+        "factor": 0.35
+      }
+    ],
+    "table_25_7_ambient_temp_correction": [
+      {
+        "temp_min_c": -50,
+        "temp_max_c": 10,
+        "factor_60c": 1.41,
+        "factor_75c": 1.27,
+        "factor_90c": 1.21
+      },
+      {
+        "temp_min_c": 11,
+        "temp_max_c": 15,
+        "factor_60c": 1.34,
+        "factor_75c": 1.22,
+        "factor_90c": 1.17
+      },
+      {
+        "temp_min_c": 16,
+        "temp_max_c": 20,
+        "factor_60c": 1.26,
+        "factor_75c": 1.17,
+        "factor_90c": 1.13
+      },
+      {
+        "temp_min_c": 21,
+        "temp_max_c": 25,
+        "factor_60c": 1.18,
+        "factor_75c": 1.12,
+        "factor_90c": 1.09
+      },
+      {
+        "temp_min_c": 26,
+        "temp_max_c": 30,
+        "factor_60c": 1.1,
+        "factor_75c": 1.06,
+        "factor_90c": 1.04
+      },
+      {
+        "temp_min_c": 31,
+        "temp_max_c": 35,
+        "factor_60c": 1.0,
+        "factor_75c": 1.0,
+        "factor_90c": 1.0
+      },
+      {
+        "temp_min_c": 36,
+        "temp_max_c": 40,
+        "factor_60c": 0.89,
+        "factor_75c": 0.94,
+        "factor_90c": 0.95
+      },
+      {
+        "temp_min_c": 41,
+        "temp_max_c": 45,
+        "factor_60c": 0.77,
+        "factor_75c": 0.87,
+        "factor_90c": 0.9
+      },
+      {
+        "temp_min_c": 46,
+        "temp_max_c": 50,
+        "factor_60c": 0.63,
+        "factor_75c": 0.79,
+        "factor_90c": 0.85
+      },
+      {
+        "temp_min_c": 51,
+        "temp_max_c": 55,
+        "factor_60c": 0.45,
+        "factor_75c": 0.71,
+        "factor_90c": 0.8
+      },
+      {
+        "temp_min_c": 56,
+        "temp_max_c": 60,
+        "factor_60c": null,
+        "factor_75c": 0.61,
+        "factor_90c": 0.74
+      },
+      {
+        "temp_min_c": 61,
+        "temp_max_c": 65,
+        "factor_60c": null,
+        "factor_75c": 0.5,
+        "factor_90c": 0.67
+      },
+      {
+        "temp_min_c": 66,
+        "temp_max_c": 70,
+        "factor_60c": null,
+        "factor_75c": 0.35,
+        "factor_90c": 0.6
+      },
+      {
+        "temp_min_c": 71,
+        "temp_max_c": 75,
+        "factor_60c": null,
+        "factor_75c": null,
+        "factor_90c": 0.52
+      },
+      {
+        "temp_min_c": 76,
+        "temp_max_c": 80,
+        "factor_60c": null,
+        "factor_75c": null,
+        "factor_90c": 0.43
+      },
+      {
+        "temp_min_c": 81,
+        "temp_max_c": 85,
+        "factor_60c": null,
+        "factor_75c": null,
+        "factor_90c": 0.3
+      }
+    ],
+    "table_93_2_equipment_grounding_conductor": [
+      {
+        "max_ocpd_rating_a": 20,
+        "copper_solid_dia_mm": 1.6,
+        "copper_stranded_mm2": 2.0
+      },
+      {
+        "max_ocpd_rating_a": 30,
+        "copper_solid_dia_mm": 2.0,
+        "copper_stranded_mm2": 3.5
+      },
+      {
+        "max_ocpd_rating_a": 60,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 5.5
+      },
+      {
+        "max_ocpd_rating_a": 100,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 8.0
+      },
+      {
+        "max_ocpd_rating_a": 200,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 14.0
+      },
+      {
+        "max_ocpd_rating_a": 400,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 22.0
+      },
+      {
+        "max_ocpd_rating_a": 600,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 38.0
+      },
+      {
+        "max_ocpd_rating_a": 800,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 50.0
+      },
+      {
+        "max_ocpd_rating_a": 1000,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 60.0
+      },
+      {
+        "max_ocpd_rating_a": 1200,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 80.0
+      },
+      {
+        "max_ocpd_rating_a": 1600,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 100.0
+      },
+      {
+        "max_ocpd_rating_a": 2000,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 125.0
+      },
+      {
+        "max_ocpd_rating_a": 2500,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 150.0
+      },
+      {
+        "max_ocpd_rating_a": 3000,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 200.0
+      },
+      {
+        "max_ocpd_rating_a": 4000,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 250.0
+      },
+      {
+        "max_ocpd_rating_a": 5000,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 325.0
+      },
+      {
+        "max_ocpd_rating_a": 6300,
+        "copper_solid_dia_mm": null,
+        "copper_stranded_mm2": 400.0
+      }
+    ],
+    "table_328_8_conduit_fill_pct": {
+      "1_conductor_or_cable": 0.53,
+      "2_conductors_or_cables": 0.31,
+      "3_or_more_conductors_or_cables": 0.4,
+      "notes": [
+        "計算導線管容積應包括被接地導線(N)、設備接地導線(E)及搭接導線，均以外徑截面積計算。",
+        "由 2 條以上導線組成之多芯電纜，應當作單一導線計算占用導線管空間之百分比；橢圓形截面以主直徑(長軸/寬度)作為圓形直徑基準。"
+      ]
+    },
+    "table_328_6_rsg_metal_conduit_official_area": [
+      {
+        "nominal_conduit_mm": 16,
+        "area_40pct_mm2": 84,
+        "area_60pct_mm2": 126,
+        "approx_total_area_mm2": 210.0
+      },
+      {
+        "nominal_conduit_mm": 22,
+        "area_40pct_mm2": 150,
+        "area_60pct_mm2": 225,
+        "approx_total_area_mm2": 375.0
+      },
+      {
+        "nominal_conduit_mm": 28,
+        "area_40pct_mm2": 251,
+        "area_60pct_mm2": 376,
+        "approx_total_area_mm2": 627.5
+      },
+      {
+        "nominal_conduit_mm": 36,
+        "area_40pct_mm2": 427,
+        "area_60pct_mm2": 640,
+        "approx_total_area_mm2": 1067.5
+      },
+      {
+        "nominal_conduit_mm": 42,
+        "area_40pct_mm2": 574,
+        "area_60pct_mm2": 862,
+        "approx_total_area_mm2": 1435.0
+      },
+      {
+        "nominal_conduit_mm": 54,
+        "area_40pct_mm2": 919,
+        "area_60pct_mm2": 1373,
+        "approx_total_area_mm2": 2297.5
+      },
+      {
+        "nominal_conduit_mm": 70,
+        "area_40pct_mm2": 1520,
+        "area_60pct_mm2": 2281,
+        "approx_total_area_mm2": 3800.0
+      },
+      {
+        "nominal_conduit_mm": 82,
+        "area_40pct_mm2": 2126,
+        "area_60pct_mm2": 3190,
+        "approx_total_area_mm2": 5315.0
+      },
+      {
+        "nominal_conduit_mm": 92,
+        "area_40pct_mm2": 2756,
+        "area_60pct_mm2": 4135,
+        "approx_total_area_mm2": 6890.0
+      },
+      {
+        "nominal_conduit_mm": 104,
+        "area_40pct_mm2": 3554,
+        "area_60pct_mm2": 5331,
+        "approx_total_area_mm2": 8885.0
+      }
+    ],
+    "table_343_4_pvc_conduit_official_area": [
+      {
+        "nominal_conduit_mm": 16,
+        "area_40pct_mm2": 101,
+        "area_60pct_mm2": 152
+      },
+      {
+        "nominal_conduit_mm": 20,
+        "area_40pct_mm2": 152,
+        "area_60pct_mm2": 228
+      },
+      {
+        "nominal_conduit_mm": 28,
+        "area_40pct_mm2": 246,
+        "area_60pct_mm2": 369
+      },
+      {
+        "nominal_conduit_mm": 35,
+        "area_40pct_mm2": 384,
+        "area_60pct_mm2": 577
+      },
+      {
+        "nominal_conduit_mm": 41,
+        "area_40pct_mm2": 502,
+        "area_60pct_mm2": 753
+      },
+      {
+        "nominal_conduit_mm": 52,
+        "area_40pct_mm2": 816,
+        "area_60pct_mm2": 1225
+      },
+      {
+        "nominal_conduit_mm": 65,
+        "area_40pct_mm2": 1410,
+        "area_60pct_mm2": 2115
+      },
+      {
+        "nominal_conduit_mm": 80,
+        "area_40pct_mm2": 1892,
+        "area_60pct_mm2": 2808
+      },
+      {
+        "nominal_conduit_mm": 100,
+        "area_40pct_mm2": 3141,
+        "area_60pct_mm2": 4712
+      },
+      {
+        "nominal_conduit_mm": 125,
+        "area_40pct_mm2": 4908,
+        "area_60pct_mm2": 7362
+      },
+      {
+        "nominal_conduit_mm": 150,
+        "area_40pct_mm2": 6881,
+        "area_60pct_mm2": 10321
+      }
+    ],
+    "table_362_cable_tray_and_free_air": {
+      "table_362_1_multicore_tray_touching": {
+        "title": "表三六二～一 600V以下多芯電纜單層無間隔敷設於電纜架（3芯以下，周溫35°C）",
+        "solid_cover_over_1_8m_factor": 0.95,
+        "rows": [
+          {
+            "nominal_area_mm2": 3.5,
+            "temp_60c_a": 19,
+            "temp_75c_a": 24,
+            "temp_90c_a": 30
+          },
+          {
+            "nominal_area_mm2": 5.5,
+            "temp_60c_a": 28,
+            "temp_75c_a": 34,
+            "temp_90c_a": 39
+          },
+          {
+            "nominal_area_mm2": 8,
+            "temp_60c_a": 36,
+            "temp_75c_a": 46,
+            "temp_90c_a": 51
+          },
+          {
+            "nominal_area_mm2": 14,
+            "temp_60c_a": 52,
+            "temp_75c_a": 63,
+            "temp_90c_a": 74
+          },
+          {
+            "nominal_area_mm2": 22,
+            "temp_60c_a": 65,
+            "temp_75c_a": 82,
+            "temp_90c_a": 93
+          },
+          {
+            "nominal_area_mm2": 30,
+            "temp_60c_a": 81,
+            "temp_75c_a": 101,
+            "temp_90c_a": 116
+          },
+          {
+            "nominal_area_mm2": 38,
+            "temp_60c_a": 94,
+            "temp_75c_a": 115,
+            "temp_90c_a": 130
+          },
+          {
+            "nominal_area_mm2": 50,
+            "temp_60c_a": 108,
+            "temp_75c_a": 134,
+            "temp_90c_a": 155
+          },
+          {
+            "nominal_area_mm2": 60,
+            "temp_60c_a": 125,
+            "temp_75c_a": 155,
+            "temp_90c_a": 176
+          },
+          {
+            "nominal_area_mm2": 80,
+            "temp_60c_a": 145,
+            "temp_75c_a": 182,
+            "temp_90c_a": 208
+          },
+          {
+            "nominal_area_mm2": 100,
+            "temp_60c_a": 173,
+            "temp_75c_a": 210,
+            "temp_90c_a": 241
+          },
+          {
+            "nominal_area_mm2": 125,
+            "temp_60c_a": 195,
+            "temp_75c_a": 239,
+            "temp_90c_a": 276
+          },
+          {
+            "nominal_area_mm2": 150,
+            "temp_60c_a": 220,
+            "temp_75c_a": 270,
+            "temp_90c_a": 308
+          },
+          {
+            "nominal_area_mm2": 200,
+            "temp_60c_a": 251,
+            "temp_75c_a": 311,
+            "temp_90c_a": 358
+          },
+          {
+            "nominal_area_mm2": 250,
+            "temp_60c_a": 292,
+            "temp_75c_a": 359,
+            "temp_90c_a": 412
+          },
+          {
+            "nominal_area_mm2": 325,
+            "temp_60c_a": 330,
+            "temp_75c_a": 409,
+            "temp_90c_a": 469
+          },
+          {
+            "nominal_area_mm2": 400,
+            "temp_60c_a": 373,
+            "temp_75c_a": 461,
+            "temp_90c_a": 530
+          },
+          {
+            "nominal_area_mm2": 500,
+            "temp_60c_a": 409,
+            "temp_75c_a": 505,
+            "temp_90c_a": 579
+          }
+        ]
+      },
+      "table_362_2_multicore_air_or_spaced_1d": {
+        "title": "表三六二～二 600V以下多芯電纜敷設於空氣中或電纜架間隔>=1D（3芯以下，周溫35°C）",
+        "rows": [
+          {
+            "nominal_area_mm2": 3.5,
+            "temp_60c_a": 24,
+            "temp_75c_a": 31,
+            "temp_90c_a": 35
+          },
+          {
+            "nominal_area_mm2": 5.5,
+            "temp_60c_a": 32,
+            "temp_75c_a": 39,
+            "temp_90c_a": 46
+          },
+          {
+            "nominal_area_mm2": 8,
+            "temp_60c_a": 42,
+            "temp_75c_a": 52,
+            "temp_90c_a": 60
+          },
+          {
+            "nominal_area_mm2": 14,
+            "temp_60c_a": 60,
+            "temp_75c_a": 75,
+            "temp_90c_a": 85
+          },
+          {
+            "nominal_area_mm2": 22,
+            "temp_60c_a": 79,
+            "temp_75c_a": 97,
+            "temp_90c_a": 111
+          },
+          {
+            "nominal_area_mm2": 30,
+            "temp_60c_a": 96,
+            "temp_75c_a": 117,
+            "temp_90c_a": 135
+          },
+          {
+            "nominal_area_mm2": 38,
+            "temp_60c_a": 112,
+            "temp_75c_a": 138,
+            "temp_90c_a": 158
+          },
+          {
+            "nominal_area_mm2": 50,
+            "temp_60c_a": 132,
+            "temp_75c_a": 163,
+            "temp_90c_a": 186
+          },
+          {
+            "nominal_area_mm2": 60,
+            "temp_60c_a": 151,
+            "temp_75c_a": 185,
+            "temp_90c_a": 212
+          },
+          {
+            "nominal_area_mm2": 80,
+            "temp_60c_a": 178,
+            "temp_75c_a": 220,
+            "temp_90c_a": 252
+          },
+          {
+            "nominal_area_mm2": 100,
+            "temp_60c_a": 206,
+            "temp_75c_a": 254,
+            "temp_90c_a": 292
+          },
+          {
+            "nominal_area_mm2": 125,
+            "temp_60c_a": 236,
+            "temp_75c_a": 291,
+            "temp_90c_a": 334
+          },
+          {
+            "nominal_area_mm2": 150,
+            "temp_60c_a": 267,
+            "temp_75c_a": 329,
+            "temp_90c_a": 377
+          },
+          {
+            "nominal_area_mm2": 200,
+            "temp_60c_a": 310,
+            "temp_75c_a": 382,
+            "temp_90c_a": 439
+          },
+          {
+            "nominal_area_mm2": 250,
+            "temp_60c_a": 360,
+            "temp_75c_a": 446,
+            "temp_90c_a": 512
+          },
+          {
+            "nominal_area_mm2": 325,
+            "temp_60c_a": 409,
+            "temp_75c_a": 507,
+            "temp_90c_a": 583
+          },
+          {
+            "nominal_area_mm2": 400,
+            "temp_60c_a": 464,
+            "temp_75c_a": 575,
+            "temp_90c_a": 663
+          },
+          {
+            "nominal_area_mm2": 500,
+            "temp_60c_a": 508,
+            "temp_75c_a": 633,
+            "temp_90c_a": 730
+          }
+        ]
+      },
+      "table_362_3_singlecore_tray_spaced_1d": {
+        "title": "表三六二～三 600V以下單芯電纜單層敷設於電纜架且間隔>=1D（周溫35°C）",
+        "solid_cover_over_1_8m_factor": 0.92,
+        "touching_le_250mm2_factor": 0.65,
+        "touching_le_250mm2_with_cover_factor": 0.6,
+        "touching_ge_300mm2_factor": 0.75,
+        "touching_ge_300mm2_with_cover_factor": 0.7,
+        "rows": [
+          {
+            "nominal_area_mm2": 3.5,
+            "temp_60c_a": 28,
+            "temp_75c_a": 34,
+            "temp_90c_a": 39
+          },
+          {
+            "nominal_area_mm2": 5.5,
+            "temp_60c_a": 37,
+            "temp_75c_a": 48,
+            "temp_90c_a": 54
+          },
+          {
+            "nominal_area_mm2": 8,
+            "temp_60c_a": 53,
+            "temp_75c_a": 64,
+            "temp_90c_a": 75
+          },
+          {
+            "nominal_area_mm2": 14,
+            "temp_60c_a": 75,
+            "temp_75c_a": 92,
+            "temp_90c_a": 103
+          },
+          {
+            "nominal_area_mm2": 22,
+            "temp_60c_a": 98,
+            "temp_75c_a": 120,
+            "temp_90c_a": 137
+          },
+          {
+            "nominal_area_mm2": 30,
+            "temp_60c_a": 119,
+            "temp_75c_a": 149,
+            "temp_90c_a": 169
+          },
+          {
+            "nominal_area_mm2": 38,
+            "temp_60c_a": 141,
+            "temp_75c_a": 172,
+            "temp_90c_a": 197
+          },
+          {
+            "nominal_area_mm2": 50,
+            "temp_60c_a": 169,
+            "temp_75c_a": 206,
+            "temp_90c_a": 237
+          },
+          {
+            "nominal_area_mm2": 60,
+            "temp_60c_a": 193,
+            "temp_75c_a": 235,
+            "temp_90c_a": 270
+          },
+          {
+            "nominal_area_mm2": 80,
+            "temp_60c_a": 229,
+            "temp_75c_a": 282,
+            "temp_90c_a": 323
+          },
+          {
+            "nominal_area_mm2": 100,
+            "temp_60c_a": 266,
+            "temp_75c_a": 329,
+            "temp_90c_a": 376
+          },
+          {
+            "nominal_area_mm2": 125,
+            "temp_60c_a": 309,
+            "temp_75c_a": 380,
+            "temp_90c_a": 433
+          },
+          {
+            "nominal_area_mm2": 150,
+            "temp_60c_a": 344,
+            "temp_75c_a": 422,
+            "temp_90c_a": 481
+          },
+          {
+            "nominal_area_mm2": 200,
+            "temp_60c_a": 409,
+            "temp_75c_a": 505,
+            "temp_90c_a": 579
+          },
+          {
+            "nominal_area_mm2": 250,
+            "temp_60c_a": 471,
+            "temp_75c_a": 585,
+            "temp_90c_a": 671
+          },
+          {
+            "nominal_area_mm2": 325,
+            "temp_60c_a": 542,
+            "temp_75c_a": 671,
+            "temp_90c_a": 771
+          },
+          {
+            "nominal_area_mm2": 400,
+            "temp_60c_a": 619,
+            "temp_75c_a": 766,
+            "temp_90c_a": 879
+          },
+          {
+            "nominal_area_mm2": 500,
+            "temp_60c_a": 700,
+            "temp_75c_a": 867,
+            "temp_90c_a": 994
+          }
+        ]
+      },
+      "table_362_4_singlecore_trefoil_tray_spaced_2_15d": {
+        "title": "表三六二～四 600V以下單芯電纜3或4條一束敷設於電纜架且束間隔>=2.15D（周溫35°C）",
+        "solid_cover_over_1_8m_factor": 0.92,
+        "rows": [
+          {
+            "nominal_area_mm2": 3.5,
+            "temp_60c_a": 25,
+            "temp_75c_a": 32,
+            "temp_90c_a": 36
+          },
+          {
+            "nominal_area_mm2": 5.5,
+            "temp_60c_a": 33,
+            "temp_75c_a": 43,
+            "temp_90c_a": 49
+          },
+          {
+            "nominal_area_mm2": 8,
+            "temp_60c_a": 47,
+            "temp_75c_a": 59,
+            "temp_90c_a": 67
+          },
+          {
+            "nominal_area_mm2": 14,
+            "temp_60c_a": 66,
+            "temp_75c_a": 84,
+            "temp_90c_a": 96
+          },
+          {
+            "nominal_area_mm2": 22,
+            "temp_60c_a": 87,
+            "temp_75c_a": 110,
+            "temp_90c_a": 125
+          },
+          {
+            "nominal_area_mm2": 30,
+            "temp_60c_a": 106,
+            "temp_75c_a": 134,
+            "temp_90c_a": 154
+          },
+          {
+            "nominal_area_mm2": 38,
+            "temp_60c_a": 125,
+            "temp_75c_a": 158,
+            "temp_90c_a": 182
+          },
+          {
+            "nominal_area_mm2": 50,
+            "temp_60c_a": 147,
+            "temp_75c_a": 186,
+            "temp_90c_a": 213
+          },
+          {
+            "nominal_area_mm2": 60,
+            "temp_60c_a": 168,
+            "temp_75c_a": 213,
+            "temp_90c_a": 244
+          },
+          {
+            "nominal_area_mm2": 80,
+            "temp_60c_a": 199,
+            "temp_75c_a": 252,
+            "temp_90c_a": 290
+          },
+          {
+            "nominal_area_mm2": 100,
+            "temp_60c_a": 235,
+            "temp_75c_a": 298,
+            "temp_90c_a": 341
+          },
+          {
+            "nominal_area_mm2": 125,
+            "temp_60c_a": 269,
+            "temp_75c_a": 340,
+            "temp_90c_a": 390
+          },
+          {
+            "nominal_area_mm2": 150,
+            "temp_60c_a": 305,
+            "temp_75c_a": 386,
+            "temp_90c_a": 442
+          },
+          {
+            "nominal_area_mm2": 200,
+            "temp_60c_a": 357,
+            "temp_75c_a": 452,
+            "temp_90c_a": 519
+          },
+          {
+            "nominal_area_mm2": 250,
+            "temp_60c_a": 419,
+            "temp_75c_a": 531,
+            "temp_90c_a": 609
+          },
+          {
+            "nominal_area_mm2": 325,
+            "temp_60c_a": 482,
+            "temp_75c_a": 610,
+            "temp_90c_a": 700
+          },
+          {
+            "nominal_area_mm2": 400,
+            "temp_60c_a": 556,
+            "temp_75c_a": 704,
+            "temp_90c_a": 809
+          },
+          {
+            "nominal_area_mm2": 500,
+            "temp_60c_a": 622,
+            "temp_75c_a": 787,
+            "temp_90c_a": 907
+          }
+        ]
+      }
+    }
+  },
+  "mv_tables": {
+    "table_906_min_cable_size_mm2": {
+      "5kV": 8,
+      "8kV": 14,
+      "15kV": 30,
+      "25kV": 38,
+      "35kV": 60
+    },
+    "voltage_band_5001_to_35000v_90c": {
+      "description": "適用台電 11.4kV (選用 15kV XLPE) 及 22.8kV (選用 25kV XLPE) 電力電纜，導體最高容許溫度 90°C",
+      "table_908_1_1c_underground_1_per_duct": {
+        "condition": "土壤溫度 20°C，熱阻係數 RHO=90°C-cm/W，負載因數 100%",
+        "sizes_mm2": [
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "3_ducts_a": [
+          202,
+          231,
+          262,
+          298,
+          340,
+          372,
+          398,
+          450,
+          546,
+          613,
+          680,
+          786
+        ],
+        "6_ducts_a": [
+          176,
+          200,
+          226,
+          256,
+          290,
+          317,
+          338,
+          380,
+          458,
+          511,
+          565,
+          649
+        ],
+        "9_ducts_a": [
+          163,
+          186,
+          210,
+          238,
+          268,
+          293,
+          312,
+          350,
+          421,
+          468,
+          516,
+          594
+        ]
+      },
+      "table_908_2_3c_underground_1_circuit_per_duct": {
+        "condition": "土壤溫度 20°C，熱阻係數 RHO=90°C-cm/W，負載因數 100%",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "1_duct_a": [
+          91,
+          117,
+          140,
+          159,
+          185,
+          207,
+          241,
+          276,
+          308,
+          349,
+          395,
+          450,
+          509,
+          561,
+          605
+        ],
+        "3_ducts_a": [
+          77,
+          99,
+          116,
+          131,
+          152,
+          174,
+          198,
+          223,
+          253,
+          284,
+          321,
+          360,
+          407,
+          443,
+          477
+        ],
+        "6_ducts_a": [
+          65,
+          83,
+          98,
+          108,
+          124,
+          141,
+          164,
+          184,
+          204,
+          228,
+          258,
+          290,
+          328,
+          350,
+          374
+        ]
+      },
+      "table_908_3_1c_three_in_one_underground_duct": {
+        "condition": "單芯電纜三條一回線穿同一地下管路，土壤溫度 20°C，RHO=90°C-cm/W，負載因數 100%",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "1_duct_a": [
+          93,
+          117,
+          144,
+          164,
+          190,
+          216,
+          251,
+          286,
+          323,
+          363,
+          411,
+          465,
+          526,
+          582,
+          630
+        ],
+        "3_ducts_a": [
+          80,
+          101,
+          121,
+          136,
+          157,
+          174,
+          202,
+          233,
+          258,
+          289,
+          327,
+          370,
+          419,
+          453,
+          487
+        ],
+        "6_ducts_a": [
+          66,
+          84,
+          98,
+          112,
+          128,
+          141,
+          164,
+          184,
+          209,
+          228,
+          258,
+          290,
+          328,
+          360,
+          384
+        ]
+      },
+      "table_908_4_3c_in_air": {
+        "condition": "周圍溫度 35°C",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "ampacity_a": [
+          102,
+          128,
+          161,
+          182,
+          214,
+          242,
+          288,
+          331,
+          375,
+          425,
+          481,
+          562,
+          649,
+          724,
+          794
+        ]
+      },
+      "table_908_5_1c_in_air_isolated": {
+        "condition": "周圍溫度 35°C",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "ampacity_a": [
+          120,
+          160,
+          190,
+          221,
+          259,
+          296,
+          349,
+          402,
+          459,
+          533,
+          602,
+          714,
+          842,
+          940,
+          1073
+        ]
+      },
+      "table_908_6_1c_trefoil_in_air": {
+        "condition": "單芯電纜三條一束架設於空氣中，周圍溫度 35°C",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "ampacity_a": [
+          109,
+          139,
+          166,
+          191,
+          224,
+          257,
+          303,
+          351,
+          396,
+          459,
+          519,
+          609,
+          707,
+          788,
+          877
+        ]
+      },
+      "table_908_7_3c_single_conduit_in_air": {
+        "condition": "三芯電纜裝設於空氣中單一導線管，周圍溫度 35°C",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "ampacity_a": [
+          91,
+          112,
+          141,
+          162,
+          194,
+          217,
+          253,
+          295,
+          328,
+          376,
+          425,
+          493,
+          552,
+          616,
+          671
+        ]
+      },
+      "table_908_8_1c_three_in_single_conduit_in_air": {
+        "condition": "單芯電纜三條裝設於空氣中單一導線管，周圍溫度 35°C",
+        "sizes_mm2": [
+          14,
+          22,
+          30,
+          38,
+          50,
+          60,
+          80,
+          100,
+          125,
+          150,
+          200,
+          250,
+          325,
+          400,
+          500
+        ],
+        "ampacity_a": [
+          91,
+          118,
+          146,
+          167,
+          194,
+          222,
+          263,
+          300,
+          344,
+          386,
+          436,
+          504,
+          566,
+          632,
+          696
+        ]
+      }
+    },
+    "table_908_9_mv_temp_correction": [
+      {
+        "temp_min_c": 20,
+        "temp_max_c": 20,
+        "underground_factor": 1.0,
+        "air_or_conduit_in_air_factor": 1.13
+      },
+      {
+        "temp_min_c": 21,
+        "temp_max_c": 25,
+        "underground_factor": 0.965,
+        "air_or_conduit_in_air_factor": 1.09
+      },
+      {
+        "temp_min_c": 26,
+        "temp_max_c": 30,
+        "underground_factor": 0.925,
+        "air_or_conduit_in_air_factor": 1.04
+      },
+      {
+        "temp_min_c": 31,
+        "temp_max_c": 35,
+        "underground_factor": 0.883,
+        "air_or_conduit_in_air_factor": 1.0
+      },
+      {
+        "temp_min_c": 36,
+        "temp_max_c": 40,
+        "underground_factor": 0.825,
+        "air_or_conduit_in_air_factor": 0.95
+      },
+      {
+        "temp_min_c": 41,
+        "temp_max_c": 45,
+        "underground_factor": null,
+        "air_or_conduit_in_air_factor": 0.9
+      },
+      {
+        "temp_min_c": 46,
+        "temp_max_c": 50,
+        "underground_factor": null,
+        "air_or_conduit_in_air_factor": 0.85
+      }
+    ]
+  }
+}
