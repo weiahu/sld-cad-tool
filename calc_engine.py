@@ -1,27 +1,40 @@
-"""Taiwan electrical SLD capacity calculation engine & NL parser."""
+"""Taiwan electrical SLD capacity calculation engine & NL parser (with 16401-EE & J-003-008 DWG rules)."""
 
 from __future__ import annotations
 
 import math
 import re
 from dataclasses import asdict, dataclass, field
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
-
-# Standard breaker frame/trip sizes (Taiwan NFB / ELCB conventions)
 STANDARD_AT = [15, 20, 30, 40, 50, 60, 75, 100, 125, 150, 175, 200, 225, 250, 300, 400, 500, 600, 800, 1000]
 STANDARD_AF = [50, 100, 100, 100, 100, 100, 100, 100, 225, 225, 225, 225, 225, 250, 400, 400, 600, 600, 800, 1000]
 
-# (max_amp, conductor_mm2, ground_mm2, conduit_pvc_mm, conduit_rsg_mm, r_ohm_km, x_ohm_km)
-# Conservative ampacity reference based on XLPE/PVC conduit installation in Taiwan.
+# Standard Chinese control options (matching J-003-008_電力系統單線圖.dwg composite blocks)
+CTRL_OPTIONS = [
+    "無(一般迴路/分盤/備用)",
+    "電動閥門(PLC+手動CS+分路CT/AS)",
+    "排水泵(液位61F+手動CS+PLC)",
+    "高燈照明(時控T+光控LS+手動CS+SPD)",
+    "一般照明(現場手動控制)",
+    "220V專用插座",
+    "110V插座",
+    "PLC遠端+現場手動(CS)",
+    "PLC監控信號(傳訊器/儀表)",
+    "時控(T)+手動(CS)",
+    "光控(LS)+手動(CS)",
+    "現場手動控制(CS)",
+    "電容器組(APFR自動功因投入)",
+]
+
 CABLE_TABLE = [
     (18, "2.0", "2.0", 16, 16, 9.24, 0.16),
     (25, "3.5", "2.0", 20, 16, 5.20, 0.15),
-    (36, "5.5", "3.5", 22, 22, 3.33, 0.14),
-    (50, "8", "5.5", 28, 22, 2.31, 0.13),
-    (68, "14", "5.5", 28, 28, 1.32, 0.12),
-    (90, "22", "8", 35, 28, 0.84, 0.115),
-    (115, "30", "14", 41, 36, 0.62, 0.11),
+    (36, "5.5", "3.5", 28, 22, 3.33, 0.14),
+    (50, "8", "8", 41, 28, 2.31, 0.13),
+    (68, "14", "8", 41, 28, 1.32, 0.12),
+    (90, "22", "8", 41, 36, 0.84, 0.115),
+    (115, "30", "14", 52, 36, 0.62, 0.11),
     (138, "38", "14", 52, 42, 0.49, 0.105),
     (165, "50", "14", 52, 42, 0.387, 0.10),
     (195, "60", "22", 65, 54, 0.312, 0.098),
@@ -43,11 +56,11 @@ BUSBAR_TABLE = [
     (1000, "60mm×6mm×1"),
 ]
 
-# Standard Taiwan SC capacitor single unit ratings (kVAR @ 280V / 220V)
 SC_UNIT_OPTIONS = [2.5, 5, 10, 15, 20, 25, 30, 50]
 STD_TR_KVA = [1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200, 300]
 STD_UPS_KVA = [1, 1.5, 2, 2.4, 3, 5, 7.5, 10, 15, 20, 30]
 STD_DG_KW = [10, 15, 20, 30, 45, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500]
+STD_CT_PRIMARY = [15, 20, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000]
 
 
 @dataclass
@@ -58,26 +71,26 @@ class CircuitInput:
     power_unit: str = "kVA"  # kVA, kW, HP
     qty: int = 1
     voltage: int = 220
-    phase: str = "3φ-3W"  # 3φ-3W, 3φ-4W, 1φ-2W, 1φ-3W
+    phase: str = "3φ-3W"
     pf: float = 0.85
     df: float = 1.0
     distance_m: float = 20.0
     mileage: str = ""
     breaker_type: str = "ELCB"  # NFB, ELCB, SPARE
     leakage: str = "300mA 0.1sec"
-    cable_type: str = "XLPE"  # XLPE, PVC, FR, CVV
-    conduit_type: str = "PVC"  # PVC, RSG
+    cable_type: str = "XLPE"
+    conduit_type: str = "PVC"
     remark: str = ""
-    forced_phase: str = ""  # "", "A", "B", "C", "AB", "BC", "CA", "ABC"
+    forced_phase: str = ""
     is_spare: bool = False
     is_control_sub: bool = False
-    ctrl_modes: str = ""  # comma-separated: PLC,MANUAL,TIMER,LIGHT,LEVEL
+    ctrl_modes: str = "無(一般迴路/分盤/備用)"
 
 
 @dataclass
 class ProjectInput:
-    mode: str = "lcp"  # "lcp" (第一版核定版) or "building" (南臺中淨水廠)
-    title_block: str = "v1_approved"  # "v1_approved", "nantai_arch", "none"
+    mode: str = "lcp"
+    title_block: str = "v1_approved"
     org_name: str = "經濟部水利署北區水資源分署"
     project_name: str = "石門水庫至新竹聯通管 - 跨河放水段工程"
     drawing_title: str = "電力系統單線圖(LCP301)"
@@ -101,6 +114,7 @@ class ProjectInput:
     has_ups: bool = True
     ups_target_kva: float = 1.5
     has_tr_110: bool = True
+    use_tr_max_for_sub: bool = False  # DWG Rev-2 option: count 110V sub-bus using full TR kVA
     tr_secondary_v: int = 110
     feeder_distance_m: float = 35.0
     vd_limit_feeder: float = 2.0
@@ -133,7 +147,6 @@ def convert_to_kva(value: float, unit: str, pf: float = 0.85) -> float:
     if u == "kw":
         return value / max(pf, 0.5)
     if u == "hp":
-        # Taiwan engineering rule of thumb: 1 HP ≈ 1.0 kVA (matches 第一版核定版.pdf)
         return value * 1.0
     if u == "w":
         return (value / 1000.0) / max(pf, 0.5)
@@ -200,8 +213,7 @@ def calc_voltage_drop_pct(
 def format_cable_label(phase: str, cable_type: str, cond: str, gnd: str, conduit_type: str, cond_d: int) -> str:
     cores = "4C" if "4W" in phase else ("3C" if is_three_phase(phase) else "2C")
     ct = cable_type.upper()
-    prefix = "FR" if ct == "FR" else ct
-    return f"({cores} {prefix} {cond}, E{gnd}) {conduit_type.upper()} φ{cond_d}"
+    return f"({cores} {ct} {cond}, E{gnd}) {conduit_type.upper()} φ{cond_d}"
 
 
 def round_std(val: float, choices: List[float]) -> float:
@@ -211,8 +223,42 @@ def round_std(val: float, choices: List[float]) -> float:
     return choices[-1]
 
 
+def ctrl_terminal_points(ctrl_desc: str) -> int:
+    s = ctrl_desc or ""
+    if "電動閥門" in s:
+        return 12
+    if "排水泵" in s or "61F" in s:
+        return 10
+    if "高燈" in s or ("時控" in s and "光控" in s):
+        return 8
+    if "PLC" in s and "手動" in s:
+        return 6
+    if any(k in s for k in ("PLC", "手動", "時控", "光控", "APFR")):
+        return 4
+    return 2
+
+
+def infer_chinese_ctrl(name: str, voltage: int = 220, is_spare: bool = False) -> str:
+    if is_spare:
+        return "無(一般迴路/分盤/備用)"
+    if any(k in name for k in ("蝶閥", "減壓閥", "控制閥", "電動閥")):
+        return "電動閥門(PLC+手動CS+分路CT/AS)"
+    if "排水泵" in name or "抽水" in name or "污水" in name:
+        return "排水泵(液位61F+手動CS+PLC)"
+    if "高燈" in name or "路燈" in name:
+        return "高燈照明(時控T+光控LS+手動CS+SPD)"
+    if "插座" in name:
+        return "110V插座" if voltage == 110 or "110" in name else "220V專用插座"
+    if "照明" in name or "燈" in name:
+        return "一般照明(現場手動控制)"
+    if any(k in name for k in ("壓力計", "流量計", "水量計", "傳訊", "PLC")):
+        return "PLC監控信號(傳訊器/儀表)"
+    if "電容" in name or "SC" in name.upper():
+        return "電容器組(APFR自動功因投入)"
+    return "無(一般迴路/分盤/備用)"
+
+
 def calculate_project(project: ProjectInput) -> dict:
-    """Run full electrical capacity, phase balance, voltage drop, SC, TR/UPS, D/G calculations."""
     results = []
     phase_loads = {"A": 0.0, "B": 0.0, "C": 0.0}
     total_connected_kva = 0.0
@@ -220,10 +266,13 @@ def calculate_project(project: ProjectInput) -> dict:
     sub_110_kva = 0.0
 
     for c in project.circuits:
+        cm = c.ctrl_modes if c.ctrl_modes else infer_chinese_ctrl(c.description, c.voltage, c.is_spare)
         if c.is_spare or c.power_value <= 0:
+            poles = 3 if is_three_phase(c.phase) else (2 if c.voltage >= 110 else 1)
             results.append(
                 {
                     **asdict(c),
+                    "ctrl_modes": "無(一般迴路/分盤/備用)",
                     "kva": 0.0,
                     "demand_kva": 0.0,
                     "current_a": 0.0,
@@ -231,7 +280,7 @@ def calculate_project(project: ProjectInput) -> dict:
                     "load_b": 0.0,
                     "load_c": 0.0,
                     "phase_tag": "-",
-                    "nfb_poles": 3 if is_three_phase(c.phase) else 1,
+                    "nfb_poles": poles,
                     "nfb_af": 100,
                     "nfb_at": 15,
                     "nfb_icu": "15kA",
@@ -254,7 +303,6 @@ def calculate_project(project: ProjectInput) -> dict:
         if c.voltage == 110 or c.is_control_sub:
             sub_110_kva += kva
 
-        # Phase allocation (three-phase split evenly; single-phase greedy balanced)
         la = lb = lc = 0.0
         ptag = "ABC"
         if is_three_phase(c.phase):
@@ -265,19 +313,16 @@ def calculate_project(project: ProjectInput) -> dict:
             ptag = "ABC"
         else:
             fp = c.forced_phase.strip().upper()
-            if fp in ("A", "B", "C"):
-                target = fp
-            else:
-                target = min(phase_loads, key=lambda k: phase_loads[k])
+            target = fp if fp in ("A", "B", "C") else min(phase_loads, key=lambda k: phase_loads[k])
             if target == "A":
                 la = kva
-                ptag = "AN" if "W" in c.phase else "AB"
+                ptag = "AN" if "4W" in project.system_phase else "AB"
             elif target == "B":
                 lb = kva
-                ptag = "BN" if "W" in c.phase else "BC"
+                ptag = "BN" if "4W" in project.system_phase else "BC"
             else:
                 lc = kva
-                ptag = "CN" if "W" in c.phase else "CA"
+                ptag = "CN" if "4W" in project.system_phase else "CA"
 
         phase_loads["A"] = round(phase_loads["A"] + la, 3)
         phase_loads["B"] = round(phase_loads["B"] + lb, 3)
@@ -295,6 +340,7 @@ def calculate_project(project: ProjectInput) -> dict:
         results.append(
             {
                 **asdict(c),
+                "ctrl_modes": cm,
                 "kva": kva,
                 "demand_kva": demand_kva,
                 "current_a": current_a,
@@ -302,7 +348,7 @@ def calculate_project(project: ProjectInput) -> dict:
                 "load_b": round(lb, 3),
                 "load_c": round(lc, 3),
                 "phase_tag": ptag,
-                "nfb_poles": 3 if is_three_phase(c.phase) else (2 if c.voltage >= 220 else 1),
+                "nfb_poles": 3 if is_three_phase(c.phase) else 2,
                 "nfb_af": af,
                 "nfb_at": at,
                 "nfb_icu": icu,
@@ -315,10 +361,18 @@ def calculate_project(project: ProjectInput) -> dict:
             }
         )
 
+    tr_kva = round_std(max(sub_110_kva * 1.25, 3.0), STD_TR_KVA) if (project.has_tr_110 and sub_110_kva > 0) else (3.0 if project.has_tr_110 else 0.0)
+    if project.use_tr_max_for_sub and project.has_tr_110 and sub_110_kva > 0:
+        delta = max(0.0, tr_kva - sub_110_kva)
+        total_connected_kva += delta
+        total_demand_kva += delta
+
     total_connected_kva = round(total_connected_kva, 2)
     total_demand_kva = round(total_demand_kva * project.df_total, 2)
     main_current_a = round(calc_current_a(total_demand_kva, project.system_voltage, project.system_phase), 2)
     main_af, main_at, main_icu = select_nfb(main_current_a, is_motor=False)
+    ks_amp = 100 if main_at <= 100 else int(round_std(main_at, [100, 150, 200, 300, 400, 600, 800]))
+    ct_primary = int(round_std(max(main_current_a * 1.25, float(main_at)), STD_CT_PRIMARY))
     main_cond, main_gnd, main_cond_d, main_r, main_x = select_cable(max(main_current_a * 1.1, main_at), "XLPE", "PVC")
     main_vd_pct = round(
         calc_voltage_drop_pct(
@@ -328,20 +382,17 @@ def calculate_project(project: ProjectInput) -> dict:
     )
     busbar_spec = select_busbar(main_at)
 
-    # Three-phase imbalance calculation
     vals = [phase_loads["A"], phase_loads["B"], phase_loads["C"]]
     avg_load = sum(vals) / 3.0 if sum(vals) > 0 else 1.0
     max_dev = max(abs(v - avg_load) for v in vals)
     imbalance_pct = round((max_dev / avg_load) * 100.0, 2)
 
-    # Capacitor bank (SC) calculation: Q = kVA * PF * DF * (tan(acos(PF1)) - tan(acos(PF2)))
     pf1 = min(max(project.pf_current, 0.5), 0.99)
     pf2 = min(max(project.pf_target, pf1 + 0.01), 0.99)
     tan_diff = math.tan(math.acos(pf1)) - math.tan(math.acos(pf2))
     sc_req_sys_kvar = round(total_demand_kva * pf1 * tan_diff, 2)
     ratio_sq = (project.sc_rated_voltage / float(project.system_voltage)) ** 2
     sc_req_rated_kvar = round(sc_req_sys_kvar * ratio_sq, 2)
-    # Choose 2-step capacitor bank (matching 第一版核定版.pdf W/APFR 2 STEP)
     unit_target = sc_req_rated_kvar / 2.0
     sc_unit_kvar = round_std(unit_target, SC_UNIT_OPTIONS) if sc_req_rated_kvar > 0 else 5.0
     sc_steps = 2
@@ -349,29 +400,23 @@ def calculate_project(project: ProjectInput) -> dict:
     sc_equiv_sys_kvar = round(sc_total_rated_kvar / ratio_sq, 2)
     sc_ok = sc_equiv_sys_kvar >= sc_req_sys_kvar
 
-    # TR & UPS & D/G sizing
-    tr_kva = round_std(max(sub_110_kva * 1.25, 1.0), STD_TR_KVA) if project.has_tr_110 else 0
     ups_kva = round_std(max(project.ups_target_kva, sub_110_kva * 0.5), STD_UPS_KVA) if project.has_ups else 0
     dg_req_kw = total_demand_kva * pf1 * 1.25
     dg_kw = round_std(max(dg_req_kw, 10.0), STD_DG_KW) if project.has_generator else 0
 
-    # 16401-EE auxiliary branch & terminal block spare check (>=2 per block, >=15% total)
     aux_kva = round(
         (0.015 if project.aux_lighting else 0.0)
         + (0.02 if project.aux_temp_humid else 0.0)
         + (0.01 if project.aux_indicator else 0.0)
-        + (0.19 if project.aux_fan_heater else 0.0)  # 2x20W fans + 150W heater
+        + (0.19 if project.aux_fan_heater else 0.0)
         + (0.50 if project.aux_ctrl_power else 0.0),
         3,
     )
     active_circuits = sum(1 for r in results if not r["is_spare"])
-    ctrl_pts = sum(
-        (len([x for x in (r.get("ctrl_modes") or "").split(",") if x.strip()]) * 2 + 2)
-        for r in results
-        if not r["is_spare"]
-    )
+    ctrl_pts = sum(ctrl_terminal_points(r.get("ctrl_modes", "")) for r in results if not r["is_spare"])
     used_terminals = max(active_circuits * 4 + ctrl_pts, 12)
     spare_terminals = max(2, math.ceil(used_terminals * 0.15))
+    tr_nfb_at = int(round_std(max((tr_kva * 1000.0 / 110.0) * 1.15, 30.0), STANDARD_AT)) if tr_kva > 0 else 30
 
     return {
         "project": asdict(project),
@@ -383,6 +428,9 @@ def calculate_project(project: ProjectInput) -> dict:
             "main_nfb_af": main_af,
             "main_nfb_at": main_at,
             "main_nfb_icu": main_icu,
+            "ks_amp": ks_amp,
+            "ct_ratio": f"{ct_primary}/5A",
+            "tr_nfb_at": tr_nfb_at,
             "main_cable_mm2": main_cond,
             "main_ground_mm2": main_gnd,
             "main_conduit_mm": main_cond_d,
@@ -409,10 +457,7 @@ def calculate_project(project: ProjectInput) -> dict:
             "tr_kva": tr_kva,
             "ups_kva": ups_kva,
             "dg_kw": dg_kw,
-            "vd_total_max_pct": round(
-                main_vd_pct + max((r["vd_pct"] for r in results), default=0.0), 2
-            ),
-            # 16401-EE spec outputs
+            "vd_total_max_pct": round(main_vd_pct + max((r["vd_pct"] for r in results), default=0.0), 2),
             "aux_kva": aux_kva,
             "used_terminals": used_terminals,
             "spare_terminals": spare_terminals,
@@ -426,45 +471,28 @@ def calculate_project(project: ProjectInput) -> dict:
 
 
 def parse_natural_language(text: str) -> List[CircuitInput]:
-    """Parse Traditional Chinese natural language load descriptions into CircuitInput items."""
     items: List[CircuitInput] = []
-    # Split by comma, Chinese comma, semicolon, newline, or enumeration dot
     tokens = [t.strip() for t in re.split(r"[，,；;\n、]+", text) if t.strip()]
-    pattern = re.compile(
-        r"^(?P<name>[^\d]+?)\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>kVA|kva|kW|kw|KW|HP|hp|W|w)\s*(?:[×xX*]\s*(?P<qty>\d+))?(?:\s*(?P<dist>\d+(?:\.\d+)?)\s*m)?$"
-    )
     idx = 1
-    for tok in tokens:
-        if any(k in tok for k in ("備用", "SPARE", "spare")):
-            items.append(
-                CircuitInput(
-                    circuit_no=str(idx),
-                    description="備用",
-                    power_value=0,
-                    power_unit="kVA",
-                    breaker_type="SPARE",
-                    is_spare=True,
-                )
-            )
+    for raw in tokens:
+        if any(k in raw.upper() for k in ("備用", "SPARE")):
+            items.append(CircuitInput(str(idx), "備用", 0, "kVA", breaker_type="SPARE", is_spare=True))
             idx += 1
             continue
-        m = pattern.search(tok)
-        if not m:
+        pm = re.search(r"(\d+(?:\.\d+)?)\s*(kVA|kW|HP)", raw, re.IGNORECASE)
+        if not pm:
             continue
-        name = m.group("name").strip(" ：:")
-        val = float(m.group("val"))
-        unit = m.group("unit")
-        qty = int(m.group("qty")) if m.group("qty") else 1
-        dist = float(m.group("dist")) if m.group("dist") else 20.0
-        is_110 = "110" in name or "PLC" in name.upper() or "網路" in name or "壓力計" in name
-        is_3p = (
-            "蝶閥" in name
-            or "減壓閥" in name
-            or "泵" in name
-            or "馬達" in name
-            or unit.lower() == "hp"
-            or (unit.lower() == "kw" and val >= 2.2)
-        )
+        val = float(pm.group(1))
+        u_raw = pm.group(2).lower()
+        unit = "kW" if u_raw == "kw" else ("HP" if u_raw == "hp" else "kVA")
+        qm = re.search(r"[×xX*]\s*(\d+)", raw)
+        qty = int(qm.group(1)) if qm else 1
+        dm = re.search(r"(\d+(?:\.\d+)?)\s*m\b", raw, re.IGNORECASE)
+        dist = float(dm.group(1)) if dm else 20.0
+        name = re.sub(r"[×xX*]\s*\d+", "", raw.replace(pm.group(0), ""))
+        name = re.sub(r"\d+(?:\.\d+)?\s*m\b", "", name, flags=re.IGNORECASE).strip(" ：:") or f"設備{idx}"
+        is_110 = any(k in raw.upper() for k in ("110", "PLC", "網路", "壓力計"))
+        is_3p = any(k in name for k in ("蝶閥", "減壓閥", "泵", "馬達")) or unit == "HP" or (unit == "kW" and val >= 2.2)
         voltage = 110 if is_110 else 220
         phase = "1φ-2W" if (is_110 or not is_3p) else "3φ-3W"
         items.append(
@@ -478,7 +506,8 @@ def parse_natural_language(text: str) -> List[CircuitInput]:
                 phase=phase,
                 distance_m=dist,
                 is_control_sub=is_110,
-                breaker_type="ELCB" if ("泵" in name or "照明" in name or "插座" in name) else "NFB",
+                breaker_type="ELCB" if any(k in name for k in ("泵", "閥", "照明", "燈", "插座")) else "NFB",
+                ctrl_modes=infer_chinese_ctrl(name, voltage, False),
             )
         )
         idx += 1
@@ -486,7 +515,7 @@ def parse_natural_language(text: str) -> List[CircuitInput]:
 
 
 def sample_lcp_project() -> ProjectInput:
-    """Sample remote monitoring station matching 第一版核定版.pdf (LCP301)."""
+    """Sample remote monitoring station matching J-003-008_電力系統單線圖.dwg (LCP301 / CB8)."""
     return ProjectInput(
         mode="lcp",
         title_block="v1_approved",
@@ -508,27 +537,27 @@ def sample_lcp_project() -> ProjectInput:
         feeder_distance_m=36.45,
         panel_mileage="3K+188.55",
         circuits=[
-            CircuitInput("1", "電動蝶閥", 3.5, "kW", 1, 220, "3φ-3W", 0.85, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "屬機械設備"),
-            CircuitInput("2", "減壓閥", 3.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "屬機械設備"),
-            CircuitInput("3.1", "蝶閥窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號"),
-            CircuitInput("3.2", "蝶閥窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", ""),
-            CircuitInput("4.1", "減壓閥窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號"),
-            CircuitInput("4.2", "減壓閥窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", ""),
-            CircuitInput("5.1", "可撓管窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 46.92, "3K+235.47", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號"),
-            CircuitInput("5.2", "可撓管窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 46.92, "3K+235.47", "ELCB", "300mA 0.1s", "XLPE", "PVC", ""),
-            CircuitInput("6", "監控站高燈", 0.12, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 10.0, "3K+188.55", "ELCB", "300mA 0.1s", "XLPE", "PVC", "時控/光控"),
-            CircuitInput("7", "220V盤內插座", 1.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "ELCB", "30mA 0.1s", "PVC", "PVC", ""),
-            CircuitInput("8-1", "壓力計", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 12.0, "3K+188.55", "ELCB", "300mA 0.1s", "CVV", "PVC", "TR 110V", is_control_sub=True),
-            CircuitInput("8-2", "網路設備電源", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "含管制門", is_control_sub=True),
-            CircuitInput("8-3", "110V盤內插座", 0.36, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "", is_control_sub=True),
-            CircuitInput("8-4", "PLC電源", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "經UPS供電", is_control_sub=True),
-            CircuitInput("9", "備用", 0, "kVA", 1, 220, "3φ-3W", breaker_type="SPARE", is_spare=True),
+            CircuitInput("1", "電動蝶閥", 3.5, "kW", 1, 220, "3φ-3W", 0.85, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "屬機械設備", ctrl_modes="電動閥門(PLC+手動CS+分路CT/AS)"),
+            CircuitInput("2", "減壓閥", 3.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "屬機械設備", ctrl_modes="電動閥門(PLC+手動CS+分路CT/AS)"),
+            CircuitInput("3.1", "蝶閥窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號", ctrl_modes="排水泵(液位61F+手動CS+PLC)"),
+            CircuitInput("3.2", "蝶閥窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 36.45, "3K+225.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "", ctrl_modes="一般照明(現場手動控制)"),
+            CircuitInput("4.1", "減壓閥窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號", ctrl_modes="排水泵(液位61F+手動CS+PLC)"),
+            CircuitInput("4.2", "減壓閥窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 41.45, "3K+230.00", "ELCB", "300mA 0.1s", "XLPE", "PVC", "", ctrl_modes="一般照明(現場手動控制)"),
+            CircuitInput("5.1", "可撓管窨井排水泵", 1.0, "HP", 1, 220, "3φ-3W", 0.85, 1.0, 46.92, "3K+235.47", "ELCB", "300mA 0.1s", "XLPE", "PVC", "含電極棒、控制信號", ctrl_modes="排水泵(液位61F+手動CS+PLC)"),
+            CircuitInput("5.2", "可撓管窨井照明", 0.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 46.92, "3K+235.47", "ELCB", "300mA 0.1s", "XLPE", "PVC", "", ctrl_modes="一般照明(現場手動控制)"),
+            CircuitInput("6", "監控站高燈", 0.12, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 10.0, "3K+188.55", "ELCB", "300mA 0.1s", "XLPE", "PVC", "時控/光控", ctrl_modes="高燈照明(時控T+光控LS+手動CS+SPD)"),
+            CircuitInput("7", "220V盤內插座", 1.5, "kVA", 1, 220, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "", ctrl_modes="220V專用插座"),
+            CircuitInput("8-1", "壓力計", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 12.0, "3K+188.55", "ELCB", "300mA 0.1s", "CVV", "PVC", "TR 110V", is_control_sub=True, ctrl_modes="PLC監控信號(傳訊器/儀表)"),
+            CircuitInput("8-2", "網路設備電源", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "含管制門", is_control_sub=True, ctrl_modes="無(一般迴路/分盤/備用)"),
+            CircuitInput("8-3", "110V盤內插座", 0.36, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "", is_control_sub=True, ctrl_modes="110V插座"),
+            CircuitInput("8-4", "PLC電源", 0.5, "kVA", 1, 110, "1φ-2W", 0.90, 1.0, 2.0, "3K+188.55", "NFB", "", "PVC", "PVC", "經UPS供電", is_control_sub=True, ctrl_modes="PLC監控信號(傳訊器/儀表)"),
+            CircuitInput("9", "電容器(SC)", 3.1, "kVA", 1, 220, "3φ-3W", 0.95, 0.0, 2.0, "3K+188.55", "NFB", "", "XLPE", "PVC", "5kVAR@280V×2", ctrl_modes="電容器組(APFR自動功因投入)"),
+            CircuitInput("10", "備用", 0, "kVA", 1, 220, "3φ-3W", breaker_type="SPARE", is_spare=True),
         ],
     )
 
 
 def sample_building_project() -> ProjectInput:
-    """Sample building SLD matching 南台中淨水廠建築單線圖.pdf."""
     return ProjectInput(
         mode="building",
         title_block="nantai_arch",
@@ -556,15 +585,15 @@ def sample_building_project() -> ProjectInput:
         feeder_distance_m=28.0,
         panel_mileage="1F 電氣室",
         circuits=[
-            CircuitInput("1", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 18.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", ""),
-            CircuitInput("2", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 22.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", ""),
-            CircuitInput("3", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 25.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", ""),
-            CircuitInput("4", "電梯(1P1)", 4.0, "kW", 1, 380, "3φ-4W", 0.85, 1.0, 30.0, "", "NFB", "", "XLPE", "PVC", "動力分盤"),
-            CircuitInput("5", "冰水機(2P)", 20.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 35.0, "", "NFB", "", "XLPE", "PVC", "空調分盤"),
-            CircuitInput("6", "空調分盤(3P)", 10.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 26.0, "", "NFB", "", "XLPE", "PVC", ""),
-            CircuitInput("7", "設備分盤(4P)", 28.0, "kW", 1, 380, "3φ-4W", 0.85, 1.0, 32.0, "", "NFB", "", "XLPE", "PVC", ""),
-            CircuitInput("8", "照明變壓器(1R)", 50.0, "kVA", 1, 380, "3φ-4W", 0.85, 0.85, 15.0, "", "NFB", "", "XLPE", "PVC", "380/110-190V"),
-            CircuitInput("9", "消防泵(FP)", 10.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 28.0, "", "NFB", "", "FR", "RSG", "耐燃電纜"),
+            CircuitInput("1", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 18.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", "", ctrl_modes="現場手動控制(CS)"),
+            CircuitInput("2", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 22.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", "", ctrl_modes="現場手動控制(CS)"),
+            CircuitInput("3", "烘手機", 1.5, "kW", 1, 220, "1φ-2W", 0.90, 1.0, 25.0, "", "ELCB", "30mA 0.1s", "PVC", "PVC", "", ctrl_modes="現場手動控制(CS)"),
+            CircuitInput("4", "電梯(1P1)", 4.0, "kW", 1, 380, "3φ-4W", 0.85, 1.0, 30.0, "", "NFB", "", "XLPE", "PVC", "動力分盤", ctrl_modes="無(一般迴路/分盤/備用)"),
+            CircuitInput("5", "冰水機(2P)", 20.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 35.0, "", "NFB", "", "XLPE", "PVC", "空調分盤", ctrl_modes="PLC遠端+現場手動(CS)"),
+            CircuitInput("6", "空調分盤(3P)", 10.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 26.0, "", "NFB", "", "XLPE", "PVC", "", ctrl_modes="時控(T)+手動(CS)"),
+            CircuitInput("7", "設備分盤(4P)", 28.0, "kW", 1, 380, "3φ-4W", 0.85, 1.0, 32.0, "", "NFB", "", "XLPE", "PVC", "", ctrl_modes="無(一般迴路/分盤/備用)"),
+            CircuitInput("8", "照明變壓器(1R)", 50.0, "kVA", 1, 380, "3φ-4W", 0.85, 0.85, 15.0, "", "NFB", "", "XLPE", "PVC", "380/110-190V", ctrl_modes="時控(T)+手動(CS)"),
+            CircuitInput("9", "消防泵(FP)", 10.0, "HP", 1, 380, "3φ-4W", 0.85, 1.0, 28.0, "", "NFB", "", "FR", "RSG", "耐燃電纜", ctrl_modes="PLC遠端+現場手動(CS)"),
             CircuitInput("10", "備用", 0, "kVA", 1, 380, "3φ-4W", breaker_type="SPARE", is_spare=True),
         ],
     )

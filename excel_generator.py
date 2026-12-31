@@ -57,7 +57,7 @@ def generate_excel(data: Dict, output_path: str | Path) -> Path:
     headers = [
         "迴路", "負載名稱", "額定值", "單位", "數量",
         "容量(kVA)", "需量(kVA)", "電流(A)", "A相(kVA)", "B相(kVA)", "C相(kVA)",
-        "電壓/相線", "斷路器", "導線/配管規格", "距離(m)", "壓降(%)"
+        "電壓/相線", "斷路器", "控制說明", "導線/配管規格", "距離(m)", "壓降(%)"
     ]
     _style_header(ws, 4, headers)
     ws.row_dimensions[4].height = 26
@@ -79,6 +79,7 @@ def generate_excel(data: Dict, output_path: str | Path) -> Path:
             0 if c["is_spare"] else c["load_c"],
             f"{c['voltage']}V {c['phase']}",
             "備用" if c["is_spare"] else f"{c['breaker_type']} {c['nfb_poles']}P {c['nfb_at']}AT/{c['nfb_af']}AF",
+            "備用" if c["is_spare"] else (c.get("ctrl_modes") or "無"),
             c["cable_label"],
             c["distance_m"],
             0 if c["is_spare"] else c["vd_pct"],
@@ -87,10 +88,10 @@ def generate_excel(data: Dict, output_path: str | Path) -> Path:
             cell = ws.cell(row=r, column=ci, value=v)
             cell.font = Font(name=FONT_NAME, size=10)
             cell.border = BORDER
-            cell.alignment = Alignment(horizontal="center" if ci not in (2, 14) else "left", vertical="center")
-            if ci in (6, 7, 8, 9, 10, 11, 16):
+            cell.alignment = Alignment(horizontal="center" if ci not in (2, 14, 15) else "left", vertical="center")
+            if ci in (6, 7, 8, 9, 10, 11, 17):
                 cell.number_format = "0.00"
-            if ci == 16 and not c["is_spare"]:
+            if ci == 17 and not c["is_spare"]:
                 cell.fill = OK_FILL if c["vd_ok"] else WARN_FILL
 
     end_r = start_r + len(circuits) - 1
@@ -104,15 +105,16 @@ def generate_excel(data: Dict, output_path: str | Path) -> Path:
         cell.font = Font(name=FONT_NAME, size=10, bold=True)
     ws.cell(row=tot_r, column=8, value=sm["main_current_a"]).number_format = "0.00"
     ws.cell(row=tot_r, column=13, value=f"NFB 3P {sm['main_nfb_at']}AT/{sm['main_nfb_af']}AF")
-    ws.cell(row=tot_r, column=14, value=sm["main_cable_label"])
-    ws.cell(row=tot_r, column=16, value=sm["main_vd_pct"]).number_format = "0.00"
-    for ci in range(1, 17):
+    ws.cell(row=tot_r, column=14, value=f"CT×3 {sm['ct_ratio']} + AS/AM/APFR/PM")
+    ws.cell(row=tot_r, column=15, value=sm["main_cable_label"])
+    ws.cell(row=tot_r, column=17, value=sm["main_vd_pct"]).number_format = "0.00"
+    for ci in range(1, 18):
         cell = ws.cell(row=tot_r, column=ci)
         cell.fill = SUB_FILL
         cell.border = BORDER
-        cell.alignment = Alignment(horizontal="center" if ci not in (2, 14) else "left", vertical="center")
+        cell.alignment = Alignment(horizontal="center" if ci not in (2, 14, 15) else "left", vertical="center")
 
-    widths = [7, 20, 9, 7, 6, 11, 11, 10, 10, 10, 10, 13, 21, 28, 9, 9]
+    widths = [7, 19, 8, 7, 6, 10, 10, 10, 10, 10, 10, 13, 21, 26, 26, 9, 9]
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
 
