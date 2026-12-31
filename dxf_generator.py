@@ -20,8 +20,12 @@ def _setup_doc(doc: ezdxf.document.Drawing) -> None:
     if "MSJH" not in doc.styles:
         doc.styles.add("MSJH", font="msjh.ttc")
     doc.header["$TEXTSTYLE"] = "MSJH"
+    doc.header["$DIMSTYLE"] = "Standard"
     doc.header["$INSUNITS"] = 4
     doc.header["$MEASUREMENT"] = 1
+    doc.header["$TILEMODE"] = 0
+    if "VIEWPORTS" not in doc.layers:
+        doc.layers.add("VIEWPORTS", color=7)
 
     if "DASHED2" not in doc.linetypes:
         doc.linetypes.add("DASHED2", pattern=[3.0, 1.8, -1.2])

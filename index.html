@@ -1039,18 +1039,32 @@ function renderTable({ proj, rows, calcSubs }) {
 
 function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-function renderSVG({ proj, rows, calcSubs, sm }) {
+function renderSVG({ proj, rows, calcSubs, sm }, dxfRec = null) {
   const F = 'font-family="Microsoft JhengHei, sans-serif"';
-  const line = (x1,y1,x2,y2,col="#0f172a",w=0.26,dash="") =>
-    `<line x1="${x1}" y1="${297-y1}" x2="${x2}" y2="${297-y2}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
-  const poly = (pts,col="#16a34a",w=0.28,fill="none") =>
-    `<polyline points="${pts.map(([x,y])=>`${x.toFixed(2)},${(297-y).toFixed(2)}`).join(" ")}" fill="${fill}" stroke="${col}" stroke-width="${w}"/>`;
-  const rect = (x,y,w,h,col="#0f172a",sw=0.28,fill="none",dash="") =>
-    `<rect x="${x}" y="${297-(y+h)}" width="${w}" height="${h}" fill="${fill}" stroke="${col}" stroke-width="${sw}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
-  const circ = (cx,cy,r,col="#16a34a",sw=0.28,fill="none") =>
-    `<circle cx="${cx}" cy="${297-cy}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
-  const txt = (s,x,y,h=2.0,col="#0f172a",anchor="start",wt="normal") =>
-    `<text x="${x}" y="${297-y}" font-size="${h*1.04}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${wt}" ${F}>${esc(s)}</text>`;
+  const line = (x1,y1,x2,y2,col="#0f172a",w=0.26,dash="") => {
+    if (dxfRec) dxfRec.addLine(x1, y1, x2, y2, col, w, dash);
+    return `<line x1="${x1}" y1="${297-y1}" x2="${x2}" y2="${297-y2}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
+  };
+  const poly = (pts,col="#16a34a",w=0.28,fill="none",dash="") => {
+    if (dxfRec) dxfRec.addPoly(pts, col, w, fill, dash);
+    return `<polyline points="${pts.map(([x,y])=>`${x.toFixed(2)},${(297-y).toFixed(2)}`).join(" ")}" fill="${fill}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
+  };
+  const rect = (x,y,w,h,col="#0f172a",sw=0.28,fill="none",dash="") => {
+    if (dxfRec) dxfRec.addRect(x, y, w, h, col, sw, dash);
+    return `<rect x="${x}" y="${297-(y+h)}" width="${w}" height="${h}" fill="${fill}" stroke="${col}" stroke-width="${sw}" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
+  };
+  const circ = (cx,cy,r,col="#16a34a",sw=0.28,fill="none") => {
+    if (dxfRec) dxfRec.addCirc(cx, cy, r, col, fill);
+    return `<circle cx="${cx}" cy="${297-cy}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  };
+  const arc = (cx,cy,r,a1,a2,svgD,col="#16a34a",sw=0.30) => {
+    if (dxfRec) dxfRec.addArc(cx, cy, r, a1, a2, col);
+    return `<path d="${svgD}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+  };
+  const txt = (s,x,y,h=2.0,col="#0f172a",anchor="start",wt="normal") => {
+    if (dxfRec) dxfRec.addText(s, x, y, h, col, anchor);
+    return `<text x="${x}" y="${297-y}" font-size="${h*1.04}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${wt}" ${F}>${esc(s)}</text>`;
+  };
   const gnd = (cx,cy,sz=1.7) =>
     line(cx,cy,cx,cy-sz,"#16a34a",0.25)+line(cx-sz,cy-sz,cx+sz,cy-sz,"#16a34a",0.25)+
     line(cx-sz*0.65,cy-sz*1.45,cx+sz*0.65,cy-sz*1.45,"#16a34a",0.23)+line(cx-sz*0.3,cy-sz*1.9,cx+sz*0.3,cy-sz*1.9,"#16a34a",0.21);
@@ -1080,7 +1094,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
   const vBreaker = (cx, yTop, poles, at, af, icu, isElcb=false, sc=4.5) => {
     const c1y = yTop - 0.075*sc, c2y = yTop - 0.675*sc, midY = yTop - 0.375*sc;
     let s = circ(cx, c1y, 0.075*sc, "#16a34a", 0.26, "#fff") + circ(cx, c2y, 0.075*sc, "#16a34a", 0.26, "#fff");
-    s += `<path d="M ${cx} ${297-c1y} Q ${cx+0.48*sc} ${297-midY} ${cx} ${297-c2y}" fill="none" stroke="#16a34a" stroke-width="0.30"/>`;
+    s += arc(cx - 0.075*sc, midY, 0.325*sc, 297.3, 62.7, `M ${cx} ${297-c1y} Q ${cx+0.48*sc} ${297-midY} ${cx} ${297-c2y}`, "#16a34a", 0.30);
     let yBot = yTop - 0.75*sc;
     if (isElcb) {
       s += line(cx, yTop-0.75*sc, cx, yTop-1.20*sc, "#16a34a", 0.25);
@@ -1104,7 +1118,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
     const w = 0.75*sc;
     const x1 = xl + 0.075*sc, x2 = xl + 0.675*sc, xm = xl + 0.375*sc;
     let s = circ(x1, cy, 0.075*sc, "#16a34a", 0.25, "#fff") + circ(x2, cy, 0.075*sc, "#16a34a", 0.25, "#fff");
-    s += `<path d="M ${x1} ${297-cy} Q ${xm} ${297-(cy+0.45*sc)} ${x2} ${297-cy}" fill="none" stroke="#16a34a" stroke-width="0.28"/>`;
+    s += arc(xm, cy - 0.075*sc, 0.325*sc, 27.3, 152.7, `M ${x1} ${297-cy} Q ${xm} ${297-(cy+0.45*sc)} ${x2} ${297-cy}`, "#16a34a", 0.28);
     s += txt(`${poles} ${at}/${af} ${icu}`, xl + w/2, cy + 2.2, 1.78, "#0f172a", "middle");
     return { svg: s, xr: xl + w };
   };
@@ -1142,7 +1156,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
     s += txt("M/E 電氣及機械連鎖", cx, atsTop - 3.1, 1.78, "#1d4ed8", "middle", "bold");
     s += txt(`ATS ${sm.atsPoles}P ${sm.mainAf}AF/${sm.mainAt}AT`, cx - 23, atsBot + atsH/2, 1.9, "#0f4c81", "end", "bold");
     // Start signal dashed line directly from ATS box up into Generator (G)!
-    s += poly([[cx+22, atsTop-2.4],[cx+24.5, atsTop-2.4],[cx+24.5, yTop+10.2],[ex+3.0, yTop+10.2]], "#2563eb", 0.22).replace("<polyline", '<polyline stroke-dasharray="1.6,1.0"');
+    s += poly([[cx+22, atsTop-2.4],[cx+24.5, atsTop-2.4],[cx+24.5, yTop+10.2],[ex+3.0, yTop+10.2]], "#2563eb", 0.22, "none", "1.6,1.0");
     s += txt("停電啟動訊號", cx + 25.4, yTop + 4.0, 1.78, "#1d4ed8", "start");
     s += line(cx, atsBot + 1.7, cx, atsBot - 1.8, "#0f172a", 0.28);
     return { svg: s, yOut: atsBot - 1.8 };
@@ -1274,7 +1288,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
       s += rect(cx - 2.2, yBrkBot - 7.4, 4.4, 3.2, "#2563eb", 0.24, "#eff6ff") + txt("MC", cx, yBrkBot - 5.8, 1.8, "#1d4ed8", "middle", "bold");
       s += line(cx, yBrkBot - 7.4, cx, yBrkBot - 11.0, "#0f172a", 0.22);
       s += line(cx - 2.5, yBrkBot - 11.0, cx + 2.5, yBrkBot - 11.0, "#16a34a", 0.30);
-      s += `<path d="M ${cx-2.5} ${297-(yBrkBot-13.2)} Q ${cx} ${297-(yBrkBot-11.8)} ${cx+2.5} ${297-(yBrkBot-13.2)}" fill="none" stroke="#16a34a" stroke-width="0.30"/>`;
+      s += arc(cx, yBrkBot - 14.3, 3.1, 48.0, 132.0, `M ${cx-2.5} ${297-(yBrkBot-13.2)} Q ${cx} ${297-(yBrkBot-11.8)} ${cx+2.5} ${297-(yBrkBot-13.2)}`, "#16a34a", 0.30);
       s += line(cx, yBrkBot - 12.2, cx, yBrkBot - 14.5, "#16a34a", 0.22) + gnd(cx, yBrkBot - 14.5, 1.2);
       s += txt("SC", cx + 3.0, yBrkBot - 11.6, 1.85, "#0284c7", "start", "bold");
       return s;
@@ -1428,7 +1442,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
     });
     const spProjLike = { ...proj, panelName: sp.id, sysV: sp.sysV, sysPh: sp.sysPh };
     o.push(drawLoadTableSvg(14, y0+1.5, 396, 84, spRows, spSm, spProjLike, line, rect, txt));
-    document.getElementById("sldSvg").innerHTML = o.join("");
+    if (!dxfRec) document.getElementById("sldSvg").innerHTML = o.join("");
     return;
   }
 
@@ -1638,7 +1652,7 @@ function renderSVG({ proj, rows, calcSubs, sm }) {
 
     o.push(drawLoadTableSvg(14, y0+1.5, 396, tblH, rows, sm, proj, line, rect, txt));
   }
-  document.getElementById("sldSvg").innerHTML = o.join("");
+  if (!dxfRec) document.getElementById("sldSvg").innerHTML = o.join("");
 }
 
 function drawLoadTableSvg(x, y, w, h, rows, sm, proj, line, rect, txt) {
@@ -1675,194 +1689,137 @@ function triggerDownload(filename, content, mime) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
-/* Client-side DXF exporter with 2-Circuit ATS, Double-Sawtooth PT, VS/VM->APFR/PM connection, Panel ⊘ terminals & Sub-Panels */
+/* AutoCAD LT 2025 R2018 (AC1032) UTF-8 Paper Space (Layout1 A3 420x297mm 1:1) DXF Exporter
+   Includes complete HEADER, CLASSES, TABLES (VPORT, LTYPE, LAYER, STYLE, VIEW, UCS, APPID[ACAD], DIMSTYLE, BLOCK_RECORD),
+   BLOCKS (*Model_Space, *Paper_Space), ENTITIES with valid hex handles & AcDb subclass markers, and OBJECTS layout dictionary. */
+const DXF_R2018_PS_OWNER = "1B";
+const DXF_R2018_PREFIX = "  0\r\nSECTION\r\n  2\r\nHEADER\r\n  9\r\n$ACADVER\r\n  1\r\nAC1032\r\n  9\r\n$ACADMAINTVER\r\n 90\r\n4\r\n  9\r\n$DWGCODEPAGE\r\n  3\r\nANSI_1252\r\n  9\r\n$LASTSAVEDBY\r\n  1\r\nezdxf\r\n  9\r\n$REQUIREDVERSIONS\r\n160\r\n0\r\n  9\r\n$INSBASE\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$EXTMIN\r\n 10\r\n1e+20\r\n 20\r\n1e+20\r\n 30\r\n1e+20\r\n  9\r\n$EXTMAX\r\n 10\r\n-1e+20\r\n 20\r\n-1e+20\r\n 30\r\n-1e+20\r\n  9\r\n$LIMMIN\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n  9\r\n$LIMMAX\r\n 10\r\n420.0\r\n 20\r\n297.0\r\n  9\r\n$ORTHOMODE\r\n 70\r\n0\r\n  9\r\n$REGENMODE\r\n 70\r\n1\r\n  9\r\n$FILLMODE\r\n 70\r\n1\r\n  9\r\n$QTEXTMODE\r\n 70\r\n0\r\n  9\r\n$MIRRTEXT\r\n 70\r\n1\r\n  9\r\n$LTSCALE\r\n 40\r\n1.0\r\n  9\r\n$ATTMODE\r\n 70\r\n1\r\n  9\r\n$TEXTSIZE\r\n 40\r\n2.5\r\n  9\r\n$TRACEWID\r\n 40\r\n1.0\r\n  9\r\n$TEXTSTYLE\r\n  7\r\nMSJH\r\n  9\r\n$CLAYER\r\n  8\r\n0\r\n  9\r\n$CELTYPE\r\n  6\r\nByLayer\r\n  9\r\n$CECOLOR\r\n 62\r\n256\r\n  9\r\n$CELTSCALE\r\n 40\r\n1.0\r\n  9\r\n$DISPSILH\r\n 70\r\n0\r\n  9\r\n$DIMSCALE\r\n 40\r\n1.0\r\n  9\r\n$DIMASZ\r\n 40\r\n2.5\r\n  9\r\n$DIMEXO\r\n 40\r\n0.625\r\n  9\r\n$DIMDLI\r\n 40\r\n3.75\r\n  9\r\n$DIMRND\r\n 40\r\n0.0\r\n  9\r\n$DIMDLE\r\n 40\r\n0.0\r\n  9\r\n$DIMEXE\r\n 40\r\n1.25\r\n  9\r\n$DIMTP\r\n 40\r\n0.0\r\n  9\r\n$DIMTM\r\n 40\r\n0.0\r\n  9\r\n$DIMTXT\r\n 40\r\n2.5\r\n  9\r\n$DIMCEN\r\n 40\r\n2.5\r\n  9\r\n$DIMTSZ\r\n 40\r\n0.0\r\n  9\r\n$DIMTOL\r\n 70\r\n0\r\n  9\r\n$DIMLIM\r\n 70\r\n0\r\n  9\r\n$DIMTIH\r\n 70\r\n0\r\n  9\r\n$DIMTOH\r\n 70\r\n0\r\n  9\r\n$DIMSE1\r\n 70\r\n0\r\n  9\r\n$DIMSE2\r\n 70\r\n0\r\n  9\r\n$DIMTAD\r\n 70\r\n1\r\n  9\r\n$DIMZIN\r\n 70\r\n8\r\n  9\r\n$DIMBLK\r\n  1\r\n\r\n  9\r\n$DIMASO\r\n 70\r\n1\r\n  9\r\n$DIMSHO\r\n 70\r\n1\r\n  9\r\n$DIMPOST\r\n  1\r\n\r\n  9\r\n$DIMAPOST\r\n  1\r\n\r\n  9\r\n$DIMALT\r\n 70\r\n0\r\n  9\r\n$DIMALTD\r\n 70\r\n3\r\n  9\r\n$DIMALTF\r\n 40\r\n0.03937007874\r\n  9\r\n$DIMLFAC\r\n 40\r\n1.0\r\n  9\r\n$DIMTOFL\r\n 70\r\n1\r\n  9\r\n$DIMTVP\r\n 40\r\n0.0\r\n  9\r\n$DIMTIX\r\n 70\r\n0\r\n  9\r\n$DIMSOXD\r\n 70\r\n0\r\n  9\r\n$DIMSAH\r\n 70\r\n0\r\n  9\r\n$DIMBLK1\r\n  1\r\n\r\n  9\r\n$DIMBLK2\r\n  1\r\n\r\n  9\r\n$DIMSTYLE\r\n  2\r\nStandard\r\n  9\r\n$DIMCLRD\r\n 70\r\n0\r\n  9\r\n$DIMCLRE\r\n 70\r\n0\r\n  9\r\n$DIMCLRT\r\n 70\r\n0\r\n  9\r\n$DIMTFAC\r\n 40\r\n1.0\r\n  9\r\n$DIMGAP\r\n 40\r\n0.625\r\n  9\r\n$DIMJUST\r\n 70\r\n0\r\n  9\r\n$DIMSD1\r\n 70\r\n0\r\n  9\r\n$DIMSD2\r\n 70\r\n0\r\n  9\r\n$DIMTOLJ\r\n 70\r\n0\r\n  9\r\n$DIMTZIN\r\n 70\r\n8\r\n  9\r\n$DIMALTZ\r\n 70\r\n0\r\n  9\r\n$DIMALTTZ\r\n 70\r\n0\r\n  9\r\n$DIMUPT\r\n 70\r\n0\r\n  9\r\n$DIMDEC\r\n 70\r\n2\r\n  9\r\n$DIMTDEC\r\n 70\r\n2\r\n  9\r\n$DIMALTU\r\n 70\r\n2\r\n  9\r\n$DIMALTTD\r\n 70\r\n3\r\n  9\r\n$DIMTXSTY\r\n  7\r\nStandard\r\n  9\r\n$DIMAUNIT\r\n 70\r\n0\r\n  9\r\n$DIMADEC\r\n 70\r\n0\r\n  9\r\n$DIMALTRND\r\n 40\r\n0.0\r\n  9\r\n$DIMAZIN\r\n 70\r\n0\r\n  9\r\n$DIMDSEP\r\n 70\r\n44\r\n  9\r\n$DIMATFIT\r\n 70\r\n3\r\n  9\r\n$DIMFRAC\r\n 70\r\n0\r\n  9\r\n$DIMLDRBLK\r\n  1\r\n\r\n  9\r\n$DIMLUNIT\r\n 70\r\n2\r\n  9\r\n$DIMLWD\r\n 70\r\n-2\r\n  9\r\n$DIMLWE\r\n 70\r\n-2\r\n  9\r\n$DIMTMOVE\r\n 70\r\n0\r\n  9\r\n$DIMFXL\r\n 40\r\n1.0\r\n  9\r\n$DIMFXLON\r\n 70\r\n0\r\n  9\r\n$DIMJOGANG\r\n 40\r\n0.785398163397\r\n  9\r\n$DIMTFILL\r\n 70\r\n0\r\n  9\r\n$DIMTFILLCLR\r\n 70\r\n0\r\n  9\r\n$DIMARCSYM\r\n 70\r\n0\r\n  9\r\n$DIMLTYPE\r\n  6\r\n\r\n  9\r\n$DIMLTEX1\r\n  6\r\n\r\n  9\r\n$DIMLTEX2\r\n  6\r\n\r\n  9\r\n$DIMTXTDIRECTION\r\n 70\r\n0\r\n  9\r\n$LUNITS\r\n 70\r\n2\r\n  9\r\n$LUPREC\r\n 70\r\n4\r\n  9\r\n$SKETCHINC\r\n 40\r\n1.0\r\n  9\r\n$FILLETRAD\r\n 40\r\n10.0\r\n  9\r\n$AUNITS\r\n 70\r\n0\r\n  9\r\n$AUPREC\r\n 70\r\n2\r\n  9\r\n$MENU\r\n  1\r\n.\r\n  9\r\n$ELEVATION\r\n 40\r\n0.0\r\n  9\r\n$PELEVATION\r\n 40\r\n0.0\r\n  9\r\n$THICKNESS\r\n 40\r\n0.0\r\n  9\r\n$LIMCHECK\r\n 70\r\n0\r\n  9\r\n$CHAMFERA\r\n 40\r\n0.0\r\n  9\r\n$CHAMFERB\r\n 40\r\n0.0\r\n  9\r\n$CHAMFERC\r\n 40\r\n0.0\r\n  9\r\n$CHAMFERD\r\n 40\r\n0.0\r\n  9\r\n$SKPOLY\r\n 70\r\n0\r\n  9\r\n$TDCREATE\r\n 40\r\n2461406.2927662036\r\n  9\r\n$TDUCREATE\r\n 40\r\n2458532.153996898\r\n  9\r\n$TDUPDATE\r\n 40\r\n2461406.2927662036\r\n  9\r\n$TDUUPDATE\r\n 40\r\n2458532.1544311\r\n  9\r\n$TDINDWG\r\n 40\r\n0.0\r\n  9\r\n$TDUSRTIMER\r\n 40\r\n0.0\r\n  9\r\n$USRTIMER\r\n 70\r\n1\r\n  9\r\n$ANGBASE\r\n 50\r\n0.0\r\n  9\r\n$ANGDIR\r\n 70\r\n0\r\n  9\r\n$PDMODE\r\n 70\r\n0\r\n  9\r\n$PDSIZE\r\n 40\r\n0.0\r\n  9\r\n$PLINEWID\r\n 40\r\n0.0\r\n  9\r\n$SPLFRAME\r\n 70\r\n0\r\n  9\r\n$SPLINETYPE\r\n 70\r\n6\r\n  9\r\n$SPLINESEGS\r\n 70\r\n8\r\n  9\r\n$HANDSEED\r\n  5\r\n__HANDSEED__\r\n  9\r\n$SURFTAB1\r\n 70\r\n6\r\n  9\r\n$SURFTAB2\r\n 70\r\n6\r\n  9\r\n$SURFTYPE\r\n 70\r\n6\r\n  9\r\n$SURFU\r\n 70\r\n6\r\n  9\r\n$SURFV\r\n 70\r\n6\r\n  9\r\n$UCSBASE\r\n  2\r\n\r\n  9\r\n$UCSNAME\r\n  2\r\n\r\n  9\r\n$UCSORG\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSXDIR\r\n 10\r\n1.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSYDIR\r\n 10\r\n0.0\r\n 20\r\n1.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORTHOREF\r\n  2\r\n\r\n  9\r\n$UCSORTHOVIEW\r\n 70\r\n0\r\n  9\r\n$UCSORGTOP\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORGBOTTOM\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORGLEFT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORGRIGHT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORGFRONT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$UCSORGBACK\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSBASE\r\n  2\r\n\r\n  9\r\n$PUCSNAME\r\n  2\r\n\r\n  9\r\n$PUCSORG\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSXDIR\r\n 10\r\n1.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSYDIR\r\n 10\r\n0.0\r\n 20\r\n1.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORTHOREF\r\n  2\r\n\r\n  9\r\n$PUCSORTHOVIEW\r\n 70\r\n0\r\n  9\r\n$PUCSORGTOP\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORGBOTTOM\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORGLEFT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORGRIGHT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORGFRONT\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PUCSORGBACK\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$USERI1\r\n 70\r\n0\r\n  9\r\n$USERI2\r\n 70\r\n0\r\n  9\r\n$USERI3\r\n 70\r\n0\r\n  9\r\n$USERI4\r\n 70\r\n0\r\n  9\r\n$USERI5\r\n 70\r\n0\r\n  9\r\n$USERR1\r\n 40\r\n0.0\r\n  9\r\n$USERR2\r\n 40\r\n0.0\r\n  9\r\n$USERR3\r\n 40\r\n0.0\r\n  9\r\n$USERR4\r\n 40\r\n0.0\r\n  9\r\n$USERR5\r\n 40\r\n0.0\r\n  9\r\n$WORLDVIEW\r\n 70\r\n1\r\n  9\r\n$SHADEDGE\r\n 70\r\n3\r\n  9\r\n$SHADEDIF\r\n 70\r\n70\r\n  9\r\n$TILEMODE\r\n 70\r\n0\r\n  9\r\n$MAXACTVP\r\n 70\r\n64\r\n  9\r\n$PINSBASE\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  9\r\n$PLIMCHECK\r\n 70\r\n0\r\n  9\r\n$PEXTMIN\r\n 10\r\n1e+20\r\n 20\r\n1e+20\r\n 30\r\n1e+20\r\n  9\r\n$PEXTMAX\r\n 10\r\n-1e+20\r\n 20\r\n-1e+20\r\n 30\r\n-1e+20\r\n  9\r\n$PLIMMIN\r\n 10\r\n-0.0\r\n 20\r\n-0.0\r\n  9\r\n$PLIMMAX\r\n 10\r\n420.0\r\n 20\r\n297.0\r\n  9\r\n$UNITMODE\r\n 70\r\n0\r\n  9\r\n$VISRETAIN\r\n 70\r\n1\r\n  9\r\n$PLINEGEN\r\n 70\r\n0\r\n  9\r\n$PSLTSCALE\r\n 70\r\n1\r\n  9\r\n$TREEDEPTH\r\n 70\r\n3020\r\n  9\r\n$CMLSTYLE\r\n  2\r\nStandard\r\n  9\r\n$CMLJUST\r\n 70\r\n0\r\n  9\r\n$CMLSCALE\r\n 40\r\n20.0\r\n  9\r\n$PROXYGRAPHICS\r\n 70\r\n1\r\n  9\r\n$MEASUREMENT\r\n 70\r\n1\r\n  9\r\n$CELWEIGHT\r\n370\r\n-1\r\n  9\r\n$ENDCAPS\r\n280\r\n0\r\n  9\r\n$JOINSTYLE\r\n280\r\n0\r\n  9\r\n$LWDISPLAY\r\n290\r\n0\r\n  9\r\n$INSUNITS\r\n 70\r\n4\r\n  9\r\n$HYPERLINKBASE\r\n  1\r\n\r\n  9\r\n$STYLESHEET\r\n  1\r\n\r\n  9\r\n$XEDIT\r\n290\r\n1\r\n  9\r\n$CEPSNTYPE\r\n380\r\n0\r\n  9\r\n$PSTYLEMODE\r\n290\r\n1\r\n  9\r\n$FINGERPRINTGUID\r\n  2\r\n{EDB8EFE5-18C8-4964-A8A2-CB5E4C2D2A28}\r\n  9\r\n$VERSIONGUID\r\n  2\r\n{04FFC9BC-D4ED-4204-A750-A46BEC1FD266}\r\n  9\r\n$EXTNAMES\r\n290\r\n1\r\n  9\r\n$PSVPSCALE\r\n 40\r\n0.0\r\n  9\r\n$OLESTARTUP\r\n290\r\n0\r\n  9\r\n$SORTENTS\r\n280\r\n127\r\n  9\r\n$INDEXCTL\r\n280\r\n0\r\n  9\r\n$HIDETEXT\r\n280\r\n1\r\n  9\r\n$XCLIPFRAME\r\n280\r\n1\r\n  9\r\n$HALOGAP\r\n280\r\n0\r\n  9\r\n$OBSCOLOR\r\n 70\r\n257\r\n  9\r\n$OBSLTYPE\r\n280\r\n0\r\n  9\r\n$INTERSECTIONDISPLAY\r\n280\r\n0\r\n  9\r\n$INTERSECTIONCOLOR\r\n 70\r\n257\r\n  9\r\n$DIMASSOC\r\n280\r\n2\r\n  9\r\n$PROJECTNAME\r\n  1\r\n\r\n  9\r\n$CAMERADISPLAY\r\n290\r\n0\r\n  9\r\n$LENSLENGTH\r\n 40\r\n50.0\r\n  9\r\n$CAMERAHEIGHT\r\n 40\r\n0.0\r\n  9\r\n$STEPSPERSEC\r\n 40\r\n24.0\r\n  9\r\n$STEPSIZE\r\n 40\r\n100.0\r\n  9\r\n$3DDWFPREC\r\n 40\r\n2.0\r\n  9\r\n$PSOLWIDTH\r\n 40\r\n0.005\r\n  9\r\n$PSOLHEIGHT\r\n 40\r\n0.08\r\n  9\r\n$LOFTANG1\r\n 40\r\n1.570796326795\r\n  9\r\n$LOFTANG2\r\n 40\r\n1.570796326795\r\n  9\r\n$LOFTMAG1\r\n 40\r\n0.0\r\n  9\r\n$LOFTMAG2\r\n 40\r\n0.0\r\n  9\r\n$LOFTPARAM\r\n 70\r\n7\r\n  9\r\n$LOFTNORMALS\r\n280\r\n1\r\n  9\r\n$LATITUDE\r\n 40\r\n37.795\r\n  9\r\n$LONGITUDE\r\n 40\r\n-122.394\r\n  9\r\n$NORTHDIRECTION\r\n 40\r\n0.0\r\n  9\r\n$TIMEZONE\r\n 70\r\n-8000\r\n  9\r\n$LIGHTGLYPHDISPLAY\r\n280\r\n1\r\n  9\r\n$TILEMODELIGHTSYNCH\r\n280\r\n1\r\n  9\r\n$CMATERIAL\r\n347\r\n20\r\n  9\r\n$SOLIDHIST\r\n280\r\n0\r\n  9\r\n$SHOWHIST\r\n280\r\n1\r\n  9\r\n$DWFFRAME\r\n280\r\n2\r\n  9\r\n$DGNFRAME\r\n280\r\n2\r\n  9\r\n$REALWORLDSCALE\r\n290\r\n1\r\n  9\r\n$INTERFERECOLOR\r\n 62\r\n256\r\n  9\r\n$CSHADOW\r\n280\r\n0\r\n  9\r\n$SHADOWPLANELOCATION\r\n 40\r\n0.0\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nCLASSES\r\n  0\r\nCLASS\r\n  1\r\nACDBDICTIONARYWDFLT\r\n  2\r\nAcDbDictionaryWithDefault\r\n  3\r\nObjectDBX Classes\r\n 90\r\n0\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nSUN\r\n  2\r\nAcDbSun\r\n  3\r\nSCENEOE\r\n 90\r\n1153\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nVISUALSTYLE\r\n  2\r\nAcDbVisualStyle\r\n  3\r\nObjectDBX Classes\r\n 90\r\n4095\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nMATERIAL\r\n  2\r\nAcDbMaterial\r\n  3\r\nObjectDBX Classes\r\n 90\r\n1153\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nSCALE\r\n  2\r\nAcDbScale\r\n  3\r\nObjectDBX Classes\r\n 90\r\n1153\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nTABLESTYLE\r\n  2\r\nAcDbTableStyle\r\n  3\r\nObjectDBX Classes\r\n 90\r\n4095\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nMLEADERSTYLE\r\n  2\r\nAcDbMLeaderStyle\r\n  3\r\nACDB_MLEADERSTYLE_CLASS\r\n 90\r\n4095\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nDICTIONARYVAR\r\n  2\r\nAcDbDictionaryVar\r\n  3\r\nObjectDBX Classes\r\n 90\r\n0\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nCELLSTYLEMAP\r\n  2\r\nAcDbCellStyleMap\r\n  3\r\nObjectDBX Classes\r\n 90\r\n1152\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nMENTALRAYRENDERSETTINGS\r\n  2\r\nAcDbMentalRayRenderSettings\r\n  3\r\nSCENEOE\r\n 90\r\n1024\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nACDBDETAILVIEWSTYLE\r\n  2\r\nAcDbDetailViewStyle\r\n  3\r\nObjectDBX Classes\r\n 90\r\n1025\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nACDBSECTIONVIEWSTYLE\r\n  2\r\nAcDbSectionViewStyle\r\n  3\r\nObjectDBX Classes\r\n 90\r\n1025\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nRASTERVARIABLES\r\n  2\r\nAcDbRasterVariables\r\n  3\r\nISM\r\n 90\r\n0\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nACDBPLACEHOLDER\r\n  2\r\nAcDbPlaceHolder\r\n  3\r\nObjectDBX Classes\r\n 90\r\n0\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nCLASS\r\n  1\r\nLAYOUT\r\n  2\r\nAcDbLayout\r\n  3\r\nObjectDBX Classes\r\n 90\r\n0\r\n 91\r\n0\r\n280\r\n0\r\n281\r\n0\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nTABLES\r\n  0\r\nTABLE\r\n  2\r\nVPORT\r\n  5\r\n8\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n1\r\n  0\r\nVPORT\r\n  5\r\n23\r\n330\r\n8\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbViewportTableRecord\r\n  2\r\n*Active\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 11\r\n1.0\r\n 21\r\n1.0\r\n 12\r\n0.0\r\n 22\r\n0.0\r\n 13\r\n0.0\r\n 23\r\n0.0\r\n 14\r\n0.5\r\n 24\r\n0.5\r\n 15\r\n0.5\r\n 25\r\n0.5\r\n 16\r\n0.0\r\n 26\r\n0.0\r\n 36\r\n1.0\r\n 17\r\n0.0\r\n 27\r\n0.0\r\n 37\r\n0.0\r\n 40\r\n1000.0\r\n 41\r\n1.34\r\n 42\r\n50.0\r\n 43\r\n0.0\r\n 44\r\n0.0\r\n 50\r\n0.0\r\n 51\r\n0.0\r\n 71\r\n0\r\n 72\r\n1000\r\n 73\r\n1\r\n 74\r\n3\r\n 75\r\n0\r\n 76\r\n0\r\n 77\r\n0\r\n 78\r\n0\r\n281\r\n0\r\n 65\r\n0\r\n146\r\n0.0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nLTYPE\r\n  5\r\n2\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n5\r\n  0\r\nLTYPE\r\n  5\r\n24\r\n330\r\n2\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLinetypeTableRecord\r\n  2\r\nByBlock\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n25\r\n330\r\n2\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLinetypeTableRecord\r\n  2\r\nByLayer\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n26\r\n330\r\n2\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLinetypeTableRecord\r\n  2\r\nContinuous\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n0\r\n 40\r\n0.0\r\n  0\r\nLTYPE\r\n  5\r\n31\r\n330\r\n2\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLinetypeTableRecord\r\n  2\r\nDASHED2\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n2\r\n 40\r\n3.0\r\n 49\r\n1.8\r\n 74\r\n0\r\n 49\r\n-1.2\r\n 74\r\n0\r\n  0\r\nLTYPE\r\n  5\r\n32\r\n330\r\n2\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLinetypeTableRecord\r\n  2\r\nPHANTOM2\r\n 70\r\n0\r\n  3\r\n\r\n 72\r\n65\r\n 73\r\n4\r\n 40\r\n6.0\r\n 49\r\n3.6\r\n 74\r\n0\r\n 49\r\n-1.0\r\n 74\r\n0\r\n 49\r\n0.4\r\n 74\r\n0\r\n 49\r\n-1.0\r\n 74\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nLAYER\r\n  5\r\n1\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n15\r\n  0\r\nLAYER\r\n  5\r\n27\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\n0\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n-3\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n28\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nDefpoints\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n290\r\n0\r\n370\r\n-3\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n30\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nVIEWPORTS\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n-3\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n33\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nFRAME\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n35\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n34\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nFRAME_THIN\r\n 70\r\n0\r\n 62\r\n8\r\n  6\r\nContinuous\r\n370\r\n13\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n35\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nPANEL_BOX\r\n 70\r\n0\r\n 62\r\n3\r\n  6\r\nContinuous\r\n370\r\n20\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n36\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nBUSBAR\r\n 70\r\n0\r\n 62\r\n1\r\n  6\r\nContinuous\r\n370\r\n50\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n37\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nFEEDER\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n25\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n38\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nSYMBOL\r\n 70\r\n0\r\n 62\r\n3\r\n  6\r\nContinuous\r\n370\r\n25\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n39\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nCONTROL\r\n 70\r\n0\r\n 62\r\n5\r\n  6\r\nContinuous\r\n370\r\n18\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n3A\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nGROUND\r\n 70\r\n0\r\n 62\r\n3\r\n  6\r\nContinuous\r\n370\r\n20\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n3B\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nTABLE\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n18\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n3C\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nCALC\r\n 70\r\n0\r\n 62\r\n4\r\n  6\r\nContinuous\r\n370\r\n20\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n3D\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nTEXT\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n18\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nLAYER\r\n  5\r\n3E\r\n330\r\n1\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbLayerTableRecord\r\n  2\r\nTITLE\r\n 70\r\n0\r\n 62\r\n7\r\n  6\r\nContinuous\r\n370\r\n35\r\n390\r\n13\r\n347\r\n21\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nSTYLE\r\n  5\r\n5\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n2\r\n  0\r\nSTYLE\r\n  5\r\n29\r\n330\r\n5\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbTextStyleTableRecord\r\n  2\r\nStandard\r\n 70\r\n0\r\n 40\r\n0.0\r\n 41\r\n1.0\r\n 50\r\n0.0\r\n 71\r\n0\r\n 42\r\n2.5\r\n  3\r\ntxt\r\n  4\r\n\r\n  0\r\nSTYLE\r\n  5\r\n2F\r\n330\r\n5\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbTextStyleTableRecord\r\n  2\r\nMSJH\r\n 70\r\n0\r\n 40\r\n0.0\r\n 41\r\n1.0\r\n 50\r\n0.0\r\n 71\r\n0\r\n 42\r\n2.5\r\n  3\r\nmsjh.ttc\r\n  4\r\n\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nVIEW\r\n  5\r\n7\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nUCS\r\n  5\r\n6\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nAPPID\r\n  5\r\n3\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n3\r\n  0\r\nAPPID\r\n  5\r\n2A\r\n330\r\n3\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbRegAppTableRecord\r\n  2\r\nACAD\r\n 70\r\n0\r\n  0\r\nAPPID\r\n  5\r\n41\r\n330\r\n3\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbRegAppTableRecord\r\n  2\r\nHATCHBACKGROUNDCOLOR\r\n 70\r\n0\r\n  0\r\nAPPID\r\n  5\r\n42\r\n330\r\n3\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbRegAppTableRecord\r\n  2\r\nEZDXF\r\n 70\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nDIMSTYLE\r\n  5\r\n4\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n1\r\n100\r\nAcDbDimStyleTable\r\n  0\r\nDIMSTYLE\r\n105\r\n2B\r\n330\r\n4\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbDimStyleTableRecord\r\n  2\r\nStandard\r\n 70\r\n0\r\n 40\r\n1.0\r\n 41\r\n2.5\r\n 42\r\n0.625\r\n 43\r\n3.75\r\n 44\r\n1.25\r\n 45\r\n0.0\r\n 46\r\n0.0\r\n 47\r\n0.0\r\n 48\r\n0.0\r\n 49\r\n2.5\r\n140\r\n2.5\r\n141\r\n2.5\r\n142\r\n0.0\r\n143\r\n0.03937007874\r\n144\r\n1.0\r\n145\r\n0.0\r\n146\r\n1.0\r\n147\r\n0.625\r\n148\r\n0.0\r\n 69\r\n0\r\n 70\r\n0\r\n 71\r\n0\r\n 72\r\n0\r\n 73\r\n0\r\n 74\r\n0\r\n 75\r\n0\r\n 76\r\n0\r\n 77\r\n1\r\n 78\r\n8\r\n 79\r\n3\r\n170\r\n0\r\n171\r\n3\r\n172\r\n1\r\n173\r\n0\r\n174\r\n0\r\n175\r\n0\r\n176\r\n0\r\n177\r\n0\r\n178\r\n0\r\n179\r\n2\r\n271\r\n2\r\n272\r\n2\r\n273\r\n2\r\n274\r\n3\r\n275\r\n0\r\n276\r\n0\r\n277\r\n2\r\n278\r\n44\r\n279\r\n0\r\n280\r\n0\r\n281\r\n0\r\n282\r\n0\r\n283\r\n0\r\n284\r\n8\r\n285\r\n0\r\n286\r\n0\r\n288\r\n0\r\n289\r\n3\r\n290\r\n0\r\n371\r\n-2\r\n372\r\n-2\r\n  0\r\nENDTAB\r\n  0\r\nTABLE\r\n  2\r\nBLOCK_RECORD\r\n  5\r\n9\r\n330\r\n0\r\n100\r\nAcDbSymbolTable\r\n 70\r\n2\r\n  0\r\nBLOCK_RECORD\r\n  5\r\n17\r\n330\r\n9\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbBlockTableRecord\r\n  2\r\n*Model_Space\r\n340\r\n1A\r\n 70\r\n0\r\n280\r\n1\r\n281\r\n0\r\n  0\r\nBLOCK_RECORD\r\n  5\r\n1B\r\n330\r\n9\r\n100\r\nAcDbSymbolTableRecord\r\n100\r\nAcDbBlockTableRecord\r\n  2\r\n*Paper_Space\r\n340\r\n1E\r\n 70\r\n0\r\n280\r\n1\r\n281\r\n0\r\n  0\r\nENDTAB\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nBLOCKS\r\n  0\r\nBLOCK\r\n  5\r\n18\r\n330\r\n17\r\n100\r\nAcDbEntity\r\n  8\r\n0\r\n100\r\nAcDbBlockBegin\r\n  2\r\n*Model_Space\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  3\r\n*Model_Space\r\n  1\r\n\r\n  0\r\nENDBLK\r\n  5\r\n19\r\n330\r\n17\r\n100\r\nAcDbEntity\r\n  8\r\n0\r\n100\r\nAcDbBlockEnd\r\n  0\r\nBLOCK\r\n  5\r\n1C\r\n330\r\n1B\r\n100\r\nAcDbEntity\r\n  8\r\n0\r\n100\r\nAcDbBlockBegin\r\n  2\r\n*Paper_Space\r\n 70\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 30\r\n0.0\r\n  3\r\n*Paper_Space\r\n  1\r\n\r\n  0\r\nENDBLK\r\n  5\r\n1D\r\n330\r\n1B\r\n100\r\nAcDbEntity\r\n  8\r\n0\r\n100\r\nAcDbBlockEnd\r\n  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nENTITIES\r\n  0\r\nVIEWPORT\r\n  5\r\n3F\r\n330\r\n1B\r\n100\r\nAcDbEntity\r\n 67\r\n1\r\n  8\r\nVIEWPORTS\r\n100\r\nAcDbViewport\r\n 10\r\n210.0\r\n 20\r\n148.5\r\n 30\r\n0.0\r\n 40\r\n462.00000000000006\r\n 41\r\n326.70000000000005\r\n 68\r\n1\r\n 69\r\n1\r\n 12\r\n210.0\r\n 22\r\n148.5\r\n 13\r\n0.0\r\n 23\r\n0.0\r\n 14\r\n10.0\r\n 24\r\n10.0\r\n 15\r\n10.0\r\n 25\r\n10.0\r\n 16\r\n0.0\r\n 26\r\n0.0\r\n 36\r\n1.0\r\n 17\r\n0.0\r\n 27\r\n0.0\r\n 37\r\n0.0\r\n 42\r\n50.0\r\n 43\r\n0.0\r\n 44\r\n0.0\r\n 45\r\n326.70000000000005\r\n 50\r\n0.0\r\n 51\r\n0.0\r\n 72\r\n100\r\n 90\r\n557088\r\n  1\r\n\r\n281\r\n0\r\n 71\r\n0\r\n 74\r\n0\r\n110\r\n0.0\r\n120\r\n0.0\r\n130\r\n0.0\r\n111\r\n1.0\r\n121\r\n0.0\r\n131\r\n0.0\r\n112\r\n0.0\r\n122\r\n1.0\r\n132\r\n0.0\r\n 79\r\n0\r\n146\r\n0.0\r\n282\r\n0";
+const DXF_R2018_SUFFIX = "  0\r\nENDSEC\r\n  0\r\nSECTION\r\n  2\r\nOBJECTS\r\n  0\r\nDICTIONARY\r\n  5\r\nA\r\n330\r\n0\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nACAD_COLOR\r\n350\r\nB\r\n  3\r\nACAD_GROUP\r\n350\r\nC\r\n  3\r\nACAD_LAYOUT\r\n350\r\nD\r\n  3\r\nACAD_MATERIAL\r\n350\r\nE\r\n  3\r\nACAD_MLEADERSTYLE\r\n350\r\nF\r\n  3\r\nACAD_MLINESTYLE\r\n350\r\n10\r\n  3\r\nACAD_PLOTSETTINGS\r\n350\r\n11\r\n  3\r\nACAD_PLOTSTYLENAME\r\n350\r\n12\r\n  3\r\nACAD_SCALELIST\r\n350\r\n14\r\n  3\r\nACAD_TABLESTYLE\r\n350\r\n15\r\n  3\r\nACAD_VISUALSTYLE\r\n350\r\n16\r\n  3\r\nEZDXF_META\r\n350\r\n2D\r\n  0\r\nDICTIONARY\r\n  5\r\nB\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nDICTIONARY\r\n  5\r\nC\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nDICTIONARY\r\n  5\r\nD\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nModel\r\n350\r\n1A\r\n  3\r\nLayout1\r\n350\r\n1E\r\n  0\r\nDICTIONARY\r\n  5\r\nE\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nByBlock\r\n350\r\n1F\r\n  3\r\nByLayer\r\n350\r\n20\r\n  3\r\nGlobal\r\n350\r\n21\r\n  0\r\nDICTIONARY\r\n  5\r\nF\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nStandard\r\n350\r\n2C\r\n  0\r\nDICTIONARY\r\n  5\r\n10\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nStandard\r\n350\r\n22\r\n  0\r\nDICTIONARY\r\n  5\r\n11\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nACDBDICTIONARYWDFLT\r\n  5\r\n12\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  3\r\nNormal\r\n350\r\n13\r\n100\r\nAcDbDictionaryWithDefault\r\n340\r\n13\r\n  0\r\nACDBPLACEHOLDER\r\n  5\r\n13\r\n330\r\n12\r\n  0\r\nDICTIONARY\r\n  5\r\n14\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nDICTIONARY\r\n  5\r\n15\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nDICTIONARY\r\n  5\r\n16\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n281\r\n1\r\n  0\r\nLAYOUT\r\n  5\r\n1A\r\n330\r\nD\r\n100\r\nAcDbPlotSettings\r\n  1\r\n\r\n  4\r\nA3\r\n  6\r\n\r\n 40\r\n7.5\r\n 41\r\n20.0\r\n 42\r\n7.5\r\n 43\r\n20.0\r\n 44\r\n420.0\r\n 45\r\n297.0\r\n 46\r\n0.0\r\n 47\r\n0.0\r\n 48\r\n0.0\r\n 49\r\n0.0\r\n140\r\n0.0\r\n141\r\n0.0\r\n142\r\n1.0\r\n143\r\n1.0\r\n 70\r\n1024\r\n 72\r\n1\r\n 73\r\n0\r\n 74\r\n5\r\n  7\r\n\r\n 75\r\n16\r\n 76\r\n0\r\n 77\r\n2\r\n 78\r\n300\r\n147\r\n1.0\r\n148\r\n0.0\r\n149\r\n0.0\r\n100\r\nAcDbLayout\r\n  1\r\nModel\r\n 70\r\n1\r\n 71\r\n0\r\n 10\r\n0.0\r\n 20\r\n0.0\r\n 11\r\n420.0\r\n 21\r\n297.0\r\n 12\r\n0.0\r\n 22\r\n0.0\r\n 32\r\n0.0\r\n 14\r\n1e+20\r\n 24\r\n1e+20\r\n 34\r\n1e+20\r\n 15\r\n-1e+20\r\n 25\r\n-1e+20\r\n 35\r\n-1e+20\r\n146\r\n0.0\r\n 13\r\n0.0\r\n 23\r\n0.0\r\n 33\r\n0.0\r\n 16\r\n1.0\r\n 26\r\n0.0\r\n 36\r\n0.0\r\n 17\r\n0.0\r\n 27\r\n1.0\r\n 37\r\n0.0\r\n 76\r\n1\r\n330\r\n17\r\n  0\r\nLAYOUT\r\n  5\r\n1E\r\n330\r\nD\r\n100\r\nAcDbPlotSettings\r\n  1\r\n\r\n  2\r\nDWG to PDF.pc3\r\n  4\r\nezdxf_(420.00_x_297.00_MM)\r\n  6\r\n\r\n 40\r\n0.0\r\n 41\r\n0.0\r\n 42\r\n0.0\r\n 43\r\n0.0\r\n 44\r\n420.0\r\n 45\r\n297.0\r\n 46\r\n0.0\r\n 47\r\n0.0\r\n 48\r\n0.0\r\n 49\r\n0.0\r\n140\r\n0.0\r\n141\r\n0.0\r\n142\r\n1.0\r\n143\r\n1.0\r\n 70\r\n672\r\n 72\r\n1\r\n 73\r\n0\r\n 74\r\n5\r\n  7\r\n\r\n 75\r\n16\r\n 76\r\n0\r\n 77\r\n2\r\n 78\r\n300\r\n147\r\n1.0\r\n148\r\n0.0\r\n149\r\n0.0\r\n100\r\nAcDbLayout\r\n  1\r\nLayout1\r\n 70\r\n1\r\n 71\r\n1\r\n 10\r\n-0.0\r\n 20\r\n-0.0\r\n 11\r\n420.0\r\n 21\r\n297.0\r\n 12\r\n0.0\r\n 22\r\n0.0\r\n 32\r\n0.0\r\n 14\r\n1e+20\r\n 24\r\n1e+20\r\n 34\r\n1e+20\r\n 15\r\n-1e+20\r\n 25\r\n-1e+20\r\n 35\r\n-1e+20\r\n146\r\n0.0\r\n 13\r\n0.0\r\n 23\r\n0.0\r\n 33\r\n0.0\r\n 16\r\n1.0\r\n 26\r\n0.0\r\n 36\r\n0.0\r\n 17\r\n0.0\r\n 27\r\n1.0\r\n 37\r\n0.0\r\n 76\r\n1\r\n330\r\n1B\r\n331\r\n3F\r\n  0\r\nMATERIAL\r\n  5\r\n1F\r\n102\r\n{ACAD_REACTORS\r\n330\r\nE\r\n102\r\n}\r\n330\r\nE\r\n100\r\nAcDbMaterial\r\n  1\r\nByBlock\r\n  2\r\n\r\n 70\r\n0\r\n 40\r\n1.0\r\n 71\r\n1\r\n 41\r\n1.0\r\n 91\r\n-1023410177\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 44\r\n0.5\r\n 73\r\n0\r\n 45\r\n1.0\r\n 46\r\n1.0\r\n 77\r\n1\r\n  4\r\n\r\n 78\r\n1\r\n 79\r\n1\r\n170\r\n1\r\n 48\r\n1.0\r\n171\r\n1\r\n  6\r\n\r\n172\r\n1\r\n173\r\n1\r\n174\r\n1\r\n140\r\n1.0\r\n141\r\n1.0\r\n175\r\n1\r\n  7\r\n\r\n176\r\n1\r\n177\r\n1\r\n178\r\n1\r\n143\r\n1.0\r\n179\r\n1\r\n  8\r\n\r\n270\r\n1\r\n271\r\n1\r\n272\r\n1\r\n145\r\n1.0\r\n146\r\n1.0\r\n273\r\n1\r\n  9\r\n\r\n274\r\n1\r\n275\r\n1\r\n276\r\n1\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 94\r\n63\r\n  0\r\nMATERIAL\r\n  5\r\n20\r\n102\r\n{ACAD_REACTORS\r\n330\r\nE\r\n102\r\n}\r\n330\r\nE\r\n100\r\nAcDbMaterial\r\n  1\r\nByLayer\r\n  2\r\n\r\n 70\r\n0\r\n 40\r\n1.0\r\n 71\r\n1\r\n 41\r\n1.0\r\n 91\r\n-1023410177\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 44\r\n0.5\r\n 73\r\n0\r\n 45\r\n1.0\r\n 46\r\n1.0\r\n 77\r\n1\r\n  4\r\n\r\n 78\r\n1\r\n 79\r\n1\r\n170\r\n1\r\n 48\r\n1.0\r\n171\r\n1\r\n  6\r\n\r\n172\r\n1\r\n173\r\n1\r\n174\r\n1\r\n140\r\n1.0\r\n141\r\n1.0\r\n175\r\n1\r\n  7\r\n\r\n176\r\n1\r\n177\r\n1\r\n178\r\n1\r\n143\r\n1.0\r\n179\r\n1\r\n  8\r\n\r\n270\r\n1\r\n271\r\n1\r\n272\r\n1\r\n145\r\n1.0\r\n146\r\n1.0\r\n273\r\n1\r\n  9\r\n\r\n274\r\n1\r\n275\r\n1\r\n276\r\n1\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 94\r\n63\r\n  0\r\nMATERIAL\r\n  5\r\n21\r\n102\r\n{ACAD_REACTORS\r\n330\r\nE\r\n102\r\n}\r\n330\r\nE\r\n100\r\nAcDbMaterial\r\n  1\r\nGlobal\r\n  2\r\n\r\n 70\r\n0\r\n 40\r\n1.0\r\n 71\r\n1\r\n 41\r\n1.0\r\n 91\r\n-1023410177\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 44\r\n0.5\r\n 73\r\n0\r\n 45\r\n1.0\r\n 46\r\n1.0\r\n 77\r\n1\r\n  4\r\n\r\n 78\r\n1\r\n 79\r\n1\r\n170\r\n1\r\n 48\r\n1.0\r\n171\r\n1\r\n  6\r\n\r\n172\r\n1\r\n173\r\n1\r\n174\r\n1\r\n140\r\n1.0\r\n141\r\n1.0\r\n175\r\n1\r\n  7\r\n\r\n176\r\n1\r\n177\r\n1\r\n178\r\n1\r\n143\r\n1.0\r\n179\r\n1\r\n  8\r\n\r\n270\r\n1\r\n271\r\n1\r\n272\r\n1\r\n145\r\n1.0\r\n146\r\n1.0\r\n273\r\n1\r\n  9\r\n\r\n274\r\n1\r\n275\r\n1\r\n276\r\n1\r\n 42\r\n1.0\r\n 72\r\n1\r\n  3\r\n\r\n 73\r\n1\r\n 74\r\n1\r\n 75\r\n1\r\n 94\r\n63\r\n  0\r\nMLINESTYLE\r\n  5\r\n22\r\n102\r\n{ACAD_REACTORS\r\n330\r\n10\r\n102\r\n}\r\n330\r\n10\r\n100\r\nAcDbMlineStyle\r\n  2\r\nStandard\r\n 70\r\n0\r\n  3\r\n\r\n 62\r\n256\r\n 51\r\n90.0\r\n 52\r\n90.0\r\n 71\r\n2\r\n 49\r\n0.5\r\n 62\r\n256\r\n  6\r\nBYLAYER\r\n 49\r\n-0.5\r\n 62\r\n256\r\n  6\r\nBYLAYER\r\n  0\r\nMLEADERSTYLE\r\n  5\r\n2C\r\n102\r\n{ACAD_REACTORS\r\n330\r\nF\r\n102\r\n}\r\n330\r\nF\r\n100\r\nAcDbMLeaderStyle\r\n179\r\n2\r\n170\r\n2\r\n171\r\n1\r\n172\r\n0\r\n 90\r\n2\r\n 40\r\n0.0\r\n 41\r\n0.0\r\n173\r\n1\r\n 91\r\n-1056964608\r\n 92\r\n-2\r\n290\r\n1\r\n 42\r\n2.0\r\n291\r\n1\r\n 43\r\n8.0\r\n  3\r\nStandard\r\n 44\r\n4.0\r\n300\r\n\r\n342\r\n29\r\n174\r\n1\r\n175\r\n1\r\n176\r\n0\r\n178\r\n1\r\n 93\r\n-1056964608\r\n 45\r\n4.0\r\n292\r\n0\r\n297\r\n0\r\n 46\r\n4.0\r\n 94\r\n-1056964608\r\n 47\r\n1.0\r\n 49\r\n1.0\r\n140\r\n1.0\r\n294\r\n1\r\n141\r\n0.0\r\n177\r\n0\r\n142\r\n1.0\r\n295\r\n0\r\n296\r\n0\r\n143\r\n3.75\r\n271\r\n0\r\n272\r\n9\r\n273\r\n9\r\n  0\r\nDICTIONARY\r\n  5\r\n2D\r\n330\r\nA\r\n100\r\nAcDbDictionary\r\n280\r\n1\r\n281\r\n1\r\n  3\r\nCREATED_BY_EZDXF\r\n350\r\n2E\r\n  3\r\nWRITTEN_BY_EZDXF\r\n350\r\n43\r\n  0\r\nDICTIONARYVAR\r\n  5\r\n2E\r\n330\r\n2D\r\n100\r\nDictionaryVariables\r\n280\r\n0\r\n  1\r\n1.4.5 @ 2026-12-31T07:01:35.084448+00:00\r\n  0\r\nDICTIONARYVAR\r\n  5\r\n43\r\n330\r\n2D\r\n100\r\nDictionaryVariables\r\n280\r\n0\r\n  1\r\n1.4.5 @ 2026-12-31T07:01:35.085768+00:00\r\n  0\r\nENDSEC\r\n  0\r\nEOF\r\n";
+
+function createDxfRecorder() {
+  let nextHandle = 0x100;
+  const ent = [];
+  const h = () => (nextHandle++).toString(16).toUpperCase();
+  const g = (code, val) => {
+    ent.push(String(code).padStart(3, " "));
+    ent.push(String(val));
+  };
+  const mapLayer = (col, w, dash) => {
+    if (dash && dash.includes("0.8")) return "PANEL_BOX";
+    if (col === "#dc2626" && w >= 0.5) return "BUSBAR";
+    if (col === "#16a34a" || col === "#166534") return "SYMBOL";
+    if (col === "#2563eb" || col === "#1d4ed8" || col === "#0284c7" || col === "#0369a1") return "CONTROL";
+    if (col === "#cbd5e1" || col === "#94a3b8" || col === "#64748b") return "FRAME_THIN";
+    if (w >= 0.34) return "FRAME";
+    return "FEEDER";
+  };
+  const mapLtype = (dash) => {
+    if (!dash) return null;
+    return dash.includes("0.8") ? "PHANTOM2" : "DASHED2";
+  };
+  const emitHeader = (etype, lay, ltype = null) => {
+    g(0, etype);
+    g(5, h());
+    g(330, DXF_R2018_PS_OWNER);
+    g(100, "AcDbEntity");
+    g(67, 1);
+    g(8, lay);
+    if (ltype) g(6, ltype);
+  };
+
+  return {
+    addLine(x1, y1, x2, y2, col, w, dash) {
+      emitHeader("LINE", mapLayer(col, w, dash), mapLtype(dash));
+      g(100, "AcDbLine");
+      g(10, (+x1).toFixed(3)); g(20, (+y1).toFixed(3)); g(30, "0.0");
+      g(11, (+x2).toFixed(3)); g(21, (+y2).toFixed(3)); g(31, "0.0");
+    },
+    addPoly(pts, col, w, fill, dash) {
+      if (!pts || pts.length < 2) return;
+      emitHeader("LWPOLYLINE", mapLayer(col, w, dash), mapLtype(dash));
+      g(100, "AcDbPolyline");
+      g(90, pts.length);
+      g(70, 0);
+      pts.forEach(([px, py]) => {
+        g(10, (+px).toFixed(3));
+        g(20, (+py).toFixed(3));
+      });
+      // If filled green triangle (e.g. LDP ◢), add diagonal shading lines so AutoCAD displays solid diagonal fill
+      if (fill === "#16a34a" && pts.length >= 3) {
+        const [p0, p1, p2] = pts;
+        for (const t of [0.25, 0.5, 0.75]) {
+          const sx = p0[0] + (p2[0] - p0[0]) * t, sy = p0[1] + (p2[1] - p0[1]) * t;
+          const ex = p2[0], ey = p2[1] + (p1[1] - p2[1]) * (1 - t);
+          this.addLine(sx, sy, ex, ey, col, 0.22, "");
+        }
+      }
+    },
+    addRect(x, y, w, hgt, col, sw, dash) {
+      const lay = (dash && dash.includes("0.8")) ? "PANEL_BOX" : (sw >= 0.27 ? "FRAME" : mapLayer(col, sw, dash));
+      emitHeader("LWPOLYLINE", lay, mapLtype(dash));
+      g(100, "AcDbPolyline");
+      g(90, 4);
+      g(70, 1);
+      [[x, y], [x + w, y], [x + w, y + hgt], [x, y + hgt]].forEach(([px, py]) => {
+        g(10, (+px).toFixed(3));
+        g(20, (+py).toFixed(3));
+      });
+    },
+    addCirc(cx, cy, r, col, fill) {
+      const lay = col === "#dc2626" ? "BUSBAR" : mapLayer(col, 0.26, "");
+      emitHeader("CIRCLE", lay);
+      g(100, "AcDbCircle");
+      g(10, (+cx).toFixed(3)); g(20, (+cy).toFixed(3)); g(30, "0.0");
+      g(40, (+r).toFixed(3));
+      if (r <= 0.52 && fill && fill !== "none" && fill !== "#fff") {
+        emitHeader("CIRCLE", lay);
+        g(100, "AcDbCircle");
+        g(10, (+cx).toFixed(3)); g(20, (+cy).toFixed(3)); g(30, "0.0");
+        g(40, (+r * 0.45).toFixed(3));
+      }
+    },
+    addArc(cx, cy, r, a1, a2, col) {
+      emitHeader("ARC", mapLayer(col, 0.28, ""));
+      g(100, "AcDbCircle");
+      g(10, (+cx).toFixed(3)); g(20, (+cy).toFixed(3)); g(30, "0.0");
+      g(40, (+r).toFixed(3));
+      g(100, "AcDbArc");
+      g(50, (+a1).toFixed(2));
+      g(51, (+a2).toFixed(2));
+    },
+    addText(s, x, y, hgt, col, anchor) {
+      const str = String(s ?? "").replace(/[\r\n]+/g, " ").trim();
+      if (!str) return;
+      const dxfH = hgt >= 3.2 ? 4.0 : 2.0;
+      const lay = dxfH >= 4.0 ? "TITLE" : (col === "#0284c7" ? "CALC" : (col === "#1d4ed8" ? "CONTROL" : "TEXT"));
+      const halign = anchor === "middle" ? 1 : (anchor === "end" ? 2 : 0);
+      emitHeader("TEXT", lay);
+      g(100, "AcDbText");
+      g(10, (+x).toFixed(3)); g(20, (+y).toFixed(3)); g(30, "0.0");
+      g(40, dxfH.toFixed(2));
+      g(1, str);
+      g(7, "MSJH");
+      if (halign !== 0) g(72, halign);
+      g(11, (+x).toFixed(3)); g(21, (+y).toFixed(3)); g(31, "0.0");
+      g(100, "AcDbText");
+      g(73, 2);
+    },
+    toDXF() {
+      const handseed = (nextHandle + 32).toString(16).toUpperCase();
+      const head = DXF_R2018_PREFIX.replace("__HANDSEED__", handseed);
+      return head + "\r\n" + ent.join("\r\n") + "\r\n" + DXF_R2018_SUFFIX;
+    }
+  };
+}
+
 function downloadDXF() {
-  const { proj, rows, calcSubs, sm } = lastCalc;
-  let d = [];
-  const p = (c, v) => { d.push(String(c)); d.push(String(v)); };
-  p(0,"SECTION"); p(2,"HEADER");
-  p(9,"$ACADVER"); p(1,"AC1015"); p(9,"$INSUNITS"); p(70,4); p(9,"$MEASUREMENT"); p(70,1); p(9,"$TEXTSTYLE"); p(7,"MSJH");
-  p(0,"ENDSEC");
-  p(0,"SECTION"); p(2,"TABLES");
-  p(0,"TABLE"); p(2,"STYLE"); p(70,1);
-  p(0,"STYLE"); p(2,"MSJH"); p(70,0); p(40,0); p(41,1); p(50,0); p(71,0); p(42,2.0); p(3,"msjh.ttc"); p(4,"");
-  p(0,"ENDTAB");
-  p(0,"TABLE"); p(2,"LAYER"); p(70,10);
-  [["FRAME",7],["PANEL_BOX",3],["BUSBAR",1],["FEEDER",7],["SYMBOL",3],["CONTROL",5],["GROUND",3],["CALC",4],["TEXT",7],["TITLE",7]].forEach(([n,c])=>{
-    p(0,"LAYER"); p(2,n); p(70,0); p(62,c); p(6,"CONTINUOUS");
-  });
-  p(0,"ENDTAB"); p(0,"ENDSEC");
-
-  p(0,"SECTION"); p(2,"ENTITIES");
-  const dL = (x1,y1,x2,y2,lay="FEEDER") => { p(0,"LINE"); p(8,lay); p(10,x1.toFixed(2)); p(20,y1.toFixed(2)); p(30,0); p(11,x2.toFixed(2)); p(21,y2.toFixed(2)); p(31,0); };
-  const dR = (x,y,w,h,lay="FRAME") => { dL(x,y,x+w,y,lay); dL(x+w,y,x+w,y+h,lay); dL(x+w,y+h,x,y+h,lay); dL(x,y+h,x,y,lay); };
-  const dC = (cx,cy,r,lay="SYMBOL") => { p(0,"CIRCLE"); p(8,lay); p(10,cx.toFixed(2)); p(20,cy.toFixed(2)); p(30,0); p(40,r.toFixed(2)); };
-  const dA = (cx,cy,r,a1,a2,lay="SYMBOL") => { p(0,"ARC"); p(8,lay); p(10,cx.toFixed(2)); p(20,cy.toFixed(2)); p(30,0); p(40,r.toFixed(2)); p(50,a1.toFixed(1)); p(51,a2.toFixed(1)); };
-  const dT = (s,x,y,h=2.0,lay="TEXT") => { p(0,"TEXT"); p(8,lay); p(7,"MSJH"); p(10,x.toFixed(2)); p(20,y.toFixed(2)); p(30,0); p(40,h.toFixed(2)); p(1,String(s)); };
-  const dTerm = (cx,cy,r=0.85,lay="SYMBOL") => { dC(cx,cy,r,lay); dL(cx-r*0.7,cy-r*0.7,cx+r*0.7,cy+r*0.7,lay); };
-  const dGndBar = (xr,yp) => {
-    dR(xr-7.2,yp-1.15,5.8,2.3,"GROUND"); dC(xr-5.7,yp,0.5,"GROUND"); dC(xr-3.0,yp,0.5,"GROUND");
-    dL(xr-1.4,yp,xr+3.6,yp,"GROUND"); dL(xr+3.6,yp,xr+3.6,yp-1.7,"GROUND"); dL(xr+1.9,yp-1.7,xr+5.3,yp-1.7,"GROUND"); dL(xr+2.5,yp-2.4,xr+4.7,yp-2.4,"GROUND");
-  };
-  const dVB = (cx,yt,lbl,isE,sc=4.5) => {
-    dC(cx,yt-0.075*sc,0.075*sc); dC(cx,yt-0.675*sc,0.075*sc); dA(cx-0.075*sc,yt-0.375*sc,0.325*sc,297.3,62.7);
-    if (isE) {
-      dL(cx+0.15*sc,yt-0.875*sc,cx-0.25*sc,yt-0.875*sc,"CONTROL"); dL(cx-0.25*sc,yt-0.875*sc,cx+0.15*sc,yt-0.975*sc,"CONTROL");
-      dL(cx+0.15*sc,yt-0.975*sc,cx-0.25*sc,yt-1.075*sc,"CONTROL"); dL(cx-0.25*sc,yt-1.075*sc,cx+0.40*sc,yt-1.075*sc,"CONTROL");
-      dL(cx+0.40*sc,yt-1.075*sc,cx+0.40*sc,yt-0.375*sc,"CONTROL"); dL(cx+0.40*sc,yt-0.375*sc,cx+0.25*sc,yt-0.375*sc,"CONTROL");
-      dL(cx,yt-0.75*sc,cx,yt-1.2*sc,"SYMBOL");
-    }
-    dT(lbl,cx+2.2,yt-2.2,2.0,"TEXT");
-    return isE ? yt-1.2*sc : yt-0.75*sc;
-  };
-  const dHB = (xl,cy,lbl,sc=4.1) => {
-    dC(xl+0.075*sc,cy,0.075*sc); dC(xl+0.675*sc,cy,0.075*sc); dA(xl+0.375*sc,cy-0.075*sc,0.325*sc,27.3,152.7);
-    dT(lbl,xl,cy+2.0,2.0,"TEXT");
-    return xl + 0.75*sc;
-  };
-
-  if (proj.titleBlock !== "none") {
-    const th = proj.titleBlock === "v1_approved" ? 26 : 24;
-    dR(0,0,420,297,"FRAME"); dR(12,8,400,281,"FRAME"); dR(12,8,400,th,"FRAME");
-    dT(proj.orgName,16,8+th*0.65,4.0,"TITLE"); dT(proj.projectName,16,8+th*0.2,2.0,"TEXT");
-    dT(proj.drawingTitle,256,8+th*0.62,4.0,"TITLE"); dT(`圖號:${proj.drawingNo} 日期:${proj.revDate} 設計:${proj.designer}`,256,8+th*0.18,2.0,"TEXT");
-  }
-
-  const inlineSub = (proj.mode === "building" && proj.subLayoutMode === "same_sheet" && calcSubs.length)
-    ? (calcSubs.find(x => x.sp.id === selectedInlineSubId) || calcSubs[0])
-    : null;
-  const px = proj.mode === "building" ? 16 : 102;
-  const pw = proj.mode === "building" ? 384 : 300;
-  const pyBox = inlineSub ? 175 : 122;
-  const pyField = inlineSub ? 159 : 97;
-  const phBox = (inlineSub ? 266 : 274) - pyBox;
-  const incX = px + 112;
-
-  dT(`${proj.panelName} 單線系統圖 (${proj.sysPh} ${proj.sysV}V)`, proj.hasAts ? 225 : 155, 282.5, 4.0, "TITLE");
-  dR(px, pyBox, pw, phBox, "PANEL_BOX");
-  dGndBar(px + pw, pyBox + 6);
-
-  let yAfterSw = pyBox + phBox - 17.5;
-  if (proj.hasAts) {
-    const nx = incX - 14, ex = incX + 14, yT = pyBox + phBox + 1;
-    dL(nx,yT+10.5,nx,yT+4.8,"FEEDER"); dT(`台電市電 ${sm.mainCableLbl}`,nx-52,yT+7.5,2.0);
-    const ybn = dVB(nx,yT+4.8,`${sm.atsPoles} ${sm.mainAt}/${sm.mainAf}`,false,4.1);
-    dC(ex,yT+10.2,3.0,"SYMBOL"); dT("G",ex-0.8,yT+9.4,2.0,"TITLE"); dT(`發電機 ${sm.dgKw}kW FR耐燃`,ex+4,yT+9.4,2.0,"CONTROL");
-    dL(ex,yT+7.2,ex,yT+4.8,"FEEDER");
-    const ybe = dVB(ex,yT+4.8,`${sm.atsPoles} ${sm.mainAt}/${sm.mainAf}`,false,4.1);
-    const atsTop = Math.min(ybn,ybe)-1.4, atsBot = atsTop-11.2;
-    dL(nx,ybn,nx,atsTop-2.3,"FEEDER"); dL(ex,ybe,ex,atsTop-2.3,"FEEDER");
-    dR(incX-22,atsBot,44,11.2,"CONTROL");
-    dC(nx,atsTop-2.9,0.6,"SYMBOL"); dT("N.C",nx-8,atsTop-3.5,2.0);
-    dC(ex,atsTop-2.9,0.6,"SYMBOL"); dT("N.O",ex+1.5,atsTop-3.5,2.0,"CONTROL");
-    dC(incX,atsBot+2.3,0.6,"SYMBOL"); dL(incX,atsBot+2.9,nx+0.5,atsTop-3.4,"SYMBOL");
-    dL(nx+2,atsTop-5.1,ex-2,atsTop-5.1,"CONTROL"); dT("M/E連鎖",incX-6,atsTop-3.8,2.0,"CONTROL");
-    dT(`ATS ${sm.atsPoles}P`,incX-38,atsBot+4.5,2.0,"TITLE");
-    dL(incX+22,atsTop-2.4,incX+24.5,atsTop-2.4,"CONTROL"); dL(incX+24.5,atsTop-2.4,incX+24.5,yT+10.2,"CONTROL"); dL(incX+24.5,yT+10.2,ex+3,yT+10.2,"CONTROL");
-    dL(incX,atsBot+1.7,incX,atsBot-1.8,"FEEDER");
-    yAfterSw = atsBot - 1.8;
-  } else {
-    dL(incX,pyBox+phBox+6,incX,pyBox+phBox-8,"FEEDER");
-    dR(incX-7,pyBox+phBox-17.5,14,9.5,"SYMBOL"); dT(`KS 3P ${sm.ksAmp}A`,incX-28,pyBox+phBox-14,2.0);
-  }
-
-  const mainNfbTop = yAfterSw - 7.0, busY = yAfterSw - 34.0;
-  dL(incX,yAfterSw,incX,mainNfbTop,"FEEDER");
-  const ybm = dVB(incX,mainNfbTop,`${sm.atsPoles} ${sm.mainAt}/${sm.mainAf}`,false,4.6);
-  dL(incX,ybm,incX,busY,"FEEDER");
-
-  // Primary SPD + Double-Sawtooth 1φPTx3 + 5 Aux NFBs + 3-2A + VS/VM CONNECTED TO APFR & PM
-  const tapY = yAfterSw - 2.0, ptY = tapY - 1.5, ctY = busY + 7.5;
-  dL(incX,tapY,incX-26,tapY,"CONTROL"); dR(incX-13,tapY-0.85,3.4,1.7,"SYMBOL"); dR(incX-26,tapY-1.5,8.0,3.0,"SYMBOL"); dT("100kAx3",incX-26,tapY-4.2,2.0);
-  dL(incX,ptY,incX+9.5,ptY,"CONTROL");
-  const xr1 = dHB(incX+9.5,ptY,"3 15/100");
-  const ptX = xr1 + 13.8, ptW = 9.9, ptSecY = ptY - 4.6;
-  dL(xr1,ptY,ptX,ptY,"CONTROL");
-  for (let k=0;k<6;k++) {
-    dL(ptX+k*1.65, k%2===0?ptY:ptY-1.8, ptX+(k+1)*1.65, k%2===0?ptY-1.8:ptY, "SYMBOL");
-    dL(ptX+k*1.65, k%2===0?ptSecY:ptSecY+1.8, ptX+(k+1)*1.65, k%2===0?ptSecY+1.8:ptSecY, "SYMBOL");
-  }
-  dT("1φPTx3 500VA",ptX-1,ptY+2.0,2.0,"CONTROL");
-  const xSec = ptX + ptW + 11.2, asCx = incX + 10.5, apfrCx = incX + 26.5, pmCx = xSec;
-  dL(ptX+ptW,ptSecY,xSec,ptSecY,"CONTROL");
-
-  const auxL = [];
-  if (proj.auxLight) auxL.push([2,"盤內照明 10W LEDx1"]);
-  if (proj.auxTH) auxL.push([2,"溫濕度控制器x1"]);
-  if (proj.auxInd) auxL.push([3,"電源指示燈 (R)"]);
-  if (proj.auxFan) auxL.push([2,"風扇x2及150W電熱器x1"]);
-  if (proj.auxCtrl) auxL.push([2,"控制電源"]);
-  const stepAux = 4.9, botAuxY = ctY + 10.2, topAuxY = botAuxY + Math.max(auxL.length-1,0)*stepAux;
-  auxL.forEach(([pl,lb],idx)=>{
-    const ay = topAuxY - idx*stepAux;
-    dL(xSec,ay,xSec+6.5,ay,"CONTROL");
-    const bxr = dHB(xSec+6.5,ay,`${pl} 15/100`,3.9);
-    dL(bxr,ay,bxr+7.5,ay,"CONTROL"); dT(lb,bxr+9.0,ay-0.8,2.0);
-  });
-
-  // Continuous PT wire -> 3-2A -> APFR & PM + VS/VM!
-  const fuseY = ctY + 6.5, ptFeedY = ctY + 3.6, vsCx = xSec + 6.8;
-  dL(xSec,Math.max(topAuxY,ptSecY),xSec,ctY+2.1,"CONTROL");
-  dR(xSec-0.7,fuseY-1.4,1.4,2.8,"SYMBOL"); dT("3-2A",xSec-7.5,fuseY-0.8,2.0);
-  dL(xSec,ptFeedY,apfrCx,ptFeedY,"CONTROL"); dL(apfrCx,ptFeedY,apfrCx,ctY+1.7,"CONTROL");
-  dL(xSec,ptFeedY,vsCx,ptFeedY,"CONTROL"); dL(vsCx,ptFeedY,vsCx,fuseY-1.6,"CONTROL");
-  dR(vsCx-2.2,fuseY-1.6,4.4,3.2,"CONTROL"); dT("VS",vsCx-1.4,fuseY-0.8,2.0,"CONTROL");
-  dL(vsCx+2.2,fuseY,vsCx+4.4,fuseY,"CONTROL"); dC(vsCx+6.2,fuseY,1.8,"CONTROL"); dT("VM",vsCx+4.8,fuseY-0.8,2.0,"CONTROL");
-
-  // CTx3 + AS + AM + APFR + PM
-  for (let k=0;k<4;k++) dL(incX+(k%2===0?1.7:-1.7),ctY+1.7-k*0.85,incX+(k%2===0?-1.7:1.7),ctY+1.7-(k+1)*0.85,"SYMBOL");
-  dT(`CTx3 ${sm.ctRatio}`,incX-22,ctY-0.8,2.0);
-  dL(incX+1.7,ctY,asCx-2.3,ctY,"CONTROL"); dR(asCx-2.3,ctY-1.7,4.6,3.4,"CONTROL"); dT("AS",asCx-1.4,ctY-0.8,2.0,"CONTROL");
-  dC(asCx+5.7,ctY-4.2,1.85,"CONTROL"); dT("AM",asCx+4.2,ctY-5.0,2.0,"CONTROL");
-  dL(asCx+2.3,ctY,apfrCx-4.3,ctY,"CONTROL"); dR(apfrCx-4.3,ctY-1.7,8.6,3.4,"CONTROL"); dT("APFR",apfrCx-3.2,ctY-0.8,2.0,"CONTROL");
-  dL(apfrCx+4.3,ctY,pmCx-2.1,ctY,"CONTROL"); dC(pmCx,ctY,2.1,"CONTROL"); dT("PM",pmCx-1.4,ctY-0.8,2.0,"CONTROL");
-  dT("->TO PLC (A,V,kW,kWH,PF,RS485)",pmCx+3.5,ctY-0.8,2.0,"CONTROL");
-
-  dL(px+8,busY,px+pw-8,busY,"BUSBAR");
-  const step = Math.min((pw-24)/Math.max(rows.length,1), proj.mode==="building"?33:20);
-  rows.forEach((r,i)=>{
-    const cx = px + 16 + i*step; if (cx > px+pw-10) return;
-    dL(cx,busY,cx,busY-4.5,"FEEDER"); dT(r.no,cx+0.8,busY-2.8,2.0);
-    const yb = dVB(cx,busY-4.5,r.spare?"備用":`${r.poles} ${r.at}/${r.af}`,!r.spare && r.bk==="ELCB",4.3);
-    if (!r.spare) {
-      const cm = r.ctrl || "", loadCy = pyField + 10.5;
-      if (cm.includes("電容器組")) {
-        dL(cx,yb,cx,yb-4.2,"FEEDER"); dR(cx-2.2,yb-7.4,4.4,3.2,"CONTROL"); dT("MC",cx-1.5,yb-6.6,2.0,"CONTROL");
-        dL(apfrCx,ctY-1.7,apfrCx,ctY-4.7,"CONTROL"); dL(apfrCx,ctY-4.7,cx,ctY-4.7,"CONTROL");
-      } else if (cm.includes("插座")) {
-        dL(cx,yb,cx,yb-5.5,"FEEDER"); dC(cx,yb-7.5,2.0,"SYMBOL");
-      } else {
-        dL(cx,yb,cx,loadCy+2.5,"FEEDER"); dTerm(cx,pyBox);
-        if (cm.includes("動力分盤")) { dR(cx-3.1,loadCy-1.8,6.2,3.8,"SYMBOL"); dL(cx-3.1,loadCy+2,cx+3.1,loadCy-1.8,"SYMBOL"); dL(cx-3.1,loadCy-1.8,cx+3.1,loadCy+2,"SYMBOL"); }
-        else if (cm.includes("照明分盤")) { dR(cx-3.1,loadCy-1.8,6.2,3.8,"SYMBOL"); dL(cx-3.1,loadCy-1.8,cx+3.1,loadCy+2,"SYMBOL"); }
-        else if (cm.includes("電熱器") || cm.includes("烘手機")) { dR(cx-2.1,loadCy-2.2,4.2,4.2,"SYMBOL"); dT("H",cx-0.8,loadCy-0.8,2.0); }
-        else { dC(cx,loadCy,3.3,"SYMBOL"); dT("M",cx-0.9,loadCy-0.8,2.0); }
-        dT(r.subId?`"${r.subId}"`:r.desc.slice(0,5),cx-3.5,pyField+3.5,2.0); dT(`${r.kva.toFixed(2)}kVA`,cx-3.5,pyField+0.5,2.0,"CALC");
-      }
-    }
-  });
-
-  if (inlineSub) {
-    const sp = inlineSub.sp, spRows = inlineSub.rows, spSm = inlineSub.sm;
-    dR(px,107.5,pw,39.5,"PANEL_BOX"); dGndBar(px+pw,112.5);
-    dT(`需用分電盤 "${sp.id}" (接自 "${proj.panelName}" 第 ${sp.upNo} 迴路 ${spSm.totalDemand}kVA / 壓降 ${spSm.mainVd}%)`,px+8,149.2,2.0,"TITLE");
-    dL(px+96,152,px+96,130,"FEEDER"); dL(px+10,130,px+pw-10,130,"BUSBAR");
-    const spStep = Math.min((pw-24)/Math.max(spRows.length,1), 33);
-    spRows.forEach((sr,j)=>{
-      const scx = px + 18 + j*spStep; if (scx > px+pw-10) return;
-      dL(scx,130,scx,127,"FEEDER");
-      const syb = dVB(scx,127,sr.spare?"備用":`${sr.poles} ${sr.at}/${sr.af}`,!sr.spare&&sr.bk==="ELCB",3.8);
-      if (!sr.spare && !(sr.ctrl||"").includes("插座")) {
-        dL(scx,syb,scx,104,"FEEDER"); dTerm(scx,107.5); dC(scx,101,2.8,"SYMBOL");
-        dT(sr.desc.slice(0,4),scx-3,95,2.0);
-      }
-    });
-  }
-
-  dR(12,35.5,398,inlineSub?54:60,"FRAME");
-  dT(`合計:${sm.totalDemand}kVA / ${sm.mainAmp}A / 主NFB:${sm.mainAt}AT / CT:${sm.ctRatio} / SC:${sm.scUnit}x${sm.scSteps}kVAR / ${sm.mainCableLbl}`,18,39,2.0,"CALC");
-  p(0,"ENDSEC"); p(0,"EOF");
-  triggerDownload(`${proj.panelName}_A3_單線圖.dxf`, d.join("\r\n"), "application/dxf");
+  const rec = createDxfRecorder();
+  renderSVG(lastCalc, rec);
+  const dxfContent = rec.toDXF();
+  const { proj, calcSubs } = lastCalc;
+  const isDedSub = proj.subLayoutMode === "dedicated" && activePanelKey !== "MAIN" && calcSubs.some(x => x.sp.id === activePanelKey);
+  const fname = isDedSub ? `${proj.panelName}_分電盤_${activePanelKey}_A3_單線圖.dxf` : `${proj.panelName}_A3_單線圖.dxf`;
+  triggerDownload(fname, dxfContent, "application/dxf");
 }
 
 function downloadLSP() {
