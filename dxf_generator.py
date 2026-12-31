@@ -440,21 +440,28 @@ def _draw_feeder_with_panel_boundary(msp, cx: float, y_brk_bot: float, py_box: f
 
     # --- Outgoing circuits crossing panel bottom boundary py_box via ⊘ (TERM_C2) ---
     if "電動閥門" in cm:
-        # Authentic A$C5A2201E5: Branch CTx3 -> AS-(A) + A-T->PLC, plus right-side CS(L/R)+R.Y+%->PLC control cable crossing 2nd ⊘ to [CS]/(M)
-        ct_y = y_brk_bot - 5.0
+        # Authentic A$C5A2201E5: Prominent Branch CTx3 (with CTx3 15/5A label!) -> [AS] -> (A) -> [A-T], plus [R.Y]->PLC
+        ct_y = y_brk_bot - 8.0
         _line(msp, cx, y_brk_bot, cx, load_cy + 3.6, "FEEDER")
-        msp.add_blockref("E8025", (cx, ct_y + 1.6), dxfattribs={"layer": "SYMBOL", "xscale": 4.8, "yscale": 4.8})
-        _rect(msp, cx + 2.0, ct_y - 1.3, 3.5, 2.6, "CONTROL")
-        _text(msp, "AS", cx + 3.75, ct_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _circle(msp, cx + 7.2, ct_y, 1.4, "CONTROL")
-        _text(msp, "A", cx + 7.2, ct_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        msp.add_blockref("E8025", (cx, ct_y + 1.8), dxfattribs={"layer": "SYMBOL", "xscale": 5.8, "yscale": 5.8})
+        _text(msp, "CT×3", cx - 1.6, ct_y + 1.25, 1.9, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        _text(msp, c.get("branch_ct_ratio", "15/5A"), cx - 1.6, ct_y - 1.15, 1.8, "TEXT", TextEntityAlignment.MIDDLE_RIGHT)
+        _line(msp, cx + 1.4, ct_y, cx + 2.2, ct_y, "CONTROL")
+        _rect(msp, cx + 2.2, ct_y - 1.2, 3.2, 2.4, "CONTROL")
+        _text(msp, "AS", cx + 3.8, ct_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx + 3.8, ct_y - 1.2, cx + 3.8, ct_y - 2.0, "CONTROL")
+        _circle(msp, cx + 3.8, ct_y - 3.25, 1.25, "CONTROL")
+        _text(msp, "A", cx + 3.8, ct_y - 3.25, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _line(msp, cx + 3.8, ct_y - 4.5, cx + 3.8, ct_y - 5.2, "CONTROL")
+        _rect(msp, cx + 2.0, ct_y - 7.3, 3.6, 2.1, "CONTROL")
+        _text(msp, "A-T", cx + 3.8, ct_y - 6.25, 1.7, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
         # Parallel control signal tree & 2nd outgoing CVV cable
-        ccx = cx + 4.8
-        ry_y = ct_y - 6.0
-        _rect(msp, ccx - 1.8, ry_y - 1.3, 3.6, 2.6, "CONTROL")
-        _text(msp, "R.Y", ccx, ry_y, 1.8, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, "→PLC", ccx + 2.2, ry_y, 1.8, "CONTROL")
-        _line(msp, ccx, ry_y - 1.3, ccx, load_cy + 5.0, "CONTROL")
+        ccx = cx + 3.8
+        ry_y = ct_y - 9.8
+        _rect(msp, ccx - 1.8, ry_y - 1.2, 3.6, 2.4, "CONTROL")
+        _text(msp, "R.Y", ccx, ry_y, 1.75, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, "→PLC", ccx + 2.0, ry_y, 1.75, "CONTROL")
+        _line(msp, ccx, ry_y - 1.2, ccx, load_cy + 5.0, "CONTROL")
         _line(msp, ccx, load_cy + 5.0, cx + 2.2, load_cy + 5.0, "CONTROL")
         msp.add_blockref("TERM_C2", (cx, py_box), dxfattribs={"layer": "SYMBOL", "xscale": 1.4, "yscale": 1.4})
         msp.add_blockref("TERM_C2", (ccx, py_box), dxfattribs={"layer": "CONTROL", "xscale": 1.2, "yscale": 1.2})
@@ -621,52 +628,167 @@ def _draw_title_block(msp, proj: Dict, title_override: str = "", dwg_no_override
         _text(msp, "A3 1:1 圖紙空間", x0 + 356, y0 + 6.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
 
+def _draw_wh_meter_panel(msp, wh_x: float, wh_y: float, proj: Dict, sm: Dict):
+    """Draw customizable Taipower Utility Meter Panel (台電配電盤/電表箱)."""
+    _rect(msp, wh_x, wh_y, 46.0, 74.0, "PANEL_BOX", "PHANTOM2")
+    _text(msp, f"\"{proj['meter_box_name']}\" 台電配電盤", wh_x + 23.0, wh_y + 82.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    inlet = sm.get("wh_inlet_spec") or "φ80×2"
+    _text(msp, f"受電管徑 {inlet}", wh_x + 23.0, wh_y + 76.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, wh_x + 23.0, wh_y + 74.0, wh_x + 23.0, wh_y + 64.0, "FEEDER")
+    wp = sm.get("wh_poles", 3)
+    wat = sm.get("wh_at", sm["main_nfb_at"])
+    waf = sm.get("wh_af", sm["main_nfb_af"])
+    wicu = sm.get("wh_icu", "20kA")
+    yb1 = _draw_v_breaker(msp, wh_x + 23.0, wh_y + 64.0, wp, wat, waf, wicu, False, 4.8)
+    _line(msp, wh_x + 23.0, yb1, wh_x + 23.0, wh_y + 42.0, "FEEDER")
+    _rect(msp, wh_x + 17.5, wh_y + 36.0, 11.0, 6.0, "SYMBOL")
+    _text(msp, sm.get("wh_meter_label", "WH"), wh_x + 23.0, wh_y + 39.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, wh_x + 23.0, wh_y + 36.0, wh_x + 23.0, wh_y + 26.0, "FEEDER")
+    yb2 = _draw_v_breaker(msp, wh_x + 23.0, wh_y + 26.0, wp, wat, waf, wicu, False, 4.8)
+    _line(msp, wh_x + 23.0, yb2, wh_x + 23.0, wh_y, "FEEDER")
+    _draw_ground_bar_e8054(msp, wh_x + 46.0, wh_y + 8.0, sm["main_ground_mm2"])
+    _text(msp, sm.get("wh_cable_label") or sm["main_cable_label"], wh_x + 23.0, wh_y - 4.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+
+
+def _draw_site_reference_table(msp, mt_x: float, mt_y: float, mt_w: float, proj: Dict):
+    """Draw customizable Site Power Reference Table (現場電源引接盤體對照表)."""
+    rows = (proj.get("site_table_rows") or [])[:7]
+    row_cnt = max(len(rows), 1)
+    tbl_h = 6.0 + row_cnt * 5.4
+    _text(msp, f"現場電源引接盤體對照表 ({proj['panel_name']})", mt_x + mt_w / 2, mt_y + tbl_h + 3.2, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    _rect(msp, mt_x, mt_y, mt_w, tbl_h, "TABLE")
+    _line(msp, mt_x, mt_y + tbl_h - 6.0, mt_x + mt_w, mt_y + tbl_h - 6.0, "TABLE")
+    c1, c2, c3 = mt_w * 0.26, mt_w * 0.57, mt_w * 0.79
+    for cx in (c1, c2, c3):
+        _line(msp, mt_x + cx, mt_y, mt_x + cx, mt_y + tbl_h, "TABLE")
+    for hd, hx in [("里程/位置", c1 / 2), ("引接設備", (c1 + c2) / 2), ("距離m", (c2 + c3) / 2), ("壓降/備註", (c3 + mt_w) / 2)]:
+        _text(msp, hd, mt_x + hx, mt_y + tbl_h - 3.0, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    for i, r in enumerate(rows):
+        ry = mt_y + tbl_h - 6.0 - (i + 1) * 5.4
+        if i < len(rows) - 1:
+            _line(msp, mt_x, ry, mt_x + mt_w, ry, "FRAME_THIN")
+        _text(msp, str(r.get("mileage", "-"))[:9], mt_x + c1 / 2, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, str(r.get("equipment", "-"))[:6], mt_x + (c1 + c2) / 2, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, str(r.get("distance_m", "-"))[:6], mt_x + (c2 + c3) / 2, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, str(r.get("vd_or_note", "-"))[:7], mt_x + (c3 + mt_w) / 2, ry + 2.7, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
+
+
+def _draw_v1_aligned_load_table(
+    msp,
+    x_left: float,
+    y_bot: float,
+    x_right: float,
+    h: float,
+    drawn_cols: List,
+    sm: Dict,
+    proj: Dict,
+):
+    """Draw authentic '第一版核定版' vertical-column Load Table aligned directly beneath each feeder cx!"""
+    w = x_right - x_left
+    _rect(msp, x_left, y_bot, w, h, "TABLE")
+    row_labels = [
+        "迴路 NO.",
+        "負載名稱",
+        "容量(kVA)",
+        "電流(A)",
+        "A相(kVA)",
+        "B相(kVA)",
+        "C相(kVA)",
+        "電壓(V)",
+        "相線",
+        "線徑/壓降",
+    ]
+    n_rows = len(row_labels)
+    rh = h / n_rows
+    hdr_w = 20.0
+    tot_w = 25.0
+    hdr_xr = x_left + hdr_w
+    tot_xl = x_right - tot_w
+
+    _line(msp, hdr_xr, y_bot, hdr_xr, y_bot + h, "TABLE")
+    _line(msp, tot_xl, y_bot, tot_xl, y_bot + h, "TABLE")
+    for r_idx, r_lbl in enumerate(row_labels):
+        ry = y_bot + h - (r_idx + 1) * rh
+        if r_idx < n_rows - 1:
+            _line(msp, x_left, ry, x_right, ry, "FRAME_THIN" if r_idx > 0 else "TABLE")
+        _text(msp, r_lbl, x_left + hdr_w / 2, ry + rh / 2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+
+    # Sort drawn columns by cx and draw vertical column dividers midway between adjacent feeder cx coordinates!
+    cols = sorted(drawn_cols, key=lambda item: item[0])
+    avg_pitch = (tot_xl - hdr_xr) / max(len(cols), 1)
+    for idx, (cx, c) in enumerate(cols):
+        if idx > 0:
+            div_x = (cols[idx - 1][0] + cx) / 2.0
+            if hdr_xr + 1.5 < div_x < tot_xl - 1.5:
+                _line(msp, div_x, y_bot, div_x, y_bot + h, "FRAME_THIN")
+        tx = min(max(cx, hdr_xr + 5.0), tot_xl - 5.0)
+        if c["is_spare"]:
+            short_cb = "備用"
+        elif avg_pitch < 20.0:
+            short_cb = f"{c.get('cable_mm2','-')}/{c['vd_pct']:.1f}%"
+        else:
+            short_cb = f"{c.get('cable_mm2','-')}mm²/{c['vd_pct']:.1f}%"
+        col_vals = [
+            str(c["circuit_no"]),
+            c["description"][:4],
+            "-" if c["is_spare"] else f"{c['kva']:.2f}",
+            "-" if c["is_spare"] else f"{c['current_a']:.1f}",
+            "-" if c["is_spare"] else (f"{c['load_a']:.2f}" if c["load_a"] > 0 else "-"),
+            "-" if c["is_spare"] else (f"{c['load_b']:.2f}" if c["load_b"] > 0 else "-"),
+            "-" if c["is_spare"] else (f"{c['load_c']:.2f}" if c["load_c"] > 0 else "-"),
+            str(c["voltage"]),
+            c["phase"],
+            short_cb,
+        ]
+        for r_idx, val in enumerate(col_vals):
+            ry = y_bot + h - (r_idx + 1) * rh
+            lay = "CALC" if r_idx in (2, 9) and not c["is_spare"] else "TEXT"
+            _text(msp, val, tx, ry + rh / 2, 2.0, lay, TextEntityAlignment.MIDDLE_CENTER)
+
+    # Rightmost Total Column (合計)
+    tot_cx = (tot_xl + x_right) / 2.0
+    tot_vals = [
+        f"\"{proj['panel_name']}\"",
+        "合計",
+        f"{sm['total_demand_kva']:.2f}",
+        f"{sm['main_current_a']:.1f}",
+        f"{sm['phase_a_kva']:.2f}",
+        f"{sm['phase_b_kva']:.2f}",
+        f"{sm['phase_c_kva']:.2f}",
+        str(proj["system_voltage"]),
+        proj["system_phase"],
+        f"{sm.get('main_cable_mm2','-')}mm²/{sm['main_vd_pct']:.1f}%",
+    ]
+    for r_idx, val in enumerate(tot_vals):
+        ry = y_bot + h - (r_idx + 1) * rh
+        _text(msp, val, tot_cx, ry + rh / 2, 2.0, "CALC" if r_idx >= 2 else "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+
+
 def _draw_lcp_mode(msp, data: Dict):
     proj = data["project"]
     circuits: List[Dict] = data["circuits"]
     sm = data["summary"]
     x0 = MARGIN_L
     y0 = MARGIN_B + (26.0 if proj.get("title_block") == "v1_approved" else (24.0 if proj.get("title_block") == "nantai_arch" else 0.0))
+    separate_tbl = proj.get("load_table_mode") == "separate_page"
+    show_wh = bool(proj.get("show_wh_box", True))
+    show_site = bool(proj.get("show_site_table", True))
+    has_left_col = show_wh or show_site
 
-    _text(msp, f"\"{proj['panel_name']}\" 遠端監控站電力單線圖", x0 + 225, 282.5, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, f"\"{proj['panel_name']}\" 遠端監控站電力單線圖", x0 + (225 if has_left_col else 200), 282.5, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
-    # Left WH Meter Box
-    wh_x, wh_y = x0 + 4, 174.0
-    _rect(msp, wh_x, wh_y, 46, 74, "PANEL_BOX", "PHANTOM2")
-    _line(msp, wh_x + 23, wh_y + 74, wh_x + 23, wh_y + 64, "FEEDER")
-    _text(msp, f"\"{proj['meter_box_name']}\" 台電箱盤", wh_x + 23, wh_y + 78, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
-    yb1 = _draw_v_breaker(msp, wh_x + 23, wh_y + 64, 3, sm["main_nfb_at"], sm["main_nfb_af"], "20kA", False, 4.8)
-    _line(msp, wh_x + 23, yb1, wh_x + 23, wh_y + 42, "FEEDER")
-    _rect(msp, wh_x + 18, wh_y + 36, 10, 6, "SYMBOL")
-    _text(msp, "WH", wh_x + 23, wh_y + 39, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    _line(msp, wh_x + 23, wh_y + 36, wh_x + 23, wh_y + 26, "FEEDER")
-    yb2 = _draw_v_breaker(msp, wh_x + 23, wh_y + 26, 3, sm["main_nfb_at"], sm["main_nfb_af"], "20kA", False, 4.8)
-    _line(msp, wh_x + 23, yb2, wh_x + 23, wh_y, "FEEDER")
-    _draw_ground_bar_e8054(msp, wh_x + 46, wh_y + 8, sm["main_ground_mm2"])
-    _text(msp, sm["main_cable_label"], wh_x + 23, wh_y - 4.5, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    if show_wh:
+        _draw_wh_meter_panel(msp, x0 + 4.0, 174.0, proj, sm)
+    if show_site:
+        mt_y = (y0 + 3.0) if not separate_tbl else 98.0
+        _draw_site_reference_table(msp, x0 + 2.0, mt_y, 80.0, proj)
 
-    # Left-bottom Mileage Table
-    mt_x, mt_y, mt_w = x0 + 2, 98.0, 84.0
-    _text(msp, f"現場電源引接盤體對照表 ({proj['panel_name']})", mt_x + mt_w / 2, mt_y + 43, 2.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
-    _rect(msp, mt_x, mt_y, mt_w, 39, "TABLE")
-    _line(msp, mt_x, mt_y + 33, mt_x + mt_w, mt_y + 33, "TABLE")
-    for cx in [22, 48, 67]:
-        _line(msp, mt_x + cx, mt_y, mt_x + cx, mt_y + 39, "TABLE")
-    for hd, hx in [("里程", 11), ("設備", 35), ("距離m", 57.5), ("壓降%", 75.5)]:
-        _text(msp, hd, mt_x + hx, mt_y + 36, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-    shown_m = [c for c in circuits if not c["is_spare"]][:6]
-    for i, c in enumerate(shown_m):
-        ry = mt_y + 33 - (i + 1) * 5.5
-        if i < len(shown_m) - 1:
-            _line(msp, mt_x, ry, mt_x + mt_w, ry, "FRAME_THIN")
-        _text(msp, c.get("mileage") or proj.get("panel_mileage", ""), mt_x + 11, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, c["description"][:5], mt_x + 35, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, f"{c['distance_m']:.1f}", mt_x + 57.5, ry + 2.7, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-        _text(msp, f"{c['vd_pct']:.2f}%", mt_x + 75.5, ry + 2.7, 2.0, "CALC", TextEntityAlignment.MIDDLE_CENTER)
+    px = (x0 + 90.0) if has_left_col else (x0 + 6.0)
+    pw = 302.0 if has_left_col else 386.0
+    py_field = (y0 + 57.0) if not separate_tbl else (y0 + 10.0)
+    py_box = py_field + 25.0
+    ph_box = 274.0 - py_box
 
-    # Right LCP Panel Enclosure Box (stops at py_box=122.0; external field motors/pumps/electrodes sit between 97..122!)
-    px, py_field, py_box, pw = x0 + 90, 97.0, 122.0, 302.0
-    ph_box = 152.0  # top at 274.0
     _rect(msp, px, py_box, pw, ph_box, "PANEL_BOX", "PHANTOM2")
     _draw_ground_bar_e8054(msp, px + pw, py_box + 6.0, sm["main_ground_mm2"])
     _text(msp, f"\"{proj['panel_name']}\" {proj['system_phase']}+1(E) {proj['system_voltage']}V CU BUS {sm['busbar_spec']}", px + 6, py_box + ph_box - 5.0, 2.0, "TITLE")
@@ -696,8 +818,8 @@ def _draw_lcp_mode(msp, data: Dict):
     main_feeders = [c for c in circuits if c["voltage"] != 110 and not c.get("is_control_sub")]
     sub_feeders = [c for c in circuits if c["voltage"] == 110 or c.get("is_control_sub")]
     sub_zone_w = max(len(sub_feeders) * 14.2 + 8.0, 56.0) if sub_feeders else 0.0
-    step_x = min((pw - 22.0 - sub_zone_w) / max(len(main_feeders), 1), 20.5)
-    start_x = px + 12.0
+    step_x = min((pw - 38.0 - sub_zone_w) / max(len(main_feeders), 1), 21.5)
+    start_x = px + 24.0
     sc_cx = next((start_x + i * step_x for i, c in enumerate(main_feeders) if "電容器組" in (c.get("ctrl_modes") or "")), None)
 
     _draw_primary_and_metering(msp, proj, sm, inc_x, py_box + ph_box - 23.0, bus_y + 8.5, sc_cx=sc_cx)
@@ -705,10 +827,12 @@ def _draw_lcp_mode(msp, data: Dict):
     _line(msp, px + 8, bus_y, px + pw - 8, bus_y, "BUSBAR")
     _dot(msp, inc_x, bus_y, 0.45, "BUSBAR")
 
+    drawn_cols = []
     for i, c in enumerate(main_feeders):
         cx = start_x + i * step_x
-        if cx > px + pw - 10:
+        if cx > px + pw - 26:
             break
+        drawn_cols.append((cx, c))
         _dot(msp, cx, bus_y, 0.35, "BUSBAR")
         _line(msp, cx, bus_y, cx, bus_y - 4.5, "FEEDER")
         _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.3, 2.0, "TEXT")
@@ -720,7 +844,7 @@ def _draw_lcp_mode(msp, data: Dict):
 
     if sub_feeders:
         sub_w = max(len(sub_feeders) * 14.0, 42.0)
-        sub_x0 = px + pw - sub_w - 8.0
+        sub_x0 = px + pw - sub_w - 25.0
         tr_cx = sub_x0 + sub_w * 0.45
         _dot(msp, tr_cx, bus_y, 0.35, "BUSBAR")
         _line(msp, tr_cx, bus_y, tr_cx, bus_y - 4.5, "FEEDER")
@@ -741,6 +865,7 @@ def _draw_lcp_mode(msp, data: Dict):
         _text(msp, "1φ2W+1(E) 110V", sub_x0 + sub_w, sub_bus_y + 1.8, 2.0, "TEXT", TextEntityAlignment.BOTTOM_RIGHT)
         for j, sc in enumerate(sub_feeders):
             scx = sub_x0 + 4.2 + j * 14.0
+            drawn_cols.append((scx, sc))
             _dot(msp, scx, sub_bus_y, 0.3, "BUSBAR")
             _line(msp, scx, sub_bus_y, scx, sub_bus_y - 3.0, "FEEDER")
             _text(msp, str(sc["circuit_no"]), scx + 0.8, sub_bus_y - 1.6, 2.0, "TEXT")
@@ -762,7 +887,8 @@ def _draw_lcp_mode(msp, data: Dict):
         "CALC",
         TextEntityAlignment.TOP_RIGHT,
     )
-    _draw_load_table(msp, x0, y0 + 1.5, 398.0, 59.0, circuits, sm, proj)
+    if not separate_tbl:
+        _draw_v1_aligned_load_table(msp, max(14.0, px - 4.0), y0 + 2.0, min(px + pw + 8.0, 410.0), 52.0, drawn_cols, sm, proj)
 
 
 def _draw_building_mode(msp, data: Dict):
@@ -772,20 +898,35 @@ def _draw_building_mode(msp, data: Dict):
     sm = data["summary"]
     x0 = MARGIN_L
     y0 = MARGIN_B + (24.0 if proj.get("title_block") == "nantai_arch" else (26.0 if proj.get("title_block") == "v1_approved" else 0.0))
+    separate_tbl = proj.get("load_table_mode") == "separate_page"
+    show_wh = bool(proj.get("show_wh_box", False))
+    show_site = bool(proj.get("show_site_table", False))
+    has_left_col = show_wh or show_site
 
     same_sheet_sp = sub_panels[0] if (sub_panels and proj.get("subpanel_layout", "same_sheet") == "same_sheet") else None
 
-    title_x = x0 + 275.0 if proj.get("has_ats") else x0 + 200.0
+    if show_wh:
+        _draw_wh_meter_panel(msp, x0 + 4.0, 174.0, proj, sm)
+    if show_site:
+        _draw_site_reference_table(msp, x0 + 2.0, (y0 + 3.0) if not separate_tbl else 98.0, 80.0, proj)
+
+    title_x = x0 + 280.0 if proj.get("has_ats") else x0 + 205.0
     _text(msp, f"{proj['panel_name']} 建築電氣單線系統圖 ({proj['system_phase']} {proj['system_voltage']}V)", title_x, 283.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
-    # Adjust vertical bands cleanly depending on whether a Sub-Panel is drawn on the same A3 sheet!
+    px = (x0 + 90.0) if has_left_col else (x0 + 4.0)
+    pw = 302.0 if has_left_col else 384.0
+
     if same_sheet_sp:
-        px, py_field, py_box, pw, ph_box = x0 + 4, 159.0, 175.0, 384.0, 91.0  # Main panel box 175..266
-        sp_y_field, sp_y_box, sp_h_box = 91.5, 107.5, 39.5  # Sub-panel box 107.5..147
-        tbl_h = 56.0
+        py_field = 159.0 if not separate_tbl else 132.0
+        py_box = py_field + 16.0
+        ph_box = 266.0 - py_box
+        sp_y_field = 89.0 if not separate_tbl else 46.0
+        sp_y_box = sp_y_field + 16.0
+        sp_h_box = (py_field - 12.0) - sp_y_box
     else:
-        px, py_field, py_box, pw, ph_box = x0 + 4, 118.0, 140.0, 384.0, 126.0
-        tbl_h = 80.0
+        py_field = (y0 + 57.0) if not separate_tbl else (y0 + 10.0)
+        py_box = py_field + 22.0
+        ph_box = 266.0 - py_box
 
     _rect(msp, px, py_box, pw, ph_box, "PANEL_BOX", "PHANTOM2")
     _draw_ground_bar_e8054(msp, px + pw, py_box + 6.0, sm["main_ground_mm2"])
@@ -805,21 +946,22 @@ def _draw_building_mode(msp, data: Dict):
     _line(msp, in_x, yb_m, in_x, bus_y, "FEEDER")
 
     n = max(len(circuits), 1)
-    step_x = min((pw - 28.0) / n, 34.0)
-    start_x = px + 18.0
+    step_x = min((pw - 52.0) / n, 33.0)
+    start_x = px + 26.0
     sc_cx = next((start_x + i * step_x for i, c in enumerate(circuits) if "電容器組" in (c.get("ctrl_modes") or "")), None)
 
-    # Integrated Primary Branches + Double-Sawtooth PT + VS/VM CONNECTED TO APFR & PM + Main CT/AS/AM!
     _draw_primary_and_metering(msp, proj, sm, in_x, y_after_sw - 2.0, bus_y + 7.5, sc_cx=sc_cx, compact=True)
 
     _line(msp, px + 10, bus_y, px + pw - 10, bus_y, "BUSBAR")
     _dot(msp, in_x, bus_y, 0.45, "BUSBAR")
     _text(msp, f"CU BUS {sm['busbar_spec']} 總負載 {sm['total_demand_kva']}kVA ({sm['main_current_a']}A)", px + 10, bus_y + 2.2, 2.0, "TEXT")
 
+    drawn_cols = []
     for i, c in enumerate(circuits):
         cx = start_x + i * step_x
-        if cx > px + pw - 12:
+        if cx > px + pw - 24:
             break
+        drawn_cols.append((cx, c))
         _dot(msp, cx, bus_y, 0.35, "BUSBAR")
         _line(msp, cx, bus_y, cx, bus_y - 4.0, "FEEDER")
         _text(msp, str(c["circuit_no"]), cx + 1.0, bus_y - 2.2, 2.0, "TEXT")
@@ -829,7 +971,6 @@ def _draw_building_mode(msp, data: Dict):
             yb = _draw_v_breaker(msp, cx, bus_y - 4.0, c["nfb_poles"], c["nfb_at"], c["nfb_af"], c["nfb_icu"], c["breaker_type"] == "ELCB", 4.3)
             _draw_feeder_with_panel_boundary(msp, cx, yb, py_box, py_field, c)
 
-    # --- Same-Sheet Connected Sub-Distribution Panel (e.g. 1R TO 1P, matching 南台中淨水廠建築單線圖.pdf) ---
     if same_sheet_sp:
         sp = same_sheet_sp["sub_panel"]
         sp_rows = same_sheet_sp["circuits"]
@@ -865,10 +1006,10 @@ def _draw_building_mode(msp, data: Dict):
             2.0,
             "TEXT",
         )
-        sp_step = min((pw - 28.0) / max(len(sp_rows), 1), 34.0)
+        sp_step = min((pw - 48.0) / max(len(sp_rows), 1), 33.0)
         for j, sr in enumerate(sp_rows):
-            scx = px + 18.0 + j * sp_step
-            if scx > px + pw - 12:
+            scx = px + 26.0 + j * sp_step
+            if scx > px + pw - 22:
                 break
             _dot(msp, scx, sp_bus_y, 0.3, "BUSBAR")
             _line(msp, scx, sp_bus_y, scx, sp_bus_y - 3.0, "FEEDER")
@@ -879,7 +1020,8 @@ def _draw_building_mode(msp, data: Dict):
                 syb = _draw_v_breaker(msp, scx, sp_bus_y - 3.0, sr["nfb_poles"], sr["nfb_at"], sr["nfb_af"], "15kA", sr["breaker_type"] == "ELCB", 3.8)
                 _draw_feeder_with_panel_boundary(msp, scx, syb, sp_y_box, sp_y_field, sr)
 
-    _draw_load_table(msp, x0 + 2, y0 + 1.5, 396.0, tbl_h, circuits, sm, proj)
+    if not separate_tbl:
+        _draw_v1_aligned_load_table(msp if "msp" in locals() else ps, max(14.0, px - 4.0), y0 + 2.0, min(px + pw + 8.0, 410.0), 52.0, drawn_cols, sm, proj)
 
 
 def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
@@ -893,7 +1035,7 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
     y0 = MARGIN_B + (24.0 if proj.get("title_block") == "nantai_arch" else (26.0 if proj.get("title_block") == "v1_approved" else 0.0))
     _text(ps, f"\"{sp['panel_id']}\" {sp['panel_title']} ({sp['system_phase']} {sp['system_voltage']}V)", x0 + 200, 281.0, 4.0, "TITLE", TextEntityAlignment.MIDDLE_CENTER)
 
-    px, py_field, py_box, pw, ph_box = x0 + 4, 122.0, 146.0, 384.0, 122.0
+    px, py_field, py_box, pw, ph_box = x0 + 4, y0 + 57.0, y0 + 81.0, 384.0, 268.0 - (y0 + 81.0)
     _rect(ps, px, py_box, pw, ph_box, "PANEL_BOX", "PHANTOM2")
     _draw_ground_bar_e8054(ps, px + pw, py_box + 6.0, "14")
     in_x = px + 90.0
@@ -920,11 +1062,13 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
     _dot(ps, in_x, bus_y, 0.45, "BUSBAR")
     _text(ps, f"\"{sp['panel_id']}\" CU BUS {sp_sm['busbar_spec']}  總負載 {sp_sm['total_demand_kva']}kVA ({sp_sm['main_current_a']}A)", px + 12, bus_y + 2.5, 2.0, "TEXT")
 
-    step_x = min((pw - 28.0) / max(len(rows), 1), 36.0)
+    step_x = min((pw - 52.0) / max(len(rows), 1), 35.0)
+    drawn_cols = []
     for i, c in enumerate(rows):
-        cx = px + 22.0 + i * step_x
-        if cx > px + pw - 12:
+        cx = px + 26.0 + i * step_x
+        if cx > px + pw - 24:
             break
+        drawn_cols.append((cx, c))
         _dot(ps, cx, bus_y, 0.35, "BUSBAR")
         _line(ps, cx, bus_y, cx, bus_y - 4.5, "FEEDER")
         _text(ps, str(c["circuit_no"]), cx + 1.0, bus_y - 2.3, 2.0, "TEXT")
@@ -938,39 +1082,62 @@ def _draw_dedicated_subpanel_sheet(ps, proj: Dict, sp_data: Dict, idx: int):
     sub_sm_like = {
         **sp_sm,
         "ct_ratio": "-",
+        "main_cable_mm2": sp_sm["feeder_cable_label"].split("XLPE ")[-1].split(",")[0] if "XLPE " in sp_sm["feeder_cable_label"] else "-",
         "main_cable_label": sp_sm["feeder_cable_label"],
         "main_vd_pct": sp_sm["feeder_vd_pct"],
     }
-    _draw_load_table(ps, x0 + 2, y0 + 1.5, 396.0, 84.0, rows, sub_sm_like, sub_proj_like)
+    _draw_v1_aligned_load_table(ps, px, y0 + 2.0, px + pw + 6.0, 52.0, drawn_cols, sub_sm_like, sub_proj_like)
+
+
+def _draw_dedicated_load_table_sheet(ps, proj: Dict, circuits: List[Dict], sm: Dict):
+    """Draw a dedicated full-page A3 Load Schedule Sheet (迴路負載明細表獨立頁) with untruncated rows!"""
+    _draw_title_block(
+        ps,
+        proj,
+        title_override=f"{proj['panel_name']} 迴路負載明細表",
+        dwg_no_override=f"{proj.get('drawing_no', 'J-003')}-T1",
+    )
+    x0 = MARGIN_L
+    y0 = MARGIN_B + (26.0 if proj.get("title_block") == "v1_approved" else (24.0 if proj.get("title_block") == "nantai_arch" else 0.0))
+    _text(
+        ps,
+        f"\"{proj['panel_name']}\" 配電盤迴路負載明細及壓降計算表 ({proj['system_phase']} {proj['system_voltage']}V)",
+        x0 + 198.0,
+        281.5,
+        4.0,
+        "TITLE",
+        TextEntityAlignment.MIDDLE_CENTER,
+    )
+    _draw_load_table(ps, x0 + 2.0, y0 + 4.0, 396.0, 273.0 - (y0 + 4.0), circuits, sm, proj)
 
 
 def _draw_load_table(msp, x: float, y: float, w: float, h: float, circuits: List[Dict], sm: Dict, proj: Dict):
     _rect(msp, x, y, w, h, "TABLE")
     headers = ["迴路", "負載名稱", "kVA", "電流A", "A相", "B相", "C相", "電壓/相線", "斷路器", "控制說明", "線徑/管徑", "壓降%"]
-    ratios = [0.04, 0.125, 0.06, 0.055, 0.055, 0.055, 0.055, 0.08, 0.085, 0.145, 0.19, 0.055]
+    ratios = [0.04, 0.13, 0.055, 0.055, 0.055, 0.055, 0.055, 0.08, 0.085, 0.145, 0.19, 0.055]
     col_x = [x]
     for r in ratios:
         col_x.append(col_x[-1] + w * r)
     for cx in col_x[1:-1]:
         _line(msp, cx, y, cx, y + h, "TABLE")
 
-    hdr_h = 6.0
-    sum_h = 6.0
+    hdr_h = 7.0
+    sum_h = 7.0
     _line(msp, x, y + h - hdr_h, x + w, y + h - hdr_h, "TABLE")
     _line(msp, x, y + sum_h, x + w, y + sum_h, "TABLE")
     for idx, label in enumerate(headers):
         _text(msp, label, (col_x[idx] + col_x[idx + 1]) / 2, y + h - hdr_h / 2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
 
-    max_rows = min(len(circuits), max(1, int((h - hdr_h - sum_h) / 4.6)))
-    row_h = (h - hdr_h - sum_h) / max(max_rows, 1)
+    max_rows = min(len(circuits), max(1, int((h - hdr_h - sum_h) / 5.4)))
+    row_h = min((h - hdr_h - sum_h) / max(max_rows, 1), 8.5)
     for i in range(max_rows):
         c = circuits[i]
         ry = y + h - hdr_h - (i + 1) * row_h
         _line(msp, x, ry, x + w, ry, "FRAME_THIN")
-        cm_short = (c.get("ctrl_modes") or "無").split("(")[0][:8]
+        cm_short = (c.get("ctrl_modes") or "無").split("(")[0][:9]
         vals = [
             str(c["circuit_no"]),
-            c["description"][:7],
+            c["description"][:8],
             "-" if c["is_spare"] else f"{c['kva']:.2f}",
             "-" if c["is_spare"] else f"{c['current_a']:.1f}",
             "-" if c["is_spare"] else f"{c['load_a']:.2f}",
@@ -1013,7 +1180,13 @@ def generate_dxf(data: Dict, output_path: str | Path) -> Path:
     else:
         _draw_lcp_mode(ps, data)
 
-    # Create dedicated A3 Paper Space Layouts for every Sub-Distribution Panel (e.g. Sub_1R, Sub_2P)!
+    # Always generate dedicated A3 Load Schedule Layout tab when separate_page is chosen (or as extra reference tab!)
+    if data["project"].get("load_table_mode") == "separate_page" or "負載明細表" not in doc.layouts:
+        tbl_layout = doc.layouts.new("負載明細表")
+        tbl_layout.page_setup(size=(SHEET_W, SHEET_H), margins=(0, 0, 0, 0), units="mm")
+        _draw_dedicated_load_table_sheet(tbl_layout, data["project"], data["circuits"], data["summary"])
+
+    # Create dedicated A3 Paper Space Layouts for every Sub-Distribution Panel (e.g. 分盤_1R, 分盤_2P)!
     for idx, sp_data in enumerate(data.get("sub_panels", []), start=1):
         sp_id = sp_data["sub_panel"]["panel_id"]
         lname = f"分盤_{sp_id}"
