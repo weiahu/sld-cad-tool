@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AutoCAD LT 2025 — A3 電氣單線圖自動生成與容量計算工具 (16401-EE)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #0f4c81;
+    --accent: #0284c7;
+    --ok-bg: #dcfce7;
+    --ok-tx: #166534;
+    --warn-bg: #fee2e2;
+    --warn-tx: #991b1b;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0f2c4c 0%, #0f4c81 100%);
+    color: #fff;
+    padding: 13px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  header .sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+  .export-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+  button {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-green:hover { background: #047857; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger { background: #fee2e2; color: #991b1b; padding: 3px 7px; }
+
+  main {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1760px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1140px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    margin-bottom: 11px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 13.5px;
+    color: var(--primary);
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin-top: 4px; }
+  label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+  label.chk { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text); font-weight: 500; cursor: pointer; }
+  label.chk input { width: auto; margin: 0; }
+  input, select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 68px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tab { flex: 1; padding: 6px; background: #e2e8f0; color: #334155; border: none; border-radius: 6px; font-weight: 600; }
+  .tab.active { background: var(--primary); color: #fff; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px; }
+  .kpi .k-lbl { font-size: 10.5px; color: var(--muted); }
+  .kpi .k-val { font-size: 14.5px; font-weight: 700; color: var(--primary); margin-top: 1px; }
+  .kpi .k-sub { font-size: 10.5px; color: var(--muted); }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-tx); }
+  .nl-status {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    display: none;
+  }
+  .nl-status.ok { display: block; background: var(--ok-bg); color: var(--ok-tx); }
+  .nl-status.warn { display: block; background: #fef3c7; color: #92400e; }
+  .svg-wrap { background: #e2e8f0; border: 1px solid var(--border); border-radius: 6px; padding: 8px; overflow: auto; }
+  svg#sldSvg { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16); }
+  .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; padding: 3px 4px; text-align: center; white-space: nowrap; }
+  th { background: #1e3a5f; color: #fff; position: sticky; top: 0; z-index: 1; font-weight: 600; }
+  td input, td select { padding: 2px 3px; font-size: 11px; }
+  .bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .bar-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+  .spec-strip {
+    margin-top: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 11px;
+    color: #334155;
+  }
+  .hint { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  @media print {
+    header, .sidebar, .no-print { display: none !important; }
+    main { display: block; padding: 0; }
+    .card { border: none; box-shadow: none; }
+    .table-wrap { max-height: none; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AutoCAD LT 2025 — A3 電氣單線圖自動生成與容量計算工具</h1>
+    <div class="sub">圖紙空間 420×297 mm｜微軟正黑體（內文 2.0 mm / 標題 4.0 mm）｜整合第 16401 章低壓配電盤規範</div>
+  </div>
+  <div class="export-bar">
+    <button class="btn-primary" onclick="downloadDXF()">⬇ 匯出 .DXF (A3)</button>
+    <button class="btn-green" onclick="downloadLSP()">⬇ 匯出 .LSP (LT 2025)</button>
+    <button class="btn-amber" onclick="downloadExcel()">⬇ 匯出計算書 (.xls)</button>
+    <button class="btn-outline" onclick="window.print()">🖨 列印 / PDF 計算書</button>
+  </div>
+</header>
+
+<main>
+  <!-- Sidebar -->
+  <section class="sidebar">
+    <div class="card">
+      <h2>1. 模式與圖框設定</h2>
+      <div class="tabs">
+        <button class="tab active" id="tabLcp" onclick="setMode('lcp')">外站配電盤 (LCP)</button>
+        <button class="tab" id="tabBld" onclick="setMode('building')">建築單線圖</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>A3 圖框切換</label>
+          <select id="titleBlock" onchange="updateAndRender()">
+            <option value="v1_approved">第一版核定版 A3 圖框 (預設)</option>
+            <option value="nantai_arch">南臺中淨水廠 A3 圖框</option>
+            <option value="none">無圖框 (純圖面套用自有 DWG)</option>
+          </select>
+        </div>
+        <div>
+          <label>系統電壓 / 相線</label>
+          <select id="sysSpec" onchange="updateAndRender()">
+            <option value="220|3φ-3W">3φ-3W 220V</option>
+            <option value="380|3φ-4W">3φ-4W 380/220V</option>
+            <option value="220|1φ-3W">1φ-3W 110/220V</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>盤名</label><input id="panelName" value="LCP301" oninput="updateAndRender()" /></div>
+        <div><label>台電電表箱</label><input id="meterBox" value="WH301" oninput="updateAndRender()" /></div>
+        <div><label>圖號</label><input id="drawingNo" value="J-003" oninput="updateAndRender()" /></div>
+        <div><label>日期 / 版次</label><input id="revDate" value="114/8" oninput="updateAndRender()" /></div>
+      </div>
+      <div style="margin-top:6px;"><label>業主 / 單位名稱</label><input id="orgName" value="經濟部水利署北區水資源分署" oninput="updateAndRender()" /></div>
+      <div style="margin-top:5px;"><label>工程名稱</label><input id="projectName" value="石門水庫至新竹聯通管 - 跨河放水段工程" oninput="updateAndRender()" /></div>
+      <div style="margin-top:5px;"><label>圖名</label><input id="drawingTitle" value="電力系統單線圖(LCP301)" oninput="updateAndRender()" /></div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div><label>設計/繪圖</label><input id="designer" value="陳建盛" oninput="updateAndRender()" /></div>
+        <div><label>校核</label><input id="reviewer" value="陳建興" oninput="updateAndRender()" /></div>
+        <div><label>核准</label><input id="approver" value="黃世樑" oninput="updateAndRender()" /></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. 盤體一次側輔助分支 (16401-EE 右上角)</h2>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="auxLight" checked onchange="updateAndRender()" />盤內照明 10W LED×1(微動)</label>
+        <label class="chk"><input type="checkbox" id="auxTH" checked onchange="updateAndRender()" />溫濕度控制模組×1</label>
+        <label class="chk"><input type="checkbox" id="auxInd" checked onchange="updateAndRender()" />電源指示燈(R紅/S黑/T藍)</label>
+        <label class="chk"><input type="checkbox" id="auxFan" checked onchange="updateAndRender()" />風扇×2＋150W 電熱器×1</label>
+        <label class="chk" style="grid-column:span 2;"><input type="checkbox" id="auxCtrl" checked onchange="updateAndRender()" />控制電源 (PT獨立隔間 / HRC / 3-2A / MFPM)</label>
+      </div>
+      <h2 style="margin-top:10px;">3. 控制方式設定 (全盤預設／可逐迴路微調)</h2>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="defPlc" checked onchange="updateAndRender()" />PLC 控制 (RS485 Modbus)</label>
+        <label class="chk"><input type="checkbox" id="defManual" checked onchange="updateAndRender()" />手動控制 (CS / L-R-A-M)</label>
+        <label class="chk"><input type="checkbox" id="defTimer" onchange="updateAndRender()" />時控 (T 時間電驛)</label>
+        <label class="chk"><input type="checkbox" id="defLight" onchange="updateAndRender()" />光控 (LS 光電開關)</label>
+        <label class="chk" style="grid-column:span 2;"><input type="checkbox" id="defLevel" onchange="updateAndRender()" />水位控制器 (61F＋電極棒×4＋BZ)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. 容量計算參數</h2>
+      <div class="grid-3">
+        <div><label>現有 PF</label><input id="pfCurrent" type="number" step="0.01" min="0.5" max="0.98" value="0.85" oninput="updateAndRender()" /></div>
+        <div><label>目標 PF</label><input id="pfTarget" type="number" step="0.01" min="0.8" max="0.99" value="0.95" oninput="updateAndRender()" /></div>
+        <div><label>需量 D.F.</label><input id="dfTotal" type="number" step="0.05" min="0.3" max="1.0" value="1.0" oninput="updateAndRender()" /></div>
+        <div><label>SC額定(V)</label><input id="scRatedV" type="number" value="280" oninput="updateAndRender()" /></div>
+        <div><label>幹線距離(m)</label><input id="feederDist" type="number" value="36.45" oninput="updateAndRender()" /></div>
+        <div><label>壓降上限(%)</label><input id="vdLimit" type="number" step="0.5" value="2.0" oninput="updateAndRender()" /></div>
+      </div>
+      <div class="grid-3" style="margin-top:6px;">
+        <label class="chk"><input type="checkbox" id="hasGen" checked onchange="updateAndRender()" />發電機 D/G</label>
+        <label class="chk"><input type="checkbox" id="hasAts" onchange="updateAndRender()" />ATS 切換</label>
+        <label class="chk"><input type="checkbox" id="hasUps" checked onchange="updateAndRender()" />UPS / TR</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5. 自然語言輸入（自動連動明細表）</h2>
+      <textarea id="nlInput" placeholder="例：電動蝶閥 3.5kW 36m，排水泵 1HP×2 40m，220V插座 1.5kVA，110V盤內插座 0.36kVA，PLC電源 0.5kVA，備用"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button class="btn-primary" style="flex:1;" onclick="parseNL('replace')">覆蓋明細表</button>
+        <button class="btn-green" style="flex:1;" onclick="parseNL('append')">附加至後方</button>
+        <button class="btn-outline" onclick="addCircuit()">＋單筆</button>
+      </div>
+      <div id="nlStatus" class="nl-status"></div>
+      <div class="hint">支援含數字設備名（如 <code>220V插座</code>、<code>1P1</code>）、小寫 <code>kw/hp/kva</code>、數量 <code>×2</code> 與距離 <code>36m</code>。</div>
+    </div>
+  </section>
+
+  <!-- Right Live Preview -->
+  <section class="content">
+    <div class="card">
+      <h2>
+        <span>容量計算與 16401-EE 檢核總覽</span>
+        <span id="statusBadge" class="badge badge-ok">檢核中</span>
+      </h2>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-3">
+        <div class="bar-row"><strong style="width:36px;color:#dc2626;">R(A)紅</strong><div class="bar-track"><div class="bar-fill" id="barA" style="background:#dc2626;width:33%;"></div></div><span id="valA" style="width:56px;text-align:right;">0 kVA</span></div>
+        <div class="bar-row"><strong style="width:36px;color:#0f172a;">S(B)黑</strong><div class="bar-track"><div class="bar-fill" id="barB" style="background:#0f172a;width:33%;"></div></div><span id="valB" style="width:56px;text-align:right;">0 kVA</span></div>
+        <div class="bar-row"><strong style="width:36px;color:#2563eb;">T(C)藍</strong><div class="bar-track"><div class="bar-fill" id="barC" style="background:#2563eb;width:33%;"></div></div><span id="valC" style="width:56px;text-align:right;">0 kVA</span></div>
+      </div>
+      <div class="spec-strip" id="specStrip"></div>
+    </div>
+
+    <div class="card no-print">
+      <h2>
+        <span>即時 A3 圖紙空間預覽 (420 × 297 mm) — 含完整斷路器 / 輔助分支 / 控制符號</span>
+        <span style="font-size:11px;color:#64748b;font-weight:400;">匯出 .DXF 與此座標 1:1 對應</span>
+      </h2>
+      <div class="svg-wrap">
+        <svg id="sldSvg" viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>迴路負載明細表（與自然語言輸入即時雙向連動）</span>
+        <span id="circuitCount" style="font-size:11px;color:#64748b;font-weight:400;"></span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>迴路</th><th>負載名稱</th><th>功率</th><th>單位</th><th>數</th><th>電壓</th><th>相線</th>
+              <th>距離(m)</th><th>斷路器</th><th>控制方式</th><th>kVA</th><th>電流(A)</th><th>相位</th><th>建議線徑/管徑</th><th>壓降%</th><th class="no-print">刪</th>
+            </tr>
+          </thead>
+          <tbody id="circuitBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STD_AT = [15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,400,500,600,800,1000];
+const STD_AF = [50,100,100,100,100,100,100,100,225,225,225,225,225,250,400,400,600,600,800,1000];
+const CABLE_TABLE = [
+  [18,"2.0","2.0",16,16,9.24,0.16],[25,"3.5","2.0",20,16,5.20,0.15],
+  [36,"5.5","3.5",22,22,3.33,0.14],[50,"8","5.5",28,22,2.31,0.13],
+  [68,"14","5.5",28,28,1.32,0.12],[90,"22","8",35,28,0.84,0.115],
+  [115,"30","14",41,36,0.62,0.11],[138,"38","14",52,42,0.49,0.105],
+  [165,"50","14",52,42,0.387,0.10],[195,"60","22",65,54,0.312,0.098],
+  [235,"80","22",65,54,0.233,0.095],[280,"100","30",80,70,0.183,0.093],
+  [325,"125","38",80,70,0.148,0.091],[370,"150","38",100,82,0.124,0.090],
+  [440,"200","50",100,82,0.094,0.088],[510,"250","60",100,104,0.075,0.086]
+];
+const BUSBAR_TABLE = [[100,"12×2×1"],[160,"20×3×1"],[250,"20×5×1"],[400,"30×5×1"],[630,"40×5×1"],[800,"50×5×1"],[1000,"60×6×1"]];
+const SC_UNITS = [2.5,5,10,15,20,25,30,50];
+const TR_OPTS = [1,2,3,5,7.5,10,15,20,25,30,50,75,100,150,200,300];
+const UPS_OPTS = [1,1.5,2,2.4,3,5,7.5,10,15,20,30];
+const DG_OPTS = [10,15,20,30,45,60,75,100,125,150,200,250,300,400,500];
+const CTRL_TAGS = { PLC:"PLC", MANUAL:"CS", TIMER:"T", LIGHT:"LS", LEVEL:"61F" };
+
+const SAMPLE_LCP = [
+  {no:"1",desc:"電動蝶閥",val:3.5,unit:"kW",qty:1,v:220,ph:"3φ-3W",dist:36.45,bk:"ELCB",ctrl:"PLC,MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+225.00"},
+  {no:"2",desc:"減壓閥",val:3.0,unit:"HP",qty:1,v:220,ph:"3φ-3W",dist:41.45,bk:"ELCB",ctrl:"PLC,MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+230.00"},
+  {no:"3.1",desc:"蝶閥窨井排水泵",val:1.0,unit:"HP",qty:1,v:220,ph:"3φ-3W",dist:36.45,bk:"ELCB",ctrl:"LEVEL,MANUAL,PLC",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+225.00"},
+  {no:"3.2",desc:"蝶閥窨井照明",val:0.5,unit:"kVA",qty:1,v:220,ph:"1φ-2W",dist:36.45,bk:"ELCB",ctrl:"MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+225.00"},
+  {no:"4.1",desc:"減壓閥窨井排水泵",val:1.0,unit:"HP",qty:1,v:220,ph:"3φ-3W",dist:41.45,bk:"ELCB",ctrl:"LEVEL,MANUAL,PLC",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+230.00"},
+  {no:"4.2",desc:"減壓閥窨井照明",val:0.5,unit:"kVA",qty:1,v:220,ph:"1φ-2W",dist:41.45,bk:"ELCB",ctrl:"MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+230.00"},
+  {no:"5.1",desc:"可撓管窨井排水泵",val:1.0,unit:"HP",qty:1,v:220,ph:"3φ-3W",dist:46.92,bk:"ELCB",ctrl:"LEVEL,MANUAL,PLC",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+235.47"},
+  {no:"5.2",desc:"可撓管窨井照明",val:0.5,unit:"kVA",qty:1,v:220,ph:"1φ-2W",dist:46.92,bk:"ELCB",ctrl:"MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+235.47"},
+  {no:"6",desc:"監控站高燈",val:0.12,unit:"kVA",qty:1,v:220,ph:"1φ-2W",dist:10,bk:"ELCB",ctrl:"TIMER,LIGHT",cable:"XLPE",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"7",desc:"220V盤內插座",val:1.5,unit:"kVA",qty:1,v:220,ph:"1φ-2W",dist:2,bk:"ELCB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"8-1",desc:"壓力計",val:0.5,unit:"kVA",qty:1,v:110,ph:"1φ-2W",dist:12,bk:"ELCB",ctrl:"PLC",cable:"CVV",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"8-2",desc:"網路設備電源",val:0.5,unit:"kVA",qty:1,v:110,ph:"1φ-2W",dist:2,bk:"NFB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"8-3",desc:"110V盤內插座",val:0.36,unit:"kVA",qty:1,v:110,ph:"1φ-2W",dist:2,bk:"NFB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"8-4",desc:"PLC電源",val:0.5,unit:"kVA",qty:1,v:110,ph:"1φ-2W",dist:2,bk:"NFB",ctrl:"PLC",cable:"PVC",cond:"PVC",spare:false,mile:"3K+188.55"},
+  {no:"9",desc:"備用",val:0,unit:"kVA",qty:1,v:220,ph:"3φ-3W",dist:0,bk:"SPARE",ctrl:"",cable:"XLPE",cond:"PVC",spare:true,mile:""}
+];
+
+const SAMPLE_BLD = [
+  {no:"1",desc:"烘手機",val:1.5,unit:"kW",qty:1,v:220,ph:"1φ-2W",dist:18,bk:"ELCB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:""},
+  {no:"2",desc:"烘手機",val:1.5,unit:"kW",qty:1,v:220,ph:"1φ-2W",dist:22,bk:"ELCB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:""},
+  {no:"3",desc:"烘手機",val:1.5,unit:"kW",qty:1,v:220,ph:"1φ-2W",dist:25,bk:"ELCB",ctrl:"",cable:"PVC",cond:"PVC",spare:false,mile:""},
+  {no:"4",desc:"電梯(1P1)",val:4,unit:"kW",qty:1,v:380,ph:"3φ-4W",dist:30,bk:"NFB",ctrl:"MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:""},
+  {no:"5",desc:"冰水機(2P)",val:20,unit:"HP",qty:1,v:380,ph:"3φ-4W",dist:35,bk:"NFB",ctrl:"PLC,MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:""},
+  {no:"6",desc:"空調分盤(3P)",val:10,unit:"HP",qty:1,v:380,ph:"3φ-4W",dist:26,bk:"NFB",ctrl:"PLC,TIMER",cable:"XLPE",cond:"PVC",spare:false,mile:""},
+  {no:"7",desc:"設備分盤(4P)",val:28,unit:"kW",qty:1,v:380,ph:"3φ-4W",dist:32,bk:"NFB",ctrl:"MANUAL",cable:"XLPE",cond:"PVC",spare:false,mile:""},
+  {no:"8",desc:"照明TR(1R)",val:50,unit:"kVA",qty:1,v:380,ph:"3φ-4W",dist:15,bk:"NFB",ctrl:"TIMER,LIGHT",cable:"XLPE",cond:"PVC",spare:false,mile:""},
+  {no:"9",desc:"消防泵(FP)",val:10,unit:"HP",qty:1,v:380,ph:"3φ-4W",dist:28,bk:"NFB",ctrl:"MANUAL,PLC",cable:"FR",cond:"RSG",spare:false,mile:""},
+  {no:"10",desc:"備用",val:0,unit:"kVA",qty:1,v:380,ph:"3φ-4W",dist:0,bk:"SPARE",ctrl:"",cable:"XLPE",cond:"PVC",spare:true,mile:""}
+];
+
+let mode = "lcp";
+let circuits = JSON.parse(JSON.stringify(SAMPLE_LCP));
+let lastCalc = null;
+
+function is3P(ph) { return ph.includes("3φ"); }
+function roundStd(v, arr) { return arr.find(x => x >= v) ?? arr[arr.length - 1]; }
+function normUnit(u) {
+  const l = (u || "kVA").toLowerCase();
+  if (l === "kw") return "kW";
+  if (l === "hp") return "HP";
+  return "kVA";
+}
+function toKva(val, unit, pf) {
+  const u = (unit || "kVA").toLowerCase();
+  if (u === "kw") return val / Math.max(pf, 0.5);
+  if (u === "hp") return val * 1.0;
+  return val;
+}
+function calcAmp(kva, v, ph) {
+  if (kva <= 0 || v <= 0) return 0;
+  return is3P(ph) ? (kva * 1000) / (Math.sqrt(3) * v) : (kva * 1000) / v;
+}
+function pickNfb(amp, isMotor) {
+  const target = Math.max(amp * (isMotor ? 1.25 : 1.15), 15);
+  for (let i = 0; i < STD_AT.length; i++) {
+    if (STD_AT[i] >= target) {
+      const af = STD_AF[i], at = STD_AT[i];
+      return { af, at, icu: af <= 100 ? "15kA" : (af <= 250 ? "25kA" : "35kA") };
+    }
+  }
+  return { af: 1000, at: 1000, icu: "50kA" };
+}
+function pickCable(designA, ct) {
+  const row = CABLE_TABLE.find(r => r[0] >= designA) || CABLE_TABLE[CABLE_TABLE.length - 1];
+  return { cond: row[1], gnd: row[2], d: ct === "RSG" ? row[4] : row[3], r: row[5], x: row[6] };
+}
+function calcVd(amp, v, ph, dist, r, x, pf) {
+  if (amp <= 0 || dist <= 0 || v <= 0) return 0;
+  const sinP = Math.sqrt(Math.max(0, 1 - pf * pf));
+  const zEff = r * pf + x * sinP;
+  const k = is3P(ph) ? Math.sqrt(3) : 2.0;
+  return ((k * amp * zEff * (dist / 1000)) / v) * 100;
+}
+function ctrlLabel(ctrlStr) {
+  if (!ctrlStr) return "";
+  return ctrlStr.split(",").map(s => CTRL_TAGS[s.trim()] || s.trim()).filter(Boolean).join("/");
+}
+
+function getProj() {
+  const [sv, sph] = document.getElementById("sysSpec").value.split("|");
+  return {
+    mode,
+    titleBlock: document.getElementById("titleBlock").value,
+    sysV: +sv, sysPh: sph,
+    panelName: document.getElementById("panelName").value.trim() || "LCP301",
+    meterBox: document.getElementById("meterBox").value.trim() || "WH301",
+    drawingNo: document.getElementById("drawingNo").value.trim() || "J-003",
+    revDate: document.getElementById("revDate").value.trim() || "114/8",
+    orgName: document.getElementById("orgName").value.trim(),
+    projectName: document.getElementById("projectName").value.trim(),
+    drawingTitle: document.getElementById("drawingTitle").value.trim(),
+    designer: document.getElementById("designer").value.trim(),
+    reviewer: document.getElementById("reviewer").value.trim(),
+    approver: document.getElementById("approver").value.trim(),
+    pf1: Math.min(Math.max(+document.getElementById("pfCurrent").value || 0.85, 0.5), 0.98),
+    pf2: Math.min(Math.max(+document.getElementById("pfTarget").value || 0.95, 0.6), 0.99),
+    dfTotal: Math.min(Math.max(+document.getElementById("dfTotal").value || 1.0, 0.3), 1.0),
+    scRatedV: +document.getElementById("scRatedV").value || 280,
+    feederDist: +document.getElementById("feederDist").value || 20,
+    vdLimit: +document.getElementById("vdLimit").value || 2.0,
+    hasGen: document.getElementById("hasGen").checked,
+    hasAts: document.getElementById("hasAts").checked,
+    hasUps: document.getElementById("hasUps").checked,
+    auxLight: document.getElementById("auxLight").checked,
+    auxTH: document.getElementById("auxTH").checked,
+    auxInd: document.getElementById("auxInd").checked,
+    auxFan: document.getElementById("auxFan").checked,
+    auxCtrl: document.getElementById("auxCtrl").checked,
+    defPlc: document.getElementById("defPlc").checked,
+    defManual: document.getElementById("defManual").checked,
+    defTimer: document.getElementById("defTimer").checked,
+    defLight: document.getElementById("defLight").checked,
+    defLevel: document.getElementById("defLevel").checked
+  };
+}
+
+function calculateAll() {
+  const proj = getProj();
+  const phase = { A: 0, B: 0, C: 0 };
+  let totalConn = 0, sub110 = 0, ctrlPts = 0, activeCnt = 0;
+
+  const auxKva = +(
+    (proj.auxLight ? 0.015 : 0) +
+    (proj.auxTH ? 0.02 : 0) +
+    (proj.auxInd ? 0.01 : 0) +
+    (proj.auxFan ? 0.19 : 0) +
+    (proj.auxCtrl ? 0.50 : 0)
+  ).toFixed(3);
+
+  const rows = circuits.map(c => {
+    if (c.spare || !c.val || c.val <= 0) {
+      return { ...c, kva:0, amp:0, la:0, lb:0, lc:0, ptag:"-", poles:is3P(c.ph)?3:1, af:100, at:15, icu:"15kA", cableLbl:"備用 (SPARE)", vd:0, vdOk:true, ctrlTag:"" };
+    }
+    activeCnt++;
+    const kva = +(toKva(+c.val, c.unit, proj.pf1) * (+c.qty || 1)).toFixed(3);
+    const amp = +calcAmp(kva, +c.v, c.ph).toFixed(2);
+    totalConn += kva;
+    if (+c.v === 110) sub110 += kva;
+    const cm = (c.ctrl || "").split(",").filter(Boolean);
+    ctrlPts += cm.length * 2 + 2;
+
+    let la=0, lb=0, lc=0, ptag="ABC";
+    if (is3P(c.ph)) {
+      const e = +(kva / 3).toFixed(3);
+      la = e; lb = e; lc = +(kva - 2*e).toFixed(3);
+    } else {
+      const minK = (phase.A <= phase.B && phase.A <= phase.C) ? "A" : (phase.B <= phase.C ? "B" : "C");
+      if (minK === "A") { la = kva; ptag = "AN"; }
+      else if (minK === "B") { lb = kva; ptag = "BN"; }
+      else { lc = kva; ptag = "CN"; }
+    }
+    phase.A += la; phase.B += lb; phase.C += lc;
+    const isMotor = c.unit.toLowerCase() === "hp" || /泵|閥|馬達/.test(c.desc);
+    const nfb = pickNfb(amp, isMotor);
+    const cb = pickCable(Math.max(amp * (isMotor ? 1.25 : 1.0), nfb.at * 0.8), c.cond || "PVC");
+    const vd = +calcVd(amp, +c.v, c.ph, +c.dist || 0, cb.r, cb.x, proj.pf1).toFixed(2);
+    const cores = c.ph.includes("4W") ? "4C" : (is3P(c.ph) ? "3C" : "2C");
+    const cableLbl = `(${cores} ${c.cable || "XLPE"} ${cb.cond}, E${cb.gnd}) ${c.cond || "PVC"} φ${cb.d}`;
+    return { ...c, kva, amp, la:+la.toFixed(3), lb:+lb.toFixed(3), lc:+lc.toFixed(3), ptag, poles:is3P(c.ph)?3:(+c.v>=220?2:1), ...nfb, condMm:cb.cond, cableLbl, vd, vdOk: vd <= 3.0, ctrlTag: ctrlLabel(c.ctrl) };
+  });
+
+  const usedTerm = Math.max(activeCnt * 4 + ctrlPts, 12);
+  const spareTerm = Math.max(2, Math.ceil(usedTerm * 0.15));
+  const totalDemand = +((totalConn + auxKva) * proj.dfTotal).toFixed(2);
+  const mainAmp = +calcAmp(totalDemand, proj.sysV, proj.sysPh).toFixed(2);
+  const mainNfb = pickNfb(mainAmp, false);
+  const mainCb = pickCable(Math.max(mainAmp * 1.1, mainNfb.at), "PVC");
+  const mainVd = +calcVd(mainAmp, proj.sysV, proj.sysPh, proj.feederDist, mainCb.r, mainCb.x, proj.pf1).toFixed(2);
+  const busSpec = (BUSBAR_TABLE.find(b => b[0] >= mainNfb.at) || BUSBAR_TABLE[BUSBAR_TABLE.length-1])[1];
+  const avg = (phase.A + phase.B + phase.C) / 3 || 1;
+  const imb = +((Math.max(Math.abs(phase.A-avg), Math.abs(phase.B-avg), Math.abs(phase.C-avg)) / avg) * 100).toFixed(2);
+  const tanDiff = +(Math.tan(Math.acos(proj.pf1)) - Math.tan(Math.acos(Math.max(proj.pf2, proj.pf1 + 0.01)))).toFixed(3);
+  const scSys = +(totalDemand * proj.pf1 * tanDiff).toFixed(2);
+  const ratioSq = Math.pow(proj.scRatedV / proj.sysV, 2);
+  const scRated = +(scSys * ratioSq).toFixed(2);
+  const scUnit = scRated > 0 ? roundStd(scRated / 2, SC_UNITS) : 5;
+  const trKva = proj.hasUps ? roundStd(Math.max(sub110 * 1.25, 1), TR_OPTS) : 0;
+  const upsKva = proj.hasUps ? roundStd(Math.max(1.5, sub110 * 0.5), UPS_OPTS) : 0;
+  const dgKw = proj.hasGen ? roundStd(Math.max(totalDemand * proj.pf1 * 1.25, 10), DG_OPTS) : 0;
+  const mainCableLbl = `(${proj.sysPh.includes("3W")?"3":"4"}-1C XLPE ${mainCb.cond}, E${mainCb.gnd}) φ${mainCb.d}`;
+
+  return {
+    proj, rows,
+    sm: {
+      totalConn:+totalConn.toFixed(2), auxKva, totalDemand, mainAmp,
+      mainAf:mainNfb.af, mainAt:mainNfb.at, mainIcu:mainNfb.icu,
+      mainCableLbl, mainVd, mainVdOk: mainVd <= proj.vdLimit,
+      busSpec, pA:+phase.A.toFixed(2), pB:+phase.B.toFixed(2), pC:+phase.C.toFixed(2),
+      imb, imbOk: imb <= 15, tanDiff, scSys, scRated, scUnit, scSteps:2,
+      trKva, upsKva, dgKw, sub110:+sub110.toFixed(2), usedTerm, spareTerm
+    }
+  };
+}
+
+function defaultCtrlStr() {
+  const p = getProj();
+  const arr = [];
+  if (p.defPlc) arr.push("PLC");
+  if (p.defManual) arr.push("MANUAL");
+  if (p.defTimer) arr.push("TIMER");
+  if (p.defLight) arr.push("LIGHT");
+  if (p.defLevel) arr.push("LEVEL");
+  return arr.join(",");
+}
+
+function parseNL(action) {
+  const txt = document.getElementById("nlInput").value.trim();
+  const st = document.getElementById("nlStatus");
+  if (!txt) {
+    st.className = "nl-status warn";
+    st.textContent = "請先輸入設備敘述文字，再點擊解析。";
+    return;
+  }
+  const parts = txt.split(/[，,；;\n、]+/).map(s => s.trim()).filter(Boolean);
+  const parsed = [], skipped = [];
+  let idx = action === "append" ? circuits.length + 1 : 1;
+  const proj = getProj();
+
+  for (const raw of parts) {
+    if (/備用|SPARE/i.test(raw)) {
+      parsed.push({ no:String(idx++), desc:"備用", val:0, unit:"kVA", qty:1, v:proj.sysV, ph:proj.sysPh, dist:0, bk:"SPARE", ctrl:"", cable:"XLPE", cond:"PVC", spare:true, mile:"" });
+      continue;
+    }
+    // Extract power value + unit anywhere in token (allows digits in equipment name like "220V插座 1.5kVA" or "1P1 4kW")
+    const pm = raw.match(/(\d+(?:\.\d+)?)\s*(kVA|kW|HP)/i);
+    if (!pm) { skipped.push(raw); continue; }
+    const val = parseFloat(pm[1]);
+    const unit = normUnit(pm[2]);
+    // Qty
+    const qm = raw.match(/[×xX*]\s*(\d+)/);
+    const qty = qm ? parseInt(qm[1], 10) : 1;
+    // Distance
+    const dm = raw.match(/(\d+(?:\.\d+)?)\s*m\b/i);
+    const dist = dm ? parseFloat(dm[1]) : 20;
+    // Clean name by removing matched power/qty/dist tokens
+    let name = raw
+      .replace(pm[0], "")
+      .replace(/[×xX*]\s*\d+/, "")
+      .replace(/\d+(?:\.\d+)?\s*m\b/i, "")
+      .replace(/距離|約|共/g, "")
+      .trim() || `設備${idx}`;
+
+    const is110 = /110|PLC|網路|壓力計/i.test(raw);
+    const is380 = /380/.test(raw);
+    const isThree = /3φ|3P|泵|閥|馬達/i.test(raw) || unit === "HP" || (unit === "kW" && val >= 2.2);
+    const v = is110 ? 110 : (is380 || (proj.sysV === 380 && isThree) ? 380 : 220);
+    const ph = is110 || !isThree ? "1φ-2W" : (v === 380 ? "3φ-4W" : "3φ-3W");
+    const ctrlArr = [];
+    if (/PLC/i.test(raw) || proj.defPlc) ctrlArr.push("PLC");
+    if (/手動|CS/i.test(raw) || proj.defManual) ctrlArr.push("MANUAL");
+    if (/時控|定時/i.test(raw) || proj.defTimer) ctrlArr.push("TIMER");
+    if (/光控|高燈/i.test(raw) || proj.defLight) ctrlArr.push("LIGHT");
+    if (/水位|電極|61F|排水泵/i.test(raw) || proj.defLevel) ctrlArr.push("LEVEL");
+
+    parsed.push({
+      no:String(idx++), desc:name, val, unit, qty, v, ph, dist,
+      bk:/泵|照明|燈|插座/.test(name) ? "ELCB" : "NFB",
+      ctrl: [...new Set(ctrlArr)].join(","),
+      cable:/消防|FR/i.test(name) ? "FR" : "XLPE",
+      cond:/消防|RSG/i.test(name) ? "RSG" : "PVC",
+      spare:false, mile:""
+    });
+  }
+
+  if (parsed.length === 0) {
+    st.className = "nl-status warn";
+    st.textContent = `未辨識出有效負載（請包含數字＋kVA/kW/HP）。跳過：${skipped.join("、")}`;
+    return;
+  }
+  circuits = action === "append" ? circuits.concat(parsed) : parsed;
+  updateAndRender();
+  st.className = skipped.length ? "nl-status warn" : "nl-status ok";
+  st.textContent = `已解析 ${parsed.length} 筆迴路並同步更新明細表！` + (skipped.length ? `（未辨識：${skipped.join("、")}）` : "");
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("tabLcp").classList.toggle("active", m === "lcp");
+  document.getElementById("tabBld").classList.toggle("active", m === "building");
+  if (m === "lcp") {
+    document.getElementById("titleBlock").value = "v1_approved";
+    document.getElementById("sysSpec").value = "220|3φ-3W";
+    document.getElementById("panelName").value = "LCP301";
+    document.getElementById("meterBox").value = "WH301";
+    document.getElementById("drawingNo").value = "J-003";
+    document.getElementById("orgName").value = "經濟部水利署北區水資源分署";
+    document.getElementById("projectName").value = "石門水庫至新竹聯通管 - 跨河放水段工程";
+    document.getElementById("drawingTitle").value = "電力系統單線圖(LCP301)";
+    document.getElementById("scRatedV").value = "280";
+    document.getElementById("hasGen").checked = true;
+    document.getElementById("hasAts").checked = false;
+    circuits = JSON.parse(JSON.stringify(SAMPLE_LCP));
+  } else {
+    document.getElementById("titleBlock").value = "nantai_arch";
+    document.getElementById("sysSpec").value = "380|3φ-4W";
+    document.getElementById("panelName").value = "1P";
+    document.getElementById("meterBox").value = "MOF/FATS";
+    document.getElementById("drawingNo").value = "AE1-04";
+    document.getElementById("orgName").value = "台灣自來水公司";
+    document.getElementById("projectName").value = "南臺中淨水場新建工程";
+    document.getElementById("drawingTitle").value = "建築電氣單線系統圖(一)";
+    document.getElementById("scRatedV").value = "440";
+    document.getElementById("hasGen").checked = false;
+    document.getElementById("hasAts").checked = true;
+    circuits = JSON.parse(JSON.stringify(SAMPLE_BLD));
+  }
+  updateAndRender();
+}
+
+function addCircuit() {
+  circuits.push({ no:String(circuits.length+1), desc:"新增設備", val:1.5, unit:"kVA", qty:1, v:220, ph:"1φ-2W", dist:20, bk:"ELCB", ctrl:defaultCtrlStr(), cable:"XLPE", cond:"PVC", spare:false, mile:"" });
+  updateAndRender();
+}
+function delCircuit(i) { circuits.splice(i, 1); updateAndRender(); }
+function editField(i, key, val) {
+  if (key === "val" || key === "qty" || key === "v" || key === "dist") circuits[i][key] = +val;
+  else if (key === "bk") { circuits[i][key] = val; circuits[i].spare = (val === "SPARE"); }
+  else circuits[i][key] = val;
+  updateAndRender();
+}
+
+function updateAndRender() {
+  lastCalc = calculateAll();
+  renderKPIs(lastCalc);
+  renderTable(lastCalc);
+  renderSVG(lastCalc);
+}
+
+function renderKPIs({ proj, sm }) {
+  const kpis = [
+    ["總需量容量", `${sm.totalDemand} kVA`, `含輔助 ${sm.auxKva} kVA`],
+    ["主幹電流", `${sm.mainAmp} A`, `銅排 ${sm.busSpec}`],
+    ["主斷路器", `3P ${sm.mainAt}AT`, `${sm.mainAf}AF / ${sm.mainIcu}`],
+    ["幹線壓降", `${sm.mainVd}%`, sm.mainVdOk ? `符合 ≤ ${proj.vdLimit}%` : `超過 ${proj.vdLimit}%`],
+    ["三相不平衡率", `${sm.imb}%`, sm.imbOk ? "符合 ≤ 15%" : "偏高請調整"],
+    ["電容器 SC", `${sm.scUnit}×${sm.scSteps} kVAR`, `需求 ${sm.scSys} (@${proj.sysV}V)`],
+    ["備用端子(16401)", `${sm.spareTerm} 點`, `已用 ${sm.usedTerm} (≥15%)`],
+    ["TR / UPS / D/G", `${sm.trKva}/${sm.upsKva}/${sm.dgKw}`, "kVA / kVA / kW"]
+  ];
+  document.getElementById("kpiGrid").innerHTML = kpis.map(([l,v,s]) =>
+    `<div class="kpi"><div class="k-lbl">${l}</div><div class="k-val">${v}</div><div class="k-sub">${s}</div></div>`
+  ).join("");
+  const maxP = Math.max(sm.pA, sm.pB, sm.pC, 1);
+  ["A","B","C"].forEach(k => {
+    const val = sm["p"+k];
+    document.getElementById("bar"+k).style.width = `${(val/maxP)*100}%`;
+    document.getElementById("val"+k).textContent = `${val} kVA`;
+  });
+  document.getElementById("specStrip").innerHTML =
+    `<strong>16401-EE 規範檢核：</strong>箱體 SUS 316（板2.0/架3.0mm/塗裝60μm）｜鍍銀銅排單片 ≤10mm｜相色 <strong>R紅/S黑/T藍/N白</strong>｜接地排 <strong>50×6mm</strong>（接38~100mm²綠線）｜箱門 ≥22mm² 軟銅帶｜控制線 SIS≥2.0mm²（PT≥3.5 / CT≥5.5mm²）｜電熱器/照明保護 ≥10kA`;
+  const ok = sm.mainVdOk && sm.imbOk;
+  const b = document.getElementById("statusBadge");
+  b.className = "badge " + (ok ? "badge-ok" : "badge-warn");
+  b.textContent = ok ? "全項檢核 OK" : "有項目需檢核 (壓降/不平衡)";
+}
+
+function renderTable({ rows }) {
+  document.getElementById("circuitCount").textContent = `共 ${rows.length} 迴路`;
+  document.getElementById("circuitBody").innerHTML = rows.map((r, i) => `
+    <tr>
+      <td><input value="${r.no}" style="width:34px;" onchange="editField(${i},'no',this.value)" /></td>
+      <td><input value="${r.desc}" style="width:105px;text-align:left;" onchange="editField(${i},'desc',this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.val}" style="width:48px;" onchange="editField(${i},'val',this.value)" /></td>
+      <td><select onchange="editField(${i},'unit',this.value)">${["kVA","kW","HP"].map(u=>`<option ${r.unit===u?"selected":""}>${u}</option>`).join("")}</select></td>
+      <td><input type="number" min="1" value="${r.qty}" style="width:34px;" onchange="editField(${i},'qty',this.value)" /></td>
+      <td><select onchange="editField(${i},'v',this.value)">${[110,220,380].map(v=>`<option ${+r.v===v?"selected":""}>${v}</option>`).join("")}</select></td>
+      <td><select onchange="editField(${i},'ph',this.value)">${["1φ-2W","3φ-3W","3φ-4W"].map(p=>`<option ${r.ph===p?"selected":""}>${p}</option>`).join("")}</select></td>
+      <td><input type="number" step="0.5" value="${r.dist}" style="width:46px;" onchange="editField(${i},'dist',this.value)" /></td>
+      <td><select onchange="editField(${i},'bk',this.value)">${["ELCB","NFB","SPARE"].map(b=>`<option ${r.bk===b?"selected":""}>${b}</option>`).join("")}</select></td>
+      <td><input value="${r.ctrl||""}" placeholder="PLC,MANUAL" style="width:82px;text-align:left;" onchange="editField(${i},'ctrl',this.value)" /></td>
+      <td>${r.spare?"-":r.kva.toFixed(2)}</td>
+      <td>${r.spare?"-":r.amp.toFixed(1)}</td>
+      <td style="color:#0284c7;font-weight:700;">${r.ptag}</td>
+      <td style="text-align:left;">${r.cableLbl}</td>
+      <td style="color:${r.vdOk?"#166534":"#991b1b"};font-weight:700;">${r.spare?"-":r.vd.toFixed(2)+"%"}</td>
+      <td class="no-print"><button class="btn-danger" onclick="delCircuit(${i})">×</button></td>
+    </tr>`).join("");
+}
+
+function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderSVG({ proj, rows, sm }) {
+  const F = 'font-family="Microsoft JhengHei, sans-serif"';
+  const line = (x1,y1,x2,y2,col="#0f172a",w=0.28) => `<line x1="${x1}" y1="${297-y1}" x2="${x2}" y2="${297-y2}" stroke="${col}" stroke-width="${w}"/>`;
+  const rect = (x,y,w,h,col="#0f172a",sw=0.3,fill="none") => `<rect x="${x}" y="${297-(y+h)}" width="${w}" height="${h}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  const circ = (cx,cy,r,col="#16a34a",sw=0.3,fill="none") => `<circle cx="${cx}" cy="${297-cy}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${sw}"/>`;
+  const txt = (s,x,y,h=2.0,col="#0f172a",anchor="start",wt="normal") =>
+    `<text x="${x}" y="${297-y}" font-size="${h*1.1}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central" font-weight="${wt}" ${F}>${esc(s)}</text>`;
+  const gnd = (cx,cy,sz=2.4) => line(cx,cy,cx,cy-sz,"#16a34a",0.28)+line(cx-sz,cy-sz,cx+sz,cy-sz,"#16a34a",0.28)+line(cx-sz*0.65,cy-sz*1.45,cx+sz*0.65,cy-sz*1.45,"#16a34a",0.25)+line(cx-sz*0.3,cy-sz*1.9,cx+sz*0.3,cy-sz*1.9,"#16a34a",0.22);
+  // Proper NFB / ELCB circuit breaker symbol (contacts + arc blade + leakage coil)
+  const breaker = (cx,cy,topLbl,botLbl,isElcb=false) => {
+    const sy1 = 297-(cy+2.4), sy2 = 297-(cy-2.4), smy = 297-cy;
+    let s = line(cx,cy+5,cx,cy+2.4,"#16a34a",0.28) + line(cx,cy-2.4,cx,cy-5,"#16a34a",0.28);
+    s += circ(cx,cy+2.4,0.55,"#16a34a",0.28,"#fff") + circ(cx,cy-2.4,0.55,"#16a34a",0.28,"#fff");
+    s += `<path d="M ${cx} ${sy1} Q ${cx-3.2} ${smy} ${cx} ${sy2}" fill="none" stroke="#16a34a" stroke-width="0.34"/>`;
+    if (isElcb) s += rect(cx-2.6,cy-4.0,5.2,1.1,"#2563eb",0.22,"#eff6ff");
+    if (topLbl) s += txt(topLbl, cx+1.8, cy+0.8, 2.0, "#0f172a", "start");
+    if (botLbl) s += txt(botLbl, cx+1.8, cy-1.8, 2.0, "#475569", "start");
+    return s;
+  };
+
+  let o = [];
+  const tb = proj.titleBlock;
+  if (tb !== "none") {
+    o.push(rect(0,0,420,297,"#94a3b8",0.2));
+    o.push(rect(12,8,400,281,"#0f172a",0.45));
+    if (tb === "v1_approved") {
+      const th = 26;
+      o.push(rect(12,8,400,th,"#0f172a",0.35));
+      [94,114,146,164,196,226,260,356].forEach(cx => o.push(line(cx,8,cx,34,"#0f172a",0.22)));
+      [14.5,21,27.5].forEach(ry => o.push(line(94,ry,260,ry,"#64748b",0.15)));
+      o.push(line(12,21,94,21,"#64748b",0.15));
+      o.push(line(260,14.5,356,14.5,"#64748b",0.15));
+      o.push(txt(proj.orgName, 53, 27.5, 4.0, "#0f172a", "middle", "bold"));
+      o.push(txt(proj.projectName, 53, 14.5, 2.0, "#334155", "middle"));
+      o.push(txt("比例尺", 104, 30.8, 2.0, "#334155", "middle"), txt("NTS", 130, 30.8, 2.0, "#0f172a", "middle"));
+      o.push(txt("設計", 104, 17.8, 2.0, "#334155", "middle"), txt(proj.designer, 130, 17.8, 2.0, "#0f172a", "middle"));
+      o.push(txt("校核", 104, 11.3, 2.0, "#334155", "middle"), txt(proj.reviewer, 130, 11.3, 2.0, "#0f172a", "middle"));
+      o.push(txt("批准", 155, 17.8, 2.0, "#334155", "middle"), txt(proj.approver, 180, 17.8, 2.0, "#0f172a", "middle"));
+      o.push(txt("日期", 155, 11.3, 2.0, "#334155", "middle"), txt(proj.revDate, 180, 11.3, 2.0, "#0f172a", "middle"));
+      o.push(txt("技師簽認", 211, 30.8, 2.0, "#334155", "middle"), txt("版次/日期", 243, 30.8, 2.0, "#334155", "middle"));
+      o.push(txt(proj.drawingTitle, 308, 24.5, 4.0, "#0f172a", "middle", "bold"));
+      o.push(txt(`圖號  ${proj.drawingNo}`, 308, 11.3, 2.0, "#0f172a", "middle"));
+      o.push(txt("16401-EE 低壓盤", 384, 24.5, 2.0, "#334155", "middle"), txt("A3 圖紙空間 1:1", 384, 14.5, 2.0, "#0f4c81", "middle"));
+    } else {
+      const th = 24;
+      o.push(rect(12,8,400,th,"#0f172a",0.35));
+      [84,174,244,324].forEach(cx => o.push(line(cx,8,cx,32,"#0f172a",0.22)));
+      o.push(line(84,20,412,20,"#64748b",0.15));
+      o.push(txt(proj.orgName, 48, 20, 4.0, "#0f172a", "middle", "bold"));
+      o.push(txt(proj.projectName, 129, 26, 2.0, "#334155", "middle"));
+      o.push(txt(`圖名：${proj.drawingTitle}`, 129, 14, 4.0, "#0f172a", "middle", "bold"));
+      o.push(txt(`圖號：${proj.drawingNo}`, 209, 26, 2.0, "#0f172a", "middle"), txt(`日期：${proj.revDate}`, 209, 14, 2.0, "#0f172a", "middle"));
+      o.push(txt(`設計：${proj.designer}  校核：${proj.reviewer}`, 284, 14, 2.0, "#0f172a", "middle"), txt("A3 圖紙空間 1:1", 368, 14, 2.0, "#0f4c81", "middle"));
+    }
+  }
+
+  const y0 = 8 + (tb === "v1_approved" ? 26 : (tb === "nantai_arch" ? 24 : 0));
+
+  if (proj.mode === "lcp") {
+    o.push(txt(`"${proj.panelName}" 遠端監控站電力單線圖`, 237, 281, 4.0, "#0f172a", "middle", "bold"));
+    // Left WH box with breakers & ground
+    o.push(rect(22,175,50,74,"#0f172a",0.32));
+    o.push(txt(`"${proj.meterBox}" 台電箱`, 47, 253, 4.0, "#0f172a", "middle", "bold"));
+    o.push(line(47,249,47,237,"#0f172a",0.25));
+    o.push(breaker(47,232,`3P${sm.mainAt}`,`${sm.mainIcu}`,false));
+    o.push(line(47,227,47,217,"#0f172a",0.25));
+    o.push(circ(47,212,5.0,"#16a34a",0.32,"#f0fdf4"), txt("WH",47,212,2.0,"#166534","middle","bold"));
+    o.push(line(47,207,47,197,"#0f172a",0.25));
+    o.push(breaker(47,192,`3P${sm.mainAt}`,`${sm.mainIcu}`,false));
+    o.push(line(47,187,47,175,"#0f172a",0.25));
+    o.push(line(47,184,63,184,"#16a34a",0.25), gnd(63,184,2.2));
+    o.push(txt(sm.mainCableLbl,47,170,2.0,"#0f172a","middle"));
+
+    // Mileage table
+    o.push(txt(`現場引接里程對照表 (${proj.panelName})`, 62, 142, 2.0, "#0f172a", "middle", "bold"));
+    o.push(rect(18,98,88,40,"#0f172a",0.24));
+    o.push(line(18,132,106,132,"#0f172a",0.2));
+    [40,68,88].forEach(cx => o.push(line(cx,98,cx,138,"#0f172a",0.18)));
+    ["里程","設備","距離(m)","壓降%"].forEach((hd,i)=>o.push(txt(hd,[29,54,78,97][i],135,2.0,"#0f172a","middle")));
+    rows.filter(r=>!r.spare).slice(0,6).forEach((r,i)=>{
+      const ry = 132 - (i+1)*5.6;
+      o.push(line(18,ry,106,ry,"#cbd5e1",0.15));
+      o.push(txt(r.mile||"-",29,ry+2.8,2.0,"#334155","middle"));
+      o.push(txt(r.desc.slice(0,5),54,ry+2.8,2.0,"#0f172a","middle"));
+      o.push(txt((+r.dist||0).toFixed(1),78,ry+2.8,2.0,"#0f172a","middle"));
+      o.push(txt(r.vd.toFixed(2)+"%",97,ry+2.8,2.0,"#0284c7","middle"));
+    });
+
+    // Main panel box
+    const px=112, py=102, pw=294, ph=166;
+    o.push(rect(px,py,pw,ph,"#0f172a",0.35));
+    o.push(txt(`"${proj.panelName}" (${proj.sysPh} ${proj.sysV}V)  鍍銀銅排 ${sm.busSpec} (R紅/S黑/T藍)`, px+pw*0.36, py+ph-4.8, 2.0, "#0f172a", "middle", "bold"));
+
+    // Incomer + KS + Main Breaker + CT + MFPM + SPD
+    const incX = px + pw * 0.36;
+    o.push(line(incX,py+ph+8,incX,py+ph-15,"#0f172a",0.3));
+    if (proj.hasGen) {
+      o.push(line(px+16,py+ph-12,incX,py+ph-12,"#2563eb",0.25));
+      o.push(rect(px+32,py+ph-14.2,16,4.4,"#2563eb",0.22,"#eff6ff"), txt("KS 切換",px+40,py+ph-12,2.0,"#1d4ed8","middle"));
+      o.push(txt(`D/G ${sm.dgKw}kW`,px+22,py+ph-9.2,2.0,"#1d4ed8","middle"));
+    }
+    o.push(breaker(incX,py+ph-21,`主 3P ${sm.mainAt}AT`,`${sm.mainAf}AF ${sm.mainIcu}`,false));
+    o.push(line(incX,py+ph-26,incX,py+ph-44,"#0f172a",0.3));
+    // CT + MFPM
+    o.push(circ(incX,py+ph-31,1.8,"#2563eb",0.25,"#fff"));
+    o.push(line(incX+1.8,py+ph-31,incX+16,py+ph-31,"#2563eb",0.22));
+    o.push(rect(incX+16,py+ph-36,42,10,"#2563eb",0.24,"#eff6ff"));
+    o.push(txt("MFPM (A,V,kW,kWH,PF,RS485)",incX+37,py+ph-31,2.0,"#1d4ed8","middle"));
+    // SPD symbol
+    o.push(line(incX,py+ph-38,incX-16,py+ph-38,"#0284c7",0.2));
+    o.push(rect(incX-28,py+ph-40.5,12,5,"#0284c7",0.22,"#f0f9ff"), txt("SPD",incX-22,py+ph-38,2.0,"#0369a1","middle"));
+
+    // Upper-Right Primary Auxiliary Branch (16401-EE 2.1.10 / 2.1.14 / 2.1.15)
+    const auxItems = [];
+    if (proj.auxLight) auxItems.push("盤內照明 10W LED×1(附微動)");
+    if (proj.auxTH) auxItems.push("溫濕度控制模組×1");
+    if (proj.auxInd) auxItems.push("電源指示燈 (R紅/S黑/T藍)");
+    if (proj.auxFan) auxItems.push("風扇×2 及 150W 電熱器×1");
+    if (proj.auxCtrl) auxItems.push("控制電源 (PT/HRC/3-2A/10kA)");
+    if (auxItems.length) {
+      const ax = px + pw - 96;
+      o.push(line(incX,py+ph-12,ax-5,py+ph-12,"#2563eb",0.22));
+      o.push(line(ax-5,py+ph-12,ax-5,py+ph-12-(auxItems.length-1)*5.4,"#2563eb",0.22));
+      o.push(txt("一次側輔助分支 (16401-EE)",ax+2,py+ph-5.5,2.0,"#1d4ed8","start","bold"));
+      auxItems.forEach((lbl,idx)=>{
+        const ay = py + ph - 12 - idx*5.4;
+        o.push(line(ax-5,ay,ax+2,ay,"#2563eb",0.2));
+        o.push(rect(ax+2,ay-1.5,9.5,3.0,"#16a34a",0.22,"#f0fdf4"), txt("1P15",ax+6.75,ay,2.0,"#166534","middle"));
+        o.push(txt(lbl,ax+13,ay,2.0,"#0f172a","start"));
+      });
+    }
+
+    // Main Busbar
+    const busY = py + ph - 44;
+    o.push(line(px+8,busY,px+pw-8,busY,"#dc2626",0.75));
+    // Ground Busbar note
+    o.push(line(px+pw-24,py+10,px+pw-8,py+10,"#16a34a",0.5), gnd(px+pw-8,py+10,2.2));
+    o.push(txt("G排50×6",px+pw-26,py+10,2.0,"#166534","end"));
+
+    const step = Math.min((pw-22)/Math.max(rows.length,1), 24);
+    rows.forEach((r,i)=>{
+      const cx = px + 14 + i*step;
+      if (cx > px+pw-10) return;
+      o.push(line(cx,busY,cx,busY-10,"#0f172a",0.22));
+      o.push(txt(r.no,cx+1.2,busY-3.5,2.0,"#0f172a","start","bold"));
+      o.push(breaker(cx,busY-15,r.spare?"備用":`${r.poles}P${r.at}`,r.spare?"":(r.bk==="ELCB"?"300mA":""),r.bk==="ELCB"));
+      if (!r.spare) {
+        o.push(line(cx,busY-20,cx,py+30,"#0f172a",0.22));
+        if (r.ctrlTag) {
+          o.push(rect(cx-6.8,py+32,13.6,4.2,"#0284c7",0.2,"#f0f9ff"), txt(r.ctrlTag.slice(0,7),cx,py+34.1,2.0,"#0369a1","middle"));
+        }
+        o.push(circ(cx,py+24,4.2,"#16a34a",0.28,"#f0fdf4"));
+        o.push(txt(/泵|閥|馬達/.test(r.desc)?"M":(/燈|照明/.test(r.desc)?"L":"S"),cx,py+24,2.0,"#166534","middle","bold"));
+        o.push(txt(r.desc.slice(0,4),cx,py+15.5,2.0,"#0f172a","middle"));
+        o.push(txt(`${r.kva.toFixed(1)}`,cx,py+10,2.0,"#0284c7","middle"));
+      }
+    });
+
+    // Bottom calc strip inside panel
+    o.push(txt(`SC(${proj.pf1.toFixed(2)}→${proj.pf2.toFixed(2)}): ${sm.scSys}→選用${sm.scUnit}×${sm.scSteps}kVAR(@${proj.scRatedV}V) | TR:${sm.trKva}kVA | UPS:${sm.upsKva}kVA | 備用端子:${sm.spareTerm}點(≥15%)`,px+pw*0.44,py+2.8,2.0,"#0369a1","middle","bold"));
+    o.push(drawLoadTableSvg(12, y0+2, 398, 62, rows, sm, proj, line, rect, txt));
+  } else {
+    o.push(txt(`${proj.panelName} 建築電氣單線系統圖 (${proj.sysPh} ${proj.sysV}V)`, 212, 279, 4.0, "#0f172a", "middle", "bold"));
+    const px=20, py=128, pw=384, ph=140;
+    o.push(rect(px,py,pw,ph,"#0f172a",0.35));
+    const inX = px + 62;
+    o.push(line(inX,py+ph+8,inX,py+ph-16,"#0f172a",0.3));
+    o.push(txt(`幹線 ${sm.mainCableLbl}  壓降 ${sm.mainVd}%`,inX+6,py+ph-6,2.0,"#0f172a","start"));
+    if (proj.hasAts) {
+      o.push(rect(inX-16,py+ph-28,32,12,"#2563eb",0.28,"#eff6ff"), txt("ATS 自動切換",inX,py+ph-22,2.0,"#1d4ed8","middle"));
+    } else {
+      o.push(breaker(inX,py+ph-22,`主 3P ${sm.mainAt}AT`,`${sm.mainIcu}`,false));
+    }
+    o.push(line(inX,py+ph-28,inX,py+ph-40,"#0f172a",0.3));
+    const busY = py + ph - 40;
+    o.push(line(px+10,busY,px+pw-10,busY,"#dc2626",0.75));
+    o.push(txt(`鍍銀銅排 ${sm.busSpec} (R紅/S黑/T藍/N白)  總負載 ${sm.totalDemand}kVA (${sm.mainAmp}A)`,px+12,busY+3.5,2.0,"#0f172a","start"));
+    const step = Math.min((pw-30)/Math.max(rows.length,1), 32);
+    rows.forEach((r,i)=>{
+      const cx = px + 22 + i*step;
+      if (cx > px+pw-12) return;
+      o.push(line(cx,busY,cx,busY-12,"#0f172a",0.22));
+      o.push(txt(r.no,cx+1.2,busY-3.5,2.0,"#0f172a","start","bold"));
+      o.push(breaker(cx,busY-17,r.spare?"備用":`${r.poles}P${r.at}`,r.spare?"":(r.bk==="ELCB"?"30mA":""),r.bk==="ELCB"));
+      if (!r.spare) {
+        o.push(line(cx,busY-22,cx,py+28,"#0f172a",0.22));
+        if (r.ctrlTag) o.push(txt(r.ctrlTag.slice(0,6),cx,py+31,2.0,"#0284c7","middle"));
+        o.push(txt(r.ptag,cx,py+21,2.0,"#dc2626","middle","bold"));
+        o.push(txt(r.desc.slice(0,5),cx,py+13,2.0,"#0f172a","middle"));
+        o.push(txt(`${r.condMm}mm²`,cx,py+6.5,2.0,"#334155","middle"));
+      }
+    });
+    o.push(txt(`SC:${sm.scSys}→${sm.scUnit}×${sm.scSteps}kVAR | TR:${sm.trKva}kVA | 不平衡:${sm.imb}% | 備用端子:${sm.spareTerm}點`,px+pw/2,py+2.5,2.0,"#0369a1","middle","bold"));
+    o.push(drawLoadTableSvg(14, y0+2, 396, 90, rows, sm, proj, line, rect, txt));
+  }
+  document.getElementById("sldSvg").innerHTML = o.join("");
+}
+
+function drawLoadTableSvg(x, y, w, h, rows, sm, proj, line, rect, txt) {
+  let o = [rect(x,y,w,h,"#0f172a",0.28)];
+  const hdrs = ["迴路","負載名稱","kVA","A","A相","B相","C相","電壓/相線","斷路器","線徑/管徑","壓降%"];
+  const rat = [0.045,0.145,0.075,0.065,0.065,0.065,0.065,0.09,0.09,0.225,0.07];
+  const cx = [x]; rat.forEach(r => cx.push(cx[cx.length-1]+w*r));
+  cx.slice(1,-1).forEach(v => o.push(line(v,y,v,y+h,"#0f172a",0.18)));
+  const hh=6.5, sh=6.5;
+  o.push(line(x,y+h-hh,x+w,y+h-hh,"#0f172a",0.22), line(x,y+sh,x+w,y+sh,"#0f172a",0.22));
+  hdrs.forEach((hd,i)=>o.push(txt(hd,(cx[i]+cx[i+1])/2,y+h-hh/2,2.0,"#0f172a","middle","bold")));
+  const maxR = Math.min(rows.length, Math.floor((h-hh-sh)/5.0));
+  const rh = (h-hh-sh)/Math.max(maxR,1);
+  for (let i=0;i<maxR;i++) {
+    const r = rows[i]; const ry = y+h-hh-(i+1)*rh;
+    o.push(line(x,ry,x+w,ry,"#cbd5e1",0.12));
+    const vals = [r.no, r.desc.slice(0,8), r.spare?"-":r.kva.toFixed(2), r.spare?"-":r.amp.toFixed(1),
+      r.spare?"-":r.la.toFixed(2), r.spare?"-":r.lb.toFixed(2), r.spare?"-":r.lc.toFixed(2),
+      `${r.v}V ${r.ph}`, r.spare?"備用":`${r.bk} ${r.poles}P${r.at}`, r.cableLbl, r.spare?"-":r.vd.toFixed(2)+"%"];
+    vals.forEach((v,j)=>o.push(txt(v,(cx[j]+cx[j+1])/2,ry+rh/2,2.0,"#0f172a","middle")));
+  }
+  const tots = ["合計",`${proj.panelName} (${sm.imb}%)`,sm.totalDemand.toFixed(2),sm.mainAmp.toFixed(1),sm.pA.toFixed(2),sm.pB.toFixed(2),sm.pC.toFixed(2),`${proj.sysV}V ${proj.sysPh}`,`NFB ${sm.mainAt}AT`,sm.mainCableLbl,sm.mainVd.toFixed(2)+"%"];
+  tots.forEach((v,j)=>o.push(txt(v,(cx[j]+cx[j+1])/2,y+sh/2,2.0,"#0284c7","middle","bold")));
+  return o.join("");
+}
+
+function triggerDownload(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function downloadDXF() {
+  const { proj, rows, sm } = lastCalc;
+  let d = [];
+  const p = (c, v) => { d.push(String(c)); d.push(String(v)); };
+  p(0,"SECTION"); p(2,"HEADER");
+  p(9,"$ACADVER"); p(1,"AC1015"); p(9,"$INSUNITS"); p(70,4); p(9,"$MEASUREMENT"); p(70,1); p(9,"$TEXTSTYLE"); p(7,"MSJH");
+  p(0,"ENDSEC");
+  p(0,"SECTION"); p(2,"TABLES");
+  p(0,"TABLE"); p(2,"STYLE"); p(70,1);
+  p(0,"STYLE"); p(2,"MSJH"); p(70,0); p(40,0); p(41,1); p(50,0); p(71,0); p(42,2.0); p(3,"msjh.ttc"); p(4,"");
+  p(0,"ENDTAB");
+  p(0,"TABLE"); p(2,"LAYER"); p(70,7);
+  [["FRAME",7],["BUSBAR",1],["FEEDER",7],["SYMBOL",3],["CONTROL",5],["CALC",4],["TEXT",7],["TITLE",7]].forEach(([n,c])=>{
+    p(0,"LAYER"); p(2,n); p(70,0); p(62,c); p(6,"CONTINUOUS");
+  });
+  p(0,"ENDTAB"); p(0,"ENDSEC");
+  p(0,"SECTION"); p(2,"ENTITIES");
+  const dL = (x1,y1,x2,y2,lay="FEEDER") => { p(0,"LINE"); p(8,lay); p(10,x1.toFixed(2)); p(20,y1.toFixed(2)); p(30,0); p(11,x2.toFixed(2)); p(21,y2.toFixed(2)); p(31,0); };
+  const dR = (x,y,w,h,lay="FRAME") => { dL(x,y,x+w,y,lay); dL(x+w,y,x+w,y+h,lay); dL(x+w,y+h,x,y+h,lay); dL(x,y+h,x,y,lay); };
+  const dC = (cx,cy,r,lay="SYMBOL") => { p(0,"CIRCLE"); p(8,lay); p(10,cx.toFixed(2)); p(20,cy.toFixed(2)); p(30,0); p(40,r.toFixed(2)); };
+  const dT = (s,x,y,h=2.0,lay="TEXT") => { p(0,"TEXT"); p(8,lay); p(7,"MSJH"); p(10,x.toFixed(2)); p(20,y.toFixed(2)); p(30,0); p(40,h.toFixed(2)); p(1,String(s)); };
+
+  if (proj.titleBlock !== "none") {
+    const th = proj.titleBlock === "v1_approved" ? 26 : 24;
+    dR(0,0,420,297,"FRAME"); dR(12,8,400,281,"FRAME"); dR(12,8,400,th,"FRAME");
+    dT(proj.orgName,16,8+th*0.68,4.0,"TITLE"); dT(proj.projectName,16,8+th*0.2,2.0,"TEXT");
+    dT(proj.drawingTitle,266,8+th*0.65,4.0,"TITLE"); dT(`圖號:${proj.drawingNo} 日期:${proj.revDate} 設計:${proj.designer}`,266,8+th*0.18,2.0,"TEXT");
+  }
+  dT(`${proj.panelName} 單線系統圖 (${proj.sysPh} ${proj.sysV}V)`,140,280,4.0,"TITLE");
+  dR(112,102,294,166,"FRAME"); dL(120,224,398,224,"BUSBAR");
+  dT(`鍍銀銅排 ${sm.busSpec} (R紅/S黑/T藍) 總負載:${sm.totalDemand}kVA 主NFB:${sm.mainAt}AT`,124,229,2.0,"TEXT");
+  // Upper-right aux branch
+  const auxList = [];
+  if (proj.auxLight) auxList.push("盤內照明10W LED(附微動)");
+  if (proj.auxTH) auxList.push("溫濕度控制模組");
+  if (proj.auxInd) auxList.push("電源指示燈(R紅/S黑/T藍)");
+  if (proj.auxFan) auxList.push("風扇x2+150W電熱器x1");
+  if (proj.auxCtrl) auxList.push("控制電源(PT/HRC/3-2A/MFPM)");
+  auxList.forEach((lbl,idx)=>dT(`[1P15] ${lbl}`,310,256-idx*5.4,2.0,"CONTROL"));
+
+  const step = Math.min(272/Math.max(rows.length,1), 24);
+  rows.forEach((r,i)=>{
+    const cx = 126 + i*step; if (cx > 395) return;
+    dL(cx,224,cx,r.spare?204:132,"FEEDER");
+    dT(r.no,cx+1,219,2.0,"TEXT");
+    dC(cx,209,1.2,"SYMBOL");
+    if (!r.spare) {
+      if (r.ctrlTag) dT(r.ctrlTag,cx-4,136,2.0,"CONTROL");
+      dC(cx,126,4.0,"SYMBOL");
+      dT(r.desc.slice(0,5),cx-4,117,2.0,"TEXT");
+      dT(`${r.kva.toFixed(1)}kVA`,cx-4,111,2.0,"CALC");
+    }
+  });
+  dT(`SC:${sm.scUnit}x${sm.scSteps}kVAR | TR:${sm.trKva}kVA | 接地排50x6mm | 備用端子:${sm.spareTerm}點(>=15%)`,124,104,2.0,"CALC");
+  dR(12,36,398,60,"FRAME");
+  dT(`合計:${sm.totalDemand}kVA / ${sm.mainAmp}A / A:${sm.pA} B:${sm.pB} C:${sm.pC} / ${sm.mainCableLbl}`,20,40,2.0,"CALC");
+  p(0,"ENDSEC"); p(0,"EOF");
+  triggerDownload(`${proj.panelName}_A3_單線圖.dxf`, d.join("\r\n"), "application/dxf");
+}
+
+function downloadLSP() {
+  const { proj, rows, sm } = lastCalc;
+  const es = s => String(s ?? "").replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+  const L = [
+    `;;; AutoCAD LT 2025 A3 單線圖自動繪製腳本 (${proj.panelName})`,
+    `;;; 圖紙空間 / 微軟正黑體 (msjh.ttc) / 內文 2.0mm / 標題 4.0mm / 16401-EE`,
+    `;;; 使用方式: APPLOAD 載入後執行 DRAWSLD`,
+    `(defun sld:lay (n c) (if (not (tblsearch "LAYER" n)) (entmake (list (cons 0 "LAYER")(cons 100 "AcDbSymbolTableRecord")(cons 100 "AcDbLayerTableRecord")(cons 2 n)(cons 70 0)(cons 62 c)))))`,
+    `(defun sld:sty (n f) (if (not (tblsearch "STYLE" n)) (entmake (list (cons 0 "STYLE")(cons 100 "AcDbSymbolTableRecord")(cons 100 "AcDbTextStyleTableRecord")(cons 2 n)(cons 70 0)(cons 40 0.0)(cons 41 1.0)(cons 3 f)))))`,
+    `(defun sld:ln (x1 y1 x2 y2 l) (entmake (list (cons 0 "LINE")(cons 8 l)(cons 10 (list x1 y1 0.0))(cons 11 (list x2 y2 0.0)))))`,
+    `(defun sld:rc (x y w h l) (sld:ln x y (+ x w) y l)(sld:ln (+ x w) y (+ x w) (+ y h) l)(sld:ln (+ x w) (+ y h) x (+ y h) l)(sld:ln x (+ y h) x y l))`,
+    `(defun sld:tx (s x y h l) (entmake (list (cons 0 "TEXT")(cons 8 l)(cons 7 "MSJH")(cons 40 h)(cons 1 s)(cons 10 (list x y 0.0)))))`,
+    `(defun C:DRAWSLD ( / oc oo)`,
+    `  (setq oc (getvar "CMDECHO") oo (getvar "OSMODE"))`,
+    `  (setvar "CMDECHO" 0)(setvar "OSMODE" 0)`,
+    `  (if (/= (getvar "TILEMODE") 0) (setvar "TILEMODE" 0))`,
+    `  (sld:sty "MSJH" "msjh.ttc")`,
+    `  (sld:lay "FRAME" 7)(sld:lay "BUSBAR" 1)(sld:lay "FEEDER" 7)(sld:lay "CONTROL" 5)(sld:lay "CALC" 4)(sld:lay "TEXT" 7)(sld:lay "TITLE" 7)`
+  ];
+  if (proj.titleBlock !== "none") {
+    L.push(`  (sld:rc 0.0 0.0 420.0 297.0 "FRAME")(sld:rc 12.0 8.0 400.0 281.0 "FRAME")(sld:rc 12.0 8.0 400.0 26.0 "FRAME")`);
+    L.push(`  (sld:tx "${es(proj.orgName)}" 16.0 24.0 4.0 "TITLE")(sld:tx "${es(proj.drawingTitle)}" 266.0 24.0 4.0 "TITLE")`);
+  }
+  L.push(`  (sld:tx "${es(proj.panelName)} 單線系統圖 (${es(proj.sysPh)} ${proj.sysV}V)" 130.0 280.0 4.0 "TITLE")`);
+  L.push(`  (sld:rc 112.0 102.0 294.0 166.0 "FRAME")(sld:ln 120.0 224.0 398.0 224.0 "BUSBAR")`);
+  if (proj.auxFan) L.push(`  (sld:tx "[1P15] 風扇x2+150W電熱器x1 (16401-EE)" 310.0 240.0 2.0 "CONTROL")`);
+  if (proj.auxLight) L.push(`  (sld:tx "[1P15] 盤內照明10W LED(附微動)" 310.0 256.0 2.0 "CONTROL")`);
+  const step = Math.min(272/Math.max(rows.length,1), 24);
+  rows.forEach((r,i)=>{
+    const cx = (126 + i*step).toFixed(2); if (+cx > 395) return;
+    L.push(`  (sld:ln ${cx} 224.0 ${cx} 130.0 "FEEDER")(sld:tx "${es(r.no)}" ${(+cx+1).toFixed(2)} 219.0 2.0 "TEXT")`);
+    if (!r.spare && r.ctrlTag) L.push(`  (sld:tx "${es(r.ctrlTag)}" ${(+cx-3).toFixed(2)} 135.0 2.0 "CONTROL")`);
+  });
+  L.push(`  (sld:tx "SC:${sm.scUnit}x${sm.scSteps}kVAR | 接地排50x6mm | 備用端子:${sm.spareTerm}點" 20.0 40.0 2.0 "CALC")`);
+  L.push(`  (command "_.ZOOM" "_EXTENTS")(setvar "OSMODE" oo)(setvar "CMDECHO" oc)(princ "\\n[OK] A3 單線圖繪製完成！\\n")(princ))`);
+  L.push(`(princ "\\n已載入，請輸入 DRAWSLD 繪製 A3 單線圖。\\n")(princ)`);
+  triggerDownload(`${proj.panelName}_A3_單線圖.lsp`, L.join("\r\n"), "text/plain;charset=utf-8");
+}
+
+function downloadExcel() {
+  const { proj, rows, sm } = lastCalc;
+  const x = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const rowXml = rows.map(r => `<Row>
+    <Cell><Data ss:Type="String">${x(r.no)}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.desc)}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.val}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.unit)}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.qty}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.kva}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.amp}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.la}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.lb}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.lc}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.v+"V "+r.ph)}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.spare?"備用":r.bk+" "+r.poles+"P "+r.at+"AT")}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.ctrlTag||"-")}</Data></Cell>
+    <Cell><Data ss:Type="String">${x(r.cableLbl)}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.dist||0}</Data></Cell>
+    <Cell><Data ss:Type="Number">${r.spare?0:r.vd}</Data></Cell>
+  </Row>`).join("");
+  const n = rows.length;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  <?mso-application progid="Excel.Sheet"?>
+  <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+    <Styles>
+      <Style ss:ID="hdr"><Font ss:FontName="Microsoft JhengHei" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1E3A5F" ss:Pattern="Solid"/></Style>
+      <Style ss:ID="tot"><Font ss:FontName="Microsoft JhengHei" ss:Bold="1"/><Interior ss:Color="#EBF2F7" ss:Pattern="Solid"/></Style>
+    </Styles>
+    <Worksheet ss:Name="負載計算總表"><Table>
+      <Row><Cell><Data ss:Type="String">${x(proj.orgName)} — ${x(proj.projectName)} (${x(proj.panelName)} 電氣容量計算書 / 16401-EE)</Data></Cell></Row>
+      <Row ss:StyleID="hdr">${["迴路","負載名稱","額定值","單位","數量","kVA","電流(A)","A相","B相","C相","電壓/相線","斷路器","控制方式","線徑/管徑","距離(m)","壓降%"].map(h=>`<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>
+      ${rowXml}
+      <Row ss:StyleID="tot">
+        <Cell><Data ss:Type="String">合計</Data></Cell>
+        <Cell><Data ss:Type="String">${x(proj.panelName)} 總計 (不平衡 ${sm.imb}%)</Data></Cell>
+        <Cell/><Cell/><Cell/>
+        <Cell ss:Formula="=SUM(R[-${n}]C:R[-1]C)"><Data ss:Type="Number">${sm.totalConn}</Data></Cell>
+        <Cell><Data ss:Type="Number">${sm.mainAmp}</Data></Cell>
+        <Cell ss:Formula="=SUM(R[-${n}]C:R[-1]C)"><Data ss:Type="Number">${sm.pA}</Data></Cell>
+        <Cell ss:Formula="=SUM(R[-${n}]C:R[-1]C)"><Data ss:Type="Number">${sm.pB}</Data></Cell>
+        <Cell ss:Formula="=SUM(R[-${n}]C:R[-1]C)"><Data ss:Type="Number">${sm.pC}</Data></Cell>
+        <Cell><Data ss:Type="String">${x(proj.sysV+"V "+proj.sysPh)}</Data></Cell>
+        <Cell><Data ss:Type="String">NFB 3P ${sm.mainAt}AT/${sm.mainAf}AF</Data></Cell>
+        <Cell><Data ss:Type="String">備用端子 ${sm.spareTerm}點</Data></Cell>
+        <Cell><Data ss:Type="String">${x(sm.mainCableLbl)}</Data></Cell>
+        <Cell><Data ss:Type="Number">${proj.feederDist}</Data></Cell>
+        <Cell><Data ss:Type="Number">${sm.mainVd}</Data></Cell>
+      </Row>
+    </Table></Worksheet>
+    <Worksheet ss:Name="16401-EE檢核"><Table>
+      <Row ss:StyleID="hdr"><Cell><Data ss:Type="String">檢核項目</Data></Cell><Cell><Data ss:Type="String">計算值 / 規格</Data></Cell><Cell><Data ss:Type="String">規範依據</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">一次側輔助分支</Data></Cell><Cell><Data ss:Type="String">${sm.auxKva} kVA</Data></Cell><Cell><Data ss:Type="String">LED 10W / 溫濕度 / 指示燈 / 風扇+150W電熱器 / PT控制電源</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">備用接點端子</Data></Cell><Cell><Data ss:Type="String">預留 ${sm.spareTerm} 點 (已用 ${sm.usedTerm})</Data></Cell><Cell><Data ss:Type="String">16401-EE 2.1.5 (每只≥2且≥15%)</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">匯流排 / 相別色碼</Data></Cell><Cell><Data ss:Type="String">鍍銀銅排 單片≤10mm</Data></Cell><Cell><Data ss:Type="String">R紅 / S黑 / T藍 / N白 (2.1.3)</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">接地排 / 箱門軟銅帶</Data></Cell><Cell><Data ss:Type="String">50×6mm / ≥22mm²</Data></Cell><Cell><Data ss:Type="String">16401-EE 2.1.13</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">控制線 / PT / CT</Data></Cell><Cell><Data ss:Type="String">SIS 2.0 / 3.5 / 5.5 mm²</Data></Cell><Cell><Data ss:Type="String">16401-EE 2.1.11</Data></Cell></Row>
+    </Table></Worksheet>
+  </Workbook>`;
+  triggerDownload(`${proj.panelName}_電氣容量計算書_16401EE.xls`, xml, "application/vnd.ms-excel");
+}
+
+updateAndRender();
+</script>
+</body>
+</html>
