@@ -119,6 +119,50 @@ def _draw_breaker(msp, cx: float, cy: float, label_top: str, label_bot: str, is_
         _text(msp, label_bot, cx + 2.4, cy - 2.0, 2.0, "TEXT", TextEntityAlignment.LEFT)
 
 
+def _draw_aux_branch(msp, proj: Dict, inc_x: float, px: float, py: float, pw: float, ph: float, step_y: float = 5.2):
+    """Draw upper-right primary auxiliary branch with HRC FUSE + PT transformer (○○) + 1P15 feeders."""
+    aux_items = []
+    if proj.get("aux_lighting", True):
+        aux_items.append(("1P15", "盤內照明 10W LED×1(附微動)"))
+    if proj.get("aux_temp_humid", True):
+        aux_items.append(("1P15", "溫濕度控制模組×1"))
+    if proj.get("aux_indicator", True):
+        aux_items.append(("1P15", "電源指示燈 (R紅/S黑/T藍)"))
+    if proj.get("aux_fan_heater", True):
+        aux_items.append(("1P15", "風扇×2及150W電熱器×1"))
+    if proj.get("aux_ctrl_power", True):
+        aux_items.append(("1P15", "控制電源 (PT/3-2A/10kA)"))
+    if not aux_items:
+        return
+
+    ax = px + pw - 96.0
+    tap_y = py + ph - 12.0
+    # Horizontal primary tap from incomer through HRC FUSE + PT transformer symbol (○○)
+    pt_cx = ax - 19.0
+    _line(msp, inc_x, tap_y, ax - 32.0, tap_y, "CONTROL")
+    # HRC FUSE box
+    _rect(msp, ax - 32.0, tap_y - 1.6, 8.0, 3.2, "SYMBOL")
+    _line(msp, ax - 32.0, tap_y, ax - 24.0, tap_y, "SYMBOL")
+    _text(msp, "HRC", ax - 28.0, tap_y + 3.2, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, ax - 24.0, tap_y, pt_cx - 4.0, tap_y, "CONTROL")
+    # PT Transformer interlocking circles (1φ PT×3, 220-110V 500VA)
+    _circle(msp, pt_cx - 1.6, tap_y, 2.4, "SYMBOL")
+    _circle(msp, pt_cx + 1.6, tap_y, 2.4, "SYMBOL")
+    _text(msp, "1φPT×3", pt_cx, tap_y + 4.4, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
+    _text(msp, "500VA", pt_cx, tap_y - 4.4, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+    _line(msp, pt_cx + 4.0, tap_y, ax - 6.0, tap_y, "CONTROL")
+
+    # Vertical auxiliary bus feeding 1P15 breakers
+    _line(msp, ax - 6.0, tap_y, ax - 6.0, tap_y - (len(aux_items) - 1) * step_y, "CONTROL")
+    _text(msp, "一次側輔助分支 (16401-EE)", ax + 2.0, py + ph - 5.5, 2.0, "CONTROL")
+    for idx, (at_lbl, desc_lbl) in enumerate(aux_items):
+        ay = tap_y - idx * step_y
+        _line(msp, ax - 6.0, ay, ax + 2.0, ay, "CONTROL")
+        _rect(msp, ax + 2.0, ay - 1.4, 9.0, 2.8, "SYMBOL")
+        _text(msp, at_lbl, ax + 6.5, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
+        _text(msp, desc_lbl, ax + 13.0, ay, 2.0, "TEXT", TextEntityAlignment.LEFT)
+
+
 def _draw_title_block(msp, proj: Dict):
     tb = proj.get("title_block", "v1_approved")
     if tb == "none":
@@ -264,29 +308,8 @@ def _draw_lcp_mode(msp, data: Dict):
     _text(msp, "MFPM (A,V,kW,kWH,PF,RS485)", inc_x + 44, py + ph - 30, 2.0, "CONTROL", TextEntityAlignment.MIDDLE_CENTER)
     _line(msp, inc_x, py + ph - 30, inc_x + 24, py + ph - 30, "CONTROL")
 
-    # ---- Upper-Right: Primary Auxiliary Branch (16401-EE 2.1.10/2.1.14/2.1.15) ----
-    aux_x = px + pw - 96
-    aux_items = []
-    if proj.get("aux_lighting", True):
-        aux_items.append(("1P15", "盤內照明 10W LED×1(附微動)"))
-    if proj.get("aux_temp_humid", True):
-        aux_items.append(("1P15", "溫濕度控制模組×1"))
-    if proj.get("aux_indicator", True):
-        aux_items.append(("1P15", "電源指示燈 (R紅/S黑/T藍)"))
-    if proj.get("aux_fan_heater", True):
-        aux_items.append(("1P15", "風扇×2及150W電熱器×1"))
-    if proj.get("aux_ctrl_power", True):
-        aux_items.append(("1P15", "控制電源 (PT/3-2A/10kA)"))
-    if aux_items:
-        _line(msp, inc_x, py + ph - 12, aux_x - 6, py + ph - 12, "CONTROL")
-        _line(msp, aux_x - 6, py + ph - 12, aux_x - 6, py + ph - 12 - (len(aux_items) - 1) * 5.2, "CONTROL")
-        _text(msp, "一次側輔助分支 (16401-EE)", aux_x + 2, py + ph - 5.5, 2.0, "CONTROL")
-        for idx, (at_lbl, desc_lbl) in enumerate(aux_items):
-            ay = py + ph - 12 - idx * 5.2
-            _line(msp, aux_x - 6, ay, aux_x + 2, ay, "CONTROL")
-            _rect(msp, aux_x + 2, ay - 1.4, 9.0, 2.8, "SYMBOL")
-            _text(msp, at_lbl, aux_x + 6.5, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-            _text(msp, desc_lbl, aux_x + 13.0, ay, 2.0, "TEXT", TextEntityAlignment.LEFT)
+    # ---- Upper-Right: Primary Auxiliary Branch (HRC + 1φPT×3 + 16401-EE) ----
+    _draw_aux_branch(msp, proj, inc_x, px, py, pw, ph, step_y=5.2)
 
     # Main Copper Busbar
     bus_y = py + ph - 44.0
@@ -366,29 +389,8 @@ def _draw_building_mode(msp, data: Dict):
         _draw_breaker(msp, in_x, py + ph - 22, f"主 {sm['main_nfb_at']}AT", f"{sm['main_nfb_icu']}")
         _line(msp, in_x, py + ph - 27, in_x, py + ph - 38, "FEEDER")
 
-    # ---- Upper-Right: Primary Auxiliary Branch (16401-EE) for Building Mode ----
-    aux_items = []
-    if proj.get("aux_lighting", True):
-        aux_items.append(("1P15", "盤內照明 10W LED×1(附微動)"))
-    if proj.get("aux_temp_humid", True):
-        aux_items.append(("1P15", "溫濕度控制模組×1"))
-    if proj.get("aux_indicator", True):
-        aux_items.append(("1P15", "電源指示燈 (R紅/S黑/T藍)"))
-    if proj.get("aux_fan_heater", True):
-        aux_items.append(("1P15", "風扇×2及150W電熱器×1"))
-    if proj.get("aux_ctrl_power", True):
-        aux_items.append(("1P15", "控制電源 (PT/3-2A/10kA)"))
-    if aux_items:
-        ax = px + pw - 96
-        _line(msp, in_x, py + ph - 12, ax - 6, py + ph - 12, "CONTROL")
-        _line(msp, ax - 6, py + ph - 12, ax - 6, py + ph - 12 - (len(aux_items) - 1) * 5.0, "CONTROL")
-        _text(msp, "一次側輔助分支 (16401-EE)", ax + 2, py + ph - 5.5, 2.0, "CONTROL")
-        for idx, (at_lbl, desc_lbl) in enumerate(aux_items):
-            ay = py + ph - 12 - idx * 5.0
-            _line(msp, ax - 6, ay, ax + 2, ay, "CONTROL")
-            _rect(msp, ax + 2, ay - 1.4, 9.0, 2.8, "SYMBOL")
-            _text(msp, at_lbl, ax + 6.5, ay, 2.0, "TEXT", TextEntityAlignment.MIDDLE_CENTER)
-            _text(msp, desc_lbl, ax + 13.0, ay, 2.0, "TEXT", TextEntityAlignment.LEFT)
+    # ---- Upper-Right: Primary Auxiliary Branch (HRC + 1φPT×3 + 16401-EE) for Building Mode ----
+    _draw_aux_branch(msp, proj, in_x, px, py, pw, ph, step_y=5.0)
 
     bus_y = py + ph - 40.0
     _line(msp, px + 10, bus_y, px + pw - 10, bus_y, "BUSBAR")

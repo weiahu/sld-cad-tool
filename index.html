@@ -747,6 +747,42 @@ function renderSVG({ proj, rows, sm }) {
     if (botLbl) s += txt(botLbl, cx+2.4, cy-2.0, 2.0, "#475569", "start");
     return s;
   };
+  // Reusable upper-right primary auxiliary branch with HRC FUSE + 1φPT×3 transformer (○○) + 1P15 feeders
+  const drawAuxBranch = (tapFromX, px, py, pw, ph, stepY=5.2) => {
+    const items = [];
+    if (proj.auxLight) items.push("盤內照明 10W LED×1(附微動)");
+    if (proj.auxTH) items.push("溫濕度控制模組×1");
+    if (proj.auxInd) items.push("電源指示燈 (R紅/S黑/T藍)");
+    if (proj.auxFan) items.push("風扇×2 及 150W 電熱器×1");
+    if (proj.auxCtrl) items.push("控制電源 (PT/HRC/3-2A/10kA)");
+    if (!items.length) return "";
+    const ax = px + pw - 96;
+    const tapY = py + ph - 12;
+    const ptCx = ax - 19;
+    let s = line(tapFromX, tapY, ax - 32, tapY, "#2563eb", 0.22);
+    // HRC FUSE box
+    s += rect(ax - 32, tapY - 1.6, 8, 3.2, "#16a34a", 0.24, "#f0fdf4");
+    s += line(ax - 32, tapY, ax - 24, tapY, "#16a34a", 0.22);
+    s += txt("HRC", ax - 28, tapY + 3.4, 2.0, "#0f172a", "middle");
+    s += line(ax - 24, tapY, ptCx - 4.0, tapY, "#2563eb", 0.22);
+    // 1φPT×3 Transformer interlocking circles (○○)
+    s += circ(ptCx - 1.6, tapY, 2.4, "#16a34a", 0.30, "#f0fdf4");
+    s += circ(ptCx + 1.6, tapY, 2.4, "#16a34a", 0.30, "none");
+    s += txt("1φPT×3", ptCx, tapY + 4.4, 2.0, "#1d4ed8", "middle", "bold");
+    s += txt("500VA", ptCx, tapY - 4.4, 2.0, "#334155", "middle");
+    s += line(ptCx + 4.0, tapY, ax - 6, tapY, "#2563eb", 0.22);
+    // Vertical auxiliary bus + 1P15 breakers
+    s += line(ax - 6, tapY, ax - 6, tapY - (items.length - 1) * stepY, "#2563eb", 0.22);
+    s += txt("一次側輔助分支 (16401-EE)", ax + 2, py + ph - 5.5, 2.0, "#1d4ed8", "start", "bold");
+    items.forEach((lbl, idx) => {
+      const ay = tapY - idx * stepY;
+      s += line(ax - 6, ay, ax + 2, ay, "#2563eb", 0.2);
+      s += rect(ax + 2, ay - 1.5, 9.5, 3.0, "#16a34a", 0.22, "#f0fdf4");
+      s += txt("1P15", ax + 6.75, ay, 2.0, "#166534", "middle");
+      s += txt(lbl, ax + 13, ay, 2.0, "#0f172a", "start");
+    });
+    return s;
+  };
 
   let o = [];
   const tb = proj.titleBlock;
@@ -840,25 +876,8 @@ function renderSVG({ proj, rows, sm }) {
     o.push(line(incX,py+ph-38,incX-16,py+ph-38,"#0284c7",0.2));
     o.push(rect(incX-28,py+ph-40.5,12,5,"#0284c7",0.22,"#f0f9ff"), txt("SPD",incX-22,py+ph-38,2.0,"#0369a1","middle"));
 
-    // Upper-Right Primary Auxiliary Branch (16401-EE 2.1.10 / 2.1.14 / 2.1.15)
-    const auxItems = [];
-    if (proj.auxLight) auxItems.push("盤內照明 10W LED×1(附微動)");
-    if (proj.auxTH) auxItems.push("溫濕度控制模組×1");
-    if (proj.auxInd) auxItems.push("電源指示燈 (R紅/S黑/T藍)");
-    if (proj.auxFan) auxItems.push("風扇×2 及 150W 電熱器×1");
-    if (proj.auxCtrl) auxItems.push("控制電源 (PT/HRC/3-2A/10kA)");
-    if (auxItems.length) {
-      const ax = px + pw - 96;
-      o.push(line(incX,py+ph-12,ax-5,py+ph-12,"#2563eb",0.22));
-      o.push(line(ax-5,py+ph-12,ax-5,py+ph-12-(auxItems.length-1)*5.4,"#2563eb",0.22));
-      o.push(txt("一次側輔助分支 (16401-EE)",ax+2,py+ph-5.5,2.0,"#1d4ed8","start","bold"));
-      auxItems.forEach((lbl,idx)=>{
-        const ay = py + ph - 12 - idx*5.4;
-        o.push(line(ax-5,ay,ax+2,ay,"#2563eb",0.2));
-        o.push(rect(ax+2,ay-1.5,9.5,3.0,"#16a34a",0.22,"#f0fdf4"), txt("1P15",ax+6.75,ay,2.0,"#166534","middle"));
-        o.push(txt(lbl,ax+13,ay,2.0,"#0f172a","start"));
-      });
-    }
+    // Upper-Right Primary Auxiliary Branch (HRC + 1φPT×3 + 16401-EE)
+    o.push(drawAuxBranch(incX, px, py, pw, ph, 5.4));
 
     // Main Busbar
     const busY = py + ph - 44;
@@ -903,25 +922,8 @@ function renderSVG({ proj, rows, sm }) {
     }
     o.push(line(inX,py+ph-28,inX,py+ph-40,"#0f172a",0.3));
 
-    // Upper-Right Primary Auxiliary Branch (16401-EE) in Building SLD mode
-    const bAuxItems = [];
-    if (proj.auxLight) bAuxItems.push("盤內照明 10W LED×1(附微動)");
-    if (proj.auxTH) bAuxItems.push("溫濕度控制模組×1");
-    if (proj.auxInd) bAuxItems.push("電源指示燈 (R紅/S黑/T藍)");
-    if (proj.auxFan) bAuxItems.push("風扇×2 及 150W 電熱器×1");
-    if (proj.auxCtrl) bAuxItems.push("控制電源 (PT/HRC/3-2A/10kA)");
-    if (bAuxItems.length) {
-      const ax = px + pw - 96;
-      o.push(line(inX,py+ph-12,ax-5,py+ph-12,"#2563eb",0.22));
-      o.push(line(ax-5,py+ph-12,ax-5,py+ph-12-(bAuxItems.length-1)*5.2,"#2563eb",0.22));
-      o.push(txt("一次側輔助分支 (16401-EE)",ax+2,py+ph-5.5,2.0,"#1d4ed8","start","bold"));
-      bAuxItems.forEach((lbl,idx)=>{
-        const ay = py + ph - 12 - idx*5.2;
-        o.push(line(ax-5,ay,ax+2,ay,"#2563eb",0.2));
-        o.push(rect(ax+2,ay-1.5,9.5,3.0,"#16a34a",0.22,"#f0fdf4"), txt("1P15",ax+6.75,ay,2.0,"#166534","middle"));
-        o.push(txt(lbl,ax+13,ay,2.0,"#0f172a","start"));
-      });
-    }
+    // Upper-Right Primary Auxiliary Branch (HRC + 1φPT×3 + 16401-EE) in Building SLD mode
+    o.push(drawAuxBranch(inX, px, py, pw, ph, 5.2));
 
     const busY = py + ph - 40;
     o.push(line(px+10,busY,px+pw-10,busY,"#dc2626",0.75));
